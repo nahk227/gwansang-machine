@@ -111,9 +111,41 @@
   #result li b{color:var(--green);font-family:var(--mono);font-size:15px;display:block;font-weight:400}
   #result .note{margin-top:auto;font-size:26px;font-weight:700;text-align:center}
   #result .note.s{font-size:17px;font-weight:400;color:var(--dim);line-height:1.5;margin-top:14px}
-  #boot{left:0;top:0;width:1080px;height:1920px;display:flex;flex-direction:column;align-items:center;
-        justify-content:center;gap:20px;background:var(--bg);font-size:30px;z-index:9}
-  #boot button{font:700 26px var(--sans);padding:18px 40px;background:var(--pink);border:0;border-radius:8px;cursor:pointer}
+  /* ---------- 첫 화면 (계측 장비가 켜지는 느낌) ---------- */
+  #boot{left:0;top:0;width:1080px;height:1920px;background:var(--bg);z-index:9;
+        display:flex;flex-direction:column;align-items:center;padding:30px 40px 36px;overflow:hidden}
+  #boot::after{content:'';position:absolute;inset:0;pointer-events:none;
+        background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 5px)}
+  #boot .bhdr{align-self:stretch;display:flex;justify-content:space-between;font:400 18px var(--mono);
+        color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:14px}
+  #boot .bhdr b{color:var(--ink);font-family:var(--sans);font-weight:700}
+  #boot .beyebrow{margin-top:70px;font:400 20px var(--mono);color:var(--green);letter-spacing:5px}
+  #boot .bttl{font-size:118px;font-weight:800;letter-spacing:-5px;line-height:1.05;margin-top:14px}
+  #boot .bsub{font:400 23px var(--mono);color:var(--dim);letter-spacing:7px;margin-top:6px}
+  #boot .bstage{position:relative;margin-top:40px;width:820px;height:858px}
+  #boot .bface{width:820px;height:auto;display:block}
+  /* 얼굴 위를 훑고 지나가는 초록 스캔 선 (격자 영역 안에서만 움직입니다) */
+  #boot .bscan{position:absolute;left:63px;width:568px;height:3px;top:38px;
+        background:linear-gradient(90deg,transparent,#39ff6a,transparent);
+        animation:scanMove 3.6s cubic-bezier(.45,0,.55,1) infinite}
+  @keyframes scanMove{0%{top:38px;opacity:0}10%{opacity:.95}90%{opacity:.95}100%{top:818px;opacity:0}}
+  #boot .bnotes{margin-top:30px;display:flex;gap:16px;align-self:stretch}
+  #boot .bnotes div{flex:1;border-top:3px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:2px}
+  #boot .bnotes b{font:800 38px var(--sans);color:var(--ink);line-height:1}
+  #boot .bnotes span{font:400 15px var(--mono);color:var(--dim)}
+  #boot .blog{margin-top:32px;align-self:stretch;min-height:170px;font:400 20px/1.75 var(--mono);color:var(--green)}
+  #boot .blog i{font-style:normal;color:var(--dim)}
+  #boot .blog .cur{display:inline-block;width:11px;height:20px;background:var(--green);
+        vertical-align:-3px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  #boot button{margin-top:26px;width:620px;padding:26px 0;background:var(--pink);color:#1a1020;
+        border:0;border-radius:4px;cursor:pointer;font:800 34px var(--sans);letter-spacing:-1px;
+        display:flex;flex-direction:column;align-items:center;gap:6px;
+        box-shadow:0 0 0 1px var(--pink),0 0 34px rgba(243,166,255,.3)}
+  #boot button i{font:400 15px var(--mono);font-style:normal;letter-spacing:5px;opacity:.72}
+  #boot #bootmsg{margin-top:16px;font-size:18px;color:var(--dim);min-height:24px;text-align:center}
+  #boot .bftr{margin-top:auto;align-self:stretch;display:flex;justify-content:space-between;
+        font:400 16px var(--mono);color:var(--dim);border-top:1px solid var(--line);padding-top:14px}
   #receipt{display:none}
 
   /* ---------- 영수증 인쇄 (80mm 감열 프린터) ---------- */
@@ -182,8 +214,64 @@
   </div>
   <div id="ftr" class="abs"><span id="mode">CAPTURE MODE: FRONTAL</span><span id="sfx">SOUND ON</span><span id="whr">FACE W/H RATIO —</span></div>
 
-  <div id="boot" class="abs"><div>AI 관상 판독기</div><button id="start">카메라 켜고 시작</button>
-    <div id="bootmsg" class="mono" style="font-size:16px;color:var(--dim)"></div></div>
+  <div id="boot" class="abs">
+    <div class="bhdr"><span><b>조선혁신소</b> · AI 관상 판독기 · PERSONA_FACTOS</span><span>VER 1.0</span></div>
+
+    <div class="beyebrow">관상 측정 장치 · 三停 五行 판독</div>
+    <h1 class="bttl">AI 관상 판독기</h1>
+    <div class="bsub">FACE&nbsp;&nbsp;READING&nbsp;&nbsp;APPARATUS</div>
+
+    <div class="bstage">
+      <svg class="bface" viewBox="0 0 520 544">
+        <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M20 0H0V20" fill="none" stroke="#5b4d63" stroke-width=".6" opacity=".45"/></pattern></defs>
+        <rect x="40" y="24" width="360" height="496" fill="url(#grid)"/>
+        <!-- 삼정 구분선 -->
+        <g stroke="#39ff6a" stroke-width="1.3" stroke-dasharray="8 8" opacity=".8">
+          <path d="M40 92H400"/><path d="M40 216H400"/><path d="M40 332H400"/><path d="M40 496H400"/></g>
+        <!-- 얼굴 선화 -->
+        <g fill="none" stroke="#eadcf1" stroke-width="2.2" stroke-linecap="round">
+          <path d="M220 62c-70 0-98 58-98 138 0 120 36 242 98 292 62-50 98-172 98-292 0-80-28-138-98-138Z"/>
+          <path d="M150 198h52M238 198h52" stroke-width="2.6"/>
+          <path d="M150 232q22-17 44 0-22 15-44 0ZM246 232q22-17 44 0-22 15-44 0Z"/>
+          <path d="M220 214v96M220 310q-20 16-38 10M220 310q20 16 38 10"/>
+          <path d="M182 392q38-18 76 0-38 20-76 0Z"/>
+          <path d="M122 200v100M318 200v100" opacity=".45"/></g>
+        <!-- 랜드마크 점 -->
+        <g fill="#f3a6ff">
+          <rect x="169" y="229" width="5" height="5"/><rect x="265" y="229" width="5" height="5"/>
+          <rect x="217" y="211" width="5" height="5"/><rect x="217" y="307" width="5" height="5"/>
+          <rect x="179" y="389" width="5" height="5"/><rect x="237" y="389" width="5" height="5"/>
+          <rect x="119" y="245" width="5" height="5"/><rect x="315" y="245" width="5" height="5"/>
+          <rect x="217" y="59" width="5" height="5"/><rect x="217" y="493" width="5" height="5"/></g>
+        <!-- 삼정 눈금과 이름 -->
+        <g stroke="#8a7a93" stroke-width="1.2">
+          <path d="M400 92h18M400 216h18M400 332h18M400 496h18"/>
+          <path d="M409 92v124M409 332v164" stroke-dasharray="3 4"/><path d="M409 216v116" stroke-dasharray="3 4"/></g>
+        <g fill="#eadcf1" font-family="JetBrains Mono, monospace" font-size="19">
+          <text x="428" y="160">상정 上停</text><text x="428" y="280">중정 中停</text><text x="428" y="420">하정 下停</text></g>
+        <g fill="#8a7a93" font-family="JetBrains Mono, monospace" font-size="14">
+          <text x="428" y="182">초년 · 설계</text><text x="428" y="302">중년 · 추진</text><text x="428" y="442">말년 · 수확</text></g>
+        <!-- 모서리 브래킷 -->
+        <g stroke="#39ff6a" stroke-width="2.6" fill="none">
+          <path d="M40 60V24h36M364 24h36v36M400 484v36h-36M76 520H40v-36"/></g>
+      </svg>
+      <div class="bscan"></div>
+    </div>
+
+    <div class="bnotes">
+      <div><b>478</b><span>LANDMARKS</span></div>
+      <div><b>8</b><span>측정 항목</span></div>
+      <div><b>五行</b><span>기운 분포</span></div>
+      <div><b>15</b><span>판독 유형</span></div>
+    </div>
+
+    <div class="blog" id="blog"></div>
+    <button id="start">카메라 켜고 시작<i>PRESS TO BEGIN</i></button>
+    <div id="bootmsg" class="mono"></div>
+
+    <div class="bftr"><span>조선혁신소 · joseonlab.co.kr</span><span>※ 재미를 위한 연출입니다</span></div>
+  </div>
 </div>
 
 <video id="cam" playsinline muted style="display:none"></video>
@@ -792,6 +880,22 @@ REPORT NO ${S.rno||'-'}`;
   if(S.debug) t+='\n\n[DEBUG] '+Object.keys(BASE).map(k=>`${k} ${m[k].toFixed(3)}`).join('  ');
   $('data').textContent=t;
 }
+
+/* ================= 첫 화면 부팅 로그 ================= */
+const BOOTLOG=[
+  '> SYSTEM BOOT ···················· OK',
+  '> FACE LANDMARKER v0.10.14 ······· STANDBY',
+  '> 三停 · 五行 판독표 ············· LOADED',
+  '> 측정 항목 8 / 판독 유형 15 ····· READY',
+  '> CAMERA DEVICE ·················· <i>대기 중</i>',
+];
+function bootLog(i=0){
+  const el=$('blog'); if(!el)return;
+  if(i>=BOOTLOG.length){ el.innerHTML+='<br><span class="cur"></span>'; return; }
+  el.innerHTML+=(i?'<br>':'')+BOOTLOG[i];
+  setTimeout(()=>bootLog(i+1), 260+Math.random()*220);
+}
+bootLog();
 
 /* ================= 시작 ================= */
 addEventListener('keydown',e=>{
