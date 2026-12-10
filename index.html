@@ -135,12 +135,16 @@ import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@m
 
 /* ================= 설정값 (여기만 고쳐도 연출이 바뀜) ================= */
 const CFG = {
-  frontMs: 4000,        // 정면 측정 시간
-  turnTimeoutMs: 9000,  // 고개 돌리기 제한 시간 (넘으면 자동 통과)
-  turnHoldMs: 600,      // 목표선 넘은 상태 유지 시간
+  idleHoldMs: 1500,     // 얼굴이 이만큼 보이면 측정 시작
+  frontMs: 7000,        // 정면 측정 시간
+  turnTimeoutMs: 11000, // 고개 돌리기 제한 시간 (넘으면 자동 통과)
+  turnHoldMs: 900,      // 목표선 넘은 상태 유지 시간
   turnOffset: 0.16,     // 목표선 위치 (얼굴 폭 대비)
-  countMs: 800,         // 카운트다운 숫자 간격
-  resultMs: 15000,      // 결과 화면 유지 후 초기화
+  doneMs: 2500,         // '측정 종료' 화면 유지 시간
+  finalDelayMs: 2800,   // 최종 촬영 준비 시간 (3·2·1 시작 전)
+  countMs: 1000,        // 카운트다운 숫자 간격
+  analyzeMs: 4000,      // 촬영 후 '판독 중' 뜸 들이는 시간
+  resultMs: 25000,      // 결과 화면 유지 후 초기화
   lostMs: 2500,         // 얼굴이 사라지면 초기화
   print: !new URLSearchParams(location.search).has('noprint'),
   sound: !new URLSearchParams(location.search).has('nosound'), // ?nosound 면 무음
@@ -232,6 +236,8 @@ const SND = {
   shutter(){ this.hiss(0.05,{vol:0.35,freq:5200,q:0.5});                                // 셔터
              this.beep(170,0.05,{type:'sine',vol:0.3,to:90,delay:0.01});
              this.hiss(0.07,{vol:0.18,freq:2200,q:0.8,delay:0.07}); },
+  analyze(){ this.beep(300,1.1,{type:'sawtooth',vol:0.09,to:520});                      // 판독 중 (낮게 올라가는 기계음)
+             this.beep(150,1.6,{type:'sine',vol:0.07,to:230,delay:0.3}); },
   fanfare(){ [523,659,784,1047].forEach((f,i)=>this.beep(f,0.16,{type:'triangle',vol:0.2,delay:0.25+i*0.09})); }, // 결과 공개 (셔터음 뒤에 울리게 0.25초 늦춤)
   printer(){ for(let i=0;i<14;i++) this.hiss(0.05,{vol:0.13,freq:1800+(i%3)*500,q:1.4,delay:0.45+i*0.085}); // 영수증 나오는 소리
              this.beep(300,0.08,{type:'square',vol:0.1,delay:0.45}); },
@@ -258,13 +264,13 @@ function shade(src,dst,pal,contrast,bias=0){
 /* ================= 상태 ================= */
 const S={state:'boot',t0:0,last:0,lastFace:0,hold:0,targetX:0,samples:[],frames:0,jitter:0,prev:null,
          conf:new Array(240).fill(0),latency:0,debug:false,pts:null,reading:null,snap:null,rno:'',
-         sfxT:0,sfxOk:false,sfxN:0};  // 효과음 타이밍용
+         sfxT:0,sfxOk:false,sfxN:0,shown:false};  // sfx*=효과음 타이밍, shown=결과를 띄웠는지
 const ST_ORDER=['front','right','left','final','result'];
 const setHL=(h,sub,pct)=>{ if(h!=null)$('hl').innerHTML=h; if(sub!=null)$('sub').textContent=sub; if(pct!=null)$('pct').textContent=pct+'%'; };
 
 function go(st){
   S.state=st; S.t0=performance.now(); S.hold=0;
-  S.sfxT=0; S.sfxOk=false; S.sfxN=0;
+  S.sfxT=0; S.sfxOk=false; S.sfxN=0; S.shown=false;
   $('guide').setAttribute('class','abs'); $('count').textContent=''; $('result').classList.remove('on');
   const idx=ST_ORDER.indexOf(st);
   document.querySelectorAll('#steps div').forEach((d,i)=>{d.className= i===idx?'on': (idx>i?'done':'');});
@@ -276,7 +282,8 @@ function go(st){
     SND.pass(); setTimeout(()=>SND.cue(),600);}   // 오른쪽 통과음 → 잠시 뒤 왼쪽 안내음
   if(st==='done'){setHL('측정 종료.<br>정면 응시.','MEASUREMENT COMPLETE — FACE FORWARD',80); SND.done();}
   if(st==='final'){S.samples=[]; setHL('곧 마지막 촬영이야.<br>자세 유지해.','FINAL CAPTURE COMING UP — HOLD YOUR POSITION',89); SND.ready2();}
-  if(st==='result'){setHL('결과물 출력중입니다.','PRINTING YOUR REPORT',100); SND.fanfare(); showResult();}
+  // 결과 단계는 두 박자: 먼저 '판독 중'으로 뜸을 들이고(analyzeMs), 그다음 결과를 띄웁니다
+  if(st==='result'){setHL('촬영 완료.<br>관상 판독 중…','ANALYZING YOUR FACE',95); SND.analyze();}
 }
 function nextReportNo(){const d=new Date();const ymd=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
   let n=1; try{const k='gs_'+ymd; n=(+localStorage.getItem(k)||0)+1; localStorage.setItem(k,n);}catch(e){}
@@ -374,7 +381,7 @@ function render(p,now){
     vline(S.targetX,true); vline(S.targetX+sgn*26,true); vline(p[1].x,false,'#39ff6a',3);
     vline(face.x+face.w/2,false,'rgba(234,220,241,.5)',1);
   }
-  if(thermal&&S.state==='final'){
+  if(thermal&&(S.state==='final'||(S.state==='result'&&!S.shown))){   // 촬영 + 판독 중
     cropZoom(thermCv,bbox(p,[33,133,159,145,263,362,386,374,70,300],8),150,30,420,120);
     cropZoom(thermCv,bbox(p,[61,291,0,17],12),520,330,180,120);
     cropZoom(thermCv,bbox(p,[6,98,327,2,1],12),20,600,190,190);
@@ -420,7 +427,7 @@ function update(now,dt,p,ps){
   const el=now-S.t0;
   if(!['idle','boot','result'].includes(S.state)&&now-S.lastFace>CFG.lostMs)return go('idle');
   switch(S.state){
-    case 'idle': S.hold=p?S.hold+dt:0; if(S.hold>1000)go('front'); break;
+    case 'idle': S.hold=p?S.hold+dt:0; if(S.hold>CFG.idleHoldMs)go('front'); break;
     case 'front': $('pct').textContent=Math.round(20+40*Math.min(1,el/CFG.frontMs))+'%';
       if(now-S.sfxT>CFG.blipMs){S.sfxT=now; SND.blip();}   // 측정 중 톡톡
       if(el>CFG.frontMs*0.6&&!S.hold){S.hold=1;setHL('얼굴 측정 거의 완료.<br>정밀 판독 진입.','MEASUREMENT — NEARLY COMPLETE. FULL ANALYSIS NEXT.');}
@@ -435,15 +442,23 @@ function update(now,dt,p,ps){
       S.hold=ok?S.hold+dt:0;
       if(S.hold>CFG.turnHoldMs||el>CFG.turnTimeoutMs){S.targetX=0;go(S.state==='right'?'left':'done');}
       break;}
-    case 'done': if(el>1500)go('final'); break;
+    case 'done': if(el>CFG.doneMs)go('final'); break;
     case 'final': {
       if(p&&Math.abs(ps.yaw)<12)S.samples.push(measure(p));
-      if(el>1800){const n=3-Math.floor((el-1800)/CFG.countMs);
+      if(el>CFG.finalDelayMs){const n=3-Math.floor((el-CFG.finalDelayMs)/CFG.countMs);
         if(n>0){$('count').textContent=n; if(S.sfxN!==n){S.sfxN=n; SND.tick(n);}   // 3·2·1 소리
           setHL('마지막 촬영 시작','FINAL CAPTURE, STARTING NOW',99);}
         else{SND.shutter(); S.snap=sctx.getImageData(0,0,W,H); $('count').textContent=''; go('result');}}
       break;}
-    case 'result': if(el>CFG.resultMs)go('idle'); break;
+    case 'result':
+      if(!S.shown){   // 판독 중 — 숫자가 올라가고 톡톡 소리가 납니다
+        $('pct').textContent=Math.round(95+5*Math.min(1,el/CFG.analyzeMs))+'%';
+        if(now-S.sfxT>260){S.sfxT=now; SND.blip();}
+        if(el>CFG.analyzeMs*0.55&&S.sfxN!==9){S.sfxN=9; setHL('판독 거의 끝났어.<br>결과 뽑는다.','COMPILING YOUR REPORT');}
+        if(el>CFG.analyzeMs){S.shown=true; setHL('결과물 출력중입니다.','PRINTING YOUR REPORT',100); SND.fanfare(); showResult();}
+      }
+      else if(el>CFG.analyzeMs+CFG.resultMs)go('idle');
+      break;
   }
 }
 function ui(p,ps){
