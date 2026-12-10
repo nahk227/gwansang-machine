@@ -54,45 +54,78 @@
        color:var(--dim);border-top:1px solid var(--line);padding-top:14px}
   /* result */
   /* 결과 — 프린터가 없어 판독서를 화면 5장으로 보여줍니다 */
-  #result{left:70px;top:290px;width:940px;height:1180px;background:rgba(20,16,24,.95);padding:40px 44px;
-          display:none;flex-direction:column;gap:16px;border:1px solid var(--line)}
+  #result{left:56px;top:250px;width:968px;height:1280px;background:#17121d;padding:44px 48px 76px;
+          display:none;flex-direction:column;gap:18px;border:1px solid var(--line);
+          justify-content:center;box-shadow:0 26px 80px rgba(0,0,0,.65)}
   #result.on{display:flex}
   @keyframes turnIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
   #result.turn{animation:turnIn .32s ease-out}
-  #result h3.ph{font-size:28px;font-weight:800;letter-spacing:2px;border-top:2px solid var(--line);padding-top:14px}
-  #result .sub{font:400 18px var(--mono);color:var(--dim);margin-top:-8px}
-  #result .chart{width:470px;align-self:center}
+  #result h3.ph{font-size:34px;font-weight:800;letter-spacing:3px;border-top:3px solid var(--line);padding-top:18px}
+  #result .sub{font:400 23px var(--mono);color:var(--dim);margin-top:-10px}
+  #result .chart{width:540px;align-self:center}
   #result .lifechart{width:100%}
-  #result .big2{font-size:27px;line-height:1.45}
+  #result .big2{font-size:30px;line-height:1.5;color:#dccfe4}
   #result .big2 b{color:var(--green)}
-  #result .sec{border-top:2px solid var(--line);padding-top:14px}
-  #result .sec h3{font:400 17px var(--mono);color:var(--green);letter-spacing:2px}
-  #result .sec b{display:block;font-size:28px;font-weight:800;margin:4px 0 8px}
-  #result .sec p{font-size:22px;line-height:1.45;color:#cdbdd6}
-  #result .sec p.adv{margin-top:8px;padding-left:16px;border-left:3px solid var(--pink);color:var(--ink)}
-  #result .type2{font-size:34px;font-weight:800}
-  #result .last{font-size:34px;font-weight:800;line-height:1.4;color:var(--green)}
-  #result .qrrow{display:flex;gap:20px;align-items:center;font-size:21px;line-height:1.5}
-  #result .qrrow .s{font-size:16px;color:var(--dim)}
-  #result .sqr{width:140px;image-rendering:pixelated;background:#fff;padding:6px;border-radius:6px}
-  #result .dots{margin-top:auto;display:flex;gap:10px;justify-content:center;padding-top:10px}
-  #result .dots i{width:46px;height:5px;background:var(--line);border-radius:3px}
-  #result .dots i.on{background:var(--pink)}
-  #result h2{font-size:40px;font-weight:800;letter-spacing:-1px}
-  #result .rtop{font:400 17px var(--mono);color:var(--dim)}
-  #result .type{font-size:50px;font-weight:800;letter-spacing:-2px;line-height:1.2}
-  #result .scorerow{display:flex;align-items:flex-end;gap:18px}
-  #result .unit{font-size:26px;font-weight:700;padding-bottom:10px;line-height:1.25}
-  #result .unit span{font-size:18px;font-weight:400;color:var(--dim)}
-  #result .score{font:800 96px var(--sans);color:var(--pink);line-height:1}
-  #result .sam{display:flex;gap:10px}
-  #result .sam div{flex:1;border-top:2px solid var(--line);padding-top:8px;display:flex;flex-direction:column}
-  #result .sam b{font-size:19px;font-weight:700}
-  #result .sam i{font:800 34px var(--sans);font-style:normal;color:var(--green)}
-  #result .sam u{font:400 14px var(--mono);color:var(--dim);text-decoration:none}
-  #result .ohline{font-size:20px;line-height:1.4}
+  /* 정밀 분석 한 꼭지 — 왼쪽에 큰 번호, 오른쪽에 내용 */
+  #result .sec{display:flex;gap:28px;border-top:3px solid var(--line);padding-top:24px}
+  #result .snum{font:800 72px var(--mono);color:#372f40;line-height:.85;min-width:108px}
+  #result .sbody{flex:1;min-width:0}
+  #result .slabel{font:400 25px var(--mono);color:var(--green);letter-spacing:6px}
+  #result .sec b{display:block;font-size:46px;font-weight:800;letter-spacing:-1.5px;line-height:1.2;margin:10px 0 14px}
+  #result .sec p{font-size:31px;line-height:1.5;color:#dccfe4}
+  #result .sec p.adv{margin-top:18px;padding:4px 0 4px 22px;border-left:6px solid var(--pink);
+                     font-size:32px;font-weight:700;color:var(--ink);line-height:1.4}
+  #result .sec p.adv em{display:block;font:400 19px var(--mono);font-style:normal;color:var(--pink);
+                        letter-spacing:5px;margin-bottom:8px}
+  /* 측정 위치 막대 — 이 사람이 기준 대비 어디에 있는지 */
+  #result .meter{display:flex;align-items:center;gap:18px;margin-top:20px}
+  #result .meter span{font:400 20px var(--mono);color:var(--dim);white-space:nowrap}
+  #result .mbar{position:relative;flex:1;height:10px;background:#372f40;border-radius:5px}
+  #result .mbar::before{content:'';position:absolute;left:50%;top:-7px;width:2px;height:24px;background:var(--line)}
+  #result .mbar i{position:absolute;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;
+                  background:var(--green);box-shadow:0 0 0 6px rgba(57,255,106,.2),0 0 20px rgba(57,255,106,.5)}
+  #result .mval{font:400 20px var(--mono);color:var(--dim);margin-top:10px}
+  #result .mval b{color:var(--green);font-weight:400}
+  #result .mini{display:flex;flex-wrap:wrap;gap:10px 26px;font:400 21px var(--mono);color:var(--dim)}
+  #result .mini span{display:flex;gap:8px}
+  #result .mini b{color:var(--green);font-weight:400}
+  #result .type2{font-size:44px;font-weight:800;letter-spacing:-1.5px}
+  #result .last{font-size:50px;font-weight:800;line-height:1.35;color:var(--green);letter-spacing:-1.5px}
+  #result .qrrow{display:flex;gap:26px;align-items:center;font-size:26px;line-height:1.5}
+  #result .qrrow .s{font-size:19px;color:var(--dim)}
+  #result .sqr{width:160px;image-rendering:pixelated;background:#fff;padding:8px;border-radius:8px}
+  /* 하단 코드 레인 — 관상 한자와 16진수가 세로로 내립니다 */
+  #rain{left:40px;top:1596px;width:1000px;height:230px;pointer-events:none;
+        -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 72%,transparent 100%);
+        mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 72%,transparent 100%)}
+  /* 다음 장으로 넘기는 터치 버튼 — 멀리서도 보이게 크게 */
+  #next{display:none;left:56px;top:1562px;width:968px;height:124px;border:0;border-radius:8px;cursor:pointer;
+        background:var(--pink);color:#2a1030;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+        box-shadow:0 0 0 3px rgba(243,166,255,.35),0 14px 40px rgba(0,0,0,.6),inset 0 3px 0 rgba(255,255,255,.55);
+        animation:nextPulse 1.9s ease-in-out infinite}
+  #next.on{display:flex}
+  #next span{font:800 48px var(--sans);letter-spacing:-1px}
+  #next i{font:400 18px var(--mono);font-style:normal;letter-spacing:6px;color:rgba(42,16,48,.66)}
+  @keyframes nextPulse{50%{box-shadow:0 0 0 10px rgba(243,166,255,.16),0 14px 40px rgba(0,0,0,.6),
+                           0 0 60px rgba(243,166,255,.45),inset 0 3px 0 rgba(255,255,255,.55)}}
+  #result .dots{position:absolute;left:0;right:0;bottom:30px;display:flex;gap:12px;justify-content:center}
+  #result .dots i{width:52px;height:6px;background:var(--line);border-radius:3px}
+  #result .dots i.on{background:var(--pink);box-shadow:0 0 14px rgba(243,166,255,.6)}
+  #result .rtop{font:400 22px var(--mono);color:var(--dim);letter-spacing:2px}
+  #result .tlabel{font:400 24px var(--mono);color:var(--green);letter-spacing:7px}
+  #result .type{font-size:78px;font-weight:800;letter-spacing:-3px;line-height:1.15}
+  #result .scorerow{display:flex;align-items:flex-end;gap:24px}
+  #result .unit{font-size:34px;font-weight:700;padding-bottom:20px;line-height:1.2}
+  #result .unit span{font-size:22px;font-weight:400;color:var(--dim)}
+  #result .score{font:800 190px var(--sans);color:var(--pink);line-height:.9;letter-spacing:-8px}
+  #result .sam{display:flex;gap:14px}
+  #result .sam div{flex:1;border-top:3px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:2px}
+  #result .sam b{font-size:26px;font-weight:700}
+  #result .sam i{font:800 62px var(--sans);font-style:normal;color:var(--green);line-height:1}
+  #result .sam u{font:400 19px var(--mono);color:var(--dim);text-decoration:none}
+  #result .ohline{font-size:30px;line-height:1.45;color:#dccfe4}
   #result .ohline b{color:var(--green)}
-  #result .tot{font-size:24px;color:var(--pink)}
+  #result .tot{font-size:34px;color:var(--pink);line-height:1.4}
   /* 도장 — 결과가 확정되는 순간 쾅 */
   #stamp{position:absolute;right:40px;top:120px;width:160px;height:160px;border:6px solid #e2483f;
          color:#e2483f;border-radius:14px;display:flex;flex-direction:column;align-items:center;
@@ -105,12 +138,11 @@
   @keyframes shakeIt{0%,100%{margin-left:0;margin-top:0}25%{margin-left:-5px;margin-top:4px}
                      60%{margin-left:5px;margin-top:-3px}}
   #result.shake{animation:shakeIt .26s}
-  #result .kw{display:flex;gap:10px;flex-wrap:wrap}
-  #result .kw span{border:1px solid var(--pink);color:var(--pink);padding:6px 14px;font-size:20px;border-radius:30px}
-  #result ul{list-style:none;display:flex;flex-direction:column;gap:12px;font-size:23px;line-height:1.45}
-  #result li b{color:var(--green);font-family:var(--mono);font-size:15px;display:block;font-weight:400}
-  #result .note{margin-top:auto;font-size:26px;font-weight:700;text-align:center}
-  #result .note.s{font-size:17px;font-weight:400;color:var(--dim);line-height:1.5;margin-top:14px}
+  #result .kw{display:flex;gap:12px;flex-wrap:wrap}
+  #result .kw span{border:2px solid var(--pink);color:var(--pink);padding:9px 22px;font-size:30px;
+                   font-weight:700;border-radius:40px}
+  #result .note{font-size:28px;font-weight:700;text-align:center;color:var(--dim)}
+  #result .note.s{font-size:19px;font-weight:400;color:var(--dim);line-height:1.5}
   /* ---------- 첫 화면 (계측 장비가 켜지는 느낌) ---------- */
   #boot{left:0;top:0;width:1080px;height:1920px;background:var(--bg);z-index:9;
         display:flex;flex-direction:column;align-items:center;padding:30px 40px 36px;overflow:hidden}
@@ -138,11 +170,36 @@
   #boot .blog .cur{display:inline-block;width:11px;height:20px;background:var(--green);
         vertical-align:-3px;animation:blink 1s steps(1) infinite}
   @keyframes blink{50%{opacity:0}}
-  #boot button{margin-top:26px;width:620px;padding:26px 0;background:var(--pink);color:#1a1020;
-        border:0;border-radius:4px;cursor:pointer;font:800 34px var(--sans);letter-spacing:-1px;
-        display:flex;flex-direction:column;align-items:center;gap:6px;
-        box-shadow:0 0 0 1px var(--pink),0 0 34px rgba(243,166,255,.3)}
-  #boot button i{font:400 15px var(--mono);font-style:normal;letter-spacing:5px;opacity:.72}
+  /* 시작 버튼 — 황동판에 전구를 박은 느낌. 네온이 아니라 금속이라 싸 보이지 않습니다 */
+  #boot button{position:relative;overflow:hidden;margin-top:30px;width:660px;padding:30px 0 28px;
+        border:0;border-radius:6px;cursor:pointer;color:#2a1c05;
+        display:flex;flex-direction:column;align-items:center;gap:8px;
+        background:linear-gradient(180deg,#fdf3cf 0%,#f3e0a4 10%,#e9c96e 26%,#c99a2f 54%,#8f6a1b 84%,#6b4e11 100%);
+        box-shadow:0 0 0 2px #f4e2a6, 0 0 0 5px #6b4e11, 0 16px 40px rgba(0,0,0,.65),
+                   0 0 60px rgba(226,178,74,.26),
+                   inset 0 3px 0 rgba(255,255,255,.72), inset 0 -5px 12px rgba(0,0,0,.4);
+        animation:btnGlow 3s ease-in-out infinite}
+  @keyframes btnGlow{50%{box-shadow:0 0 0 2px #fff0c4, 0 0 0 5px #7d5c15, 0 16px 40px rgba(0,0,0,.65),
+                   0 0 96px rgba(240,196,96,.5),
+                   inset 0 3px 0 rgba(255,255,255,.85), inset 0 -5px 12px rgba(0,0,0,.4)}}
+  /* 금속 표면을 훑고 지나가는 빛 */
+  #boot button::before{content:'';position:absolute;top:-60%;left:-45%;width:34%;height:230%;
+        background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);
+        transform:rotate(17deg);animation:sheen 4.2s ease-in-out infinite}
+  @keyframes sheen{0%{left:-45%}45%{left:118%}100%{left:118%}}
+  /* 테두리를 도는 전구 */
+  #boot button::after{content:'';position:absolute;inset:9px;border-radius:3px;pointer-events:none;
+        background:
+          radial-gradient(circle at 11px 50%,rgba(255,246,214,.95) 2.8px,transparent 3.8px) repeat-x top    /30px 7px,
+          radial-gradient(circle at 11px 50%,rgba(255,246,214,.95) 2.8px,transparent 3.8px) repeat-x bottom /30px 7px,
+          radial-gradient(circle at 50% 11px,rgba(255,246,214,.95) 2.8px,transparent 3.8px) repeat-y left   /7px 30px,
+          radial-gradient(circle at 50% 11px,rgba(255,246,214,.95) 2.8px,transparent 3.8px) repeat-y right  /7px 30px;
+        animation:bulbs 2.2s linear infinite}
+  @keyframes bulbs{to{background-position:30px top,-30px bottom,left -30px,right 30px}}
+  #boot button span{position:relative;z-index:1;font:800 40px var(--sans);letter-spacing:-1px;
+        text-shadow:0 1px 0 rgba(255,255,255,.5)}
+  #boot button i{position:relative;z-index:1;font:400 16px var(--mono);font-style:normal;
+        letter-spacing:7px;color:rgba(42,28,5,.68)}
   #boot #bootmsg{margin-top:16px;font-size:18px;color:var(--dim);min-height:24px;text-align:center}
   #boot .bftr{margin-top:auto;align-self:stretch;display:flex;justify-content:space-between;
         font:400 16px var(--mono);color:var(--dim);border-top:1px solid var(--line);padding-top:14px}
@@ -212,6 +269,10 @@
     <div data-s="front">01 정면 측정</div><div data-s="right">02 우측 각도</div><div data-s="left">03 좌측 각도</div>
     <div data-s="final">04 최종 촬영</div><div data-s="result">05 결과 출력</div>
   </div>
+  <canvas id="rain" class="abs" width="1000" height="230"></canvas>
+
+  <button id="next" class="abs"><span id="nextko">다음 장</span><i id="nexten">TOUCH TO CONTINUE</i></button>
+
   <div id="ftr" class="abs"><span id="mode">CAPTURE MODE: FRONTAL</span><span id="sfx">SOUND ON</span><span id="whr">FACE W/H RATIO —</span></div>
 
   <div id="boot" class="abs">
@@ -267,7 +328,7 @@
     </div>
 
     <div class="blog" id="blog"></div>
-    <button id="start">카메라 켜고 시작<i>PRESS TO BEGIN</i></button>
+    <button id="start"><span>카메라 켜고 시작</span><i>PRESS TO BEGIN</i></button>
     <div id="bootmsg" class="mono"></div>
 
     <div class="bftr"><span>조선혁신소 · joseonlab.co.kr</span><span>※ 재미를 위한 연출입니다</span></div>
@@ -291,8 +352,7 @@ const CFG = {
   finalDelayMs: 2800,   // 최종 촬영 준비 시간 (3·2·1 시작 전)
   countMs: 1000,        // 카운트다운 숫자 간격
   analyzeMs: 4000,      // 촬영 후 '판독 중' 뜸 들이는 시간
-  pageMs: 7000,         // 결과 한 장이 머무는 시간 (5장이 자동으로 넘어감)
-  resultMs: 9000,       // 마지막 장을 더 보여주고 초기화
+  idleOutMs: 45000,     // 결과 화면에서 이만큼 아무도 안 누르면 대기 화면으로
   lostMs: 2500,         // 얼굴이 사라지면 초기화
   // 프린터가 없으면 꺼둡니다. 프린터를 달면 주소 끝에 ?print 를 붙이세요
   print: new URLSearchParams(location.search).has('print'),
@@ -500,14 +560,21 @@ function shade(src,dst,pal,contrast,bias=0){
 /* ================= 상태 ================= */
 const S={state:'boot',t0:0,last:0,lastFace:0,hold:0,targetX:0,samples:[],frames:0,jitter:0,prev:null,
          conf:new Array(240).fill(0),latency:0,debug:false,pts:null,reading:null,snap:null,rno:'',
-         sfxT:0,sfxOk:false,sfxN:0,shown:false,pages:[],page:0};  // pages=결과 화면 5장
+         sfxT:0,sfxOk:false,sfxN:0,shown:false,pages:[],page:0,lastTouch:0};  // pages=판독서 6장
 const ST_ORDER=['front','right','left','final','result'];
 const setHL=(h,sub,pct)=>{ if(h!=null)$('hl').innerHTML=h; if(sub!=null)$('sub').textContent=sub; if(pct!=null)$('pct').textContent=pct+'%'; };
 
 function go(st){
   S.state=st; S.t0=performance.now(); S.hold=0;
-  S.sfxT=0; S.sfxOk=false; S.sfxN=0; S.shown=false;
+  S.sfxT=0; S.sfxOk=false; S.sfxN=0; S.shown=false; S.lastTouch=performance.now();
   $('guide').setAttribute('class','abs'); $('count').textContent=''; $('result').classList.remove('on');
+  $('next').classList.remove('on');
+  // 결과를 읽는 동안에는 그래프와 단계 막대를 감춰 글에 집중하게 합니다
+  const res = st==='result';
+  $('graph').style.display = res?'none':'block';
+  $('glabel').style.display = res?'none':'block';
+  $('steps').style.display = res?'none':'flex';
+  $('rain').style.display = res?'none':'block';   // 코드 레인은 카메라를 볼 때만
   const idx=ST_ORDER.indexOf(st);
   document.querySelectorAll('#steps div').forEach((d,i)=>{d.className= i===idx?'on': (idx>i?'done':'');});
   $('mode').textContent='CAPTURE MODE: '+({right:'ANGLE R',left:'ANGLE L'}[st]||'FRONTAL');
@@ -636,58 +703,81 @@ function showResult(){
   if(CFG.print){ setTimeout(()=>SND.printer(),950); setTimeout(()=>window.print(),1500); }
 }
 /* 결과 화면 5장 — 종이 없이 화면으로 다 보여줍니다 */
+const PAGE_N=6;
 function buildPages(R){
   const INK='#eadcf1';
-  const dots=n=>`<div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i===n?'on':''}"></i>`).join('')}</div>`;
-  const sect=s=>`<div class="sec"><h3>${s.name}</h3><b>${s.t}</b><p>${s.b}</p><p class="adv">${s.a}</p></div>`;
+  const dots=n=>`<div class="dots">${[...Array(PAGE_N).keys()].map(i=>`<i class="${i===n?'on':''}"></i>`).join('')}</div>`;
+  // 측정 위치 막대 — 기준(가운데 눈금) 대비 이 사람이 어디에 있는지 한눈에
+  const meter=k=>{
+    const z=Math.max(-2.4,Math.min(2.4,R.z[k])), pos=((z+2.4)/4.8*100).toFixed(1);
+    return `<div class="meter"><span>작은 편</span><div class="mbar"><i style="left:${pos}%"></i></div><span>큰 편</span></div>
+      <div class="mval">${LABEL[k]} 실측 <b>${R.m[k].toFixed(3)}</b> · 기준 ${BASE[k][0]} ± ${BASE[k][1]}</div>`;
+  };
+  const sect=i=>{ const s=R.sects[i];
+    return `<div class="sec"><div class="snum">${String(i+1).padStart(2,'0')}</div><div class="sbody">
+      <div class="slabel">${s.name}</div><b>${s.t}</b><p>${s.b}</p>${meter(SECT[i].key)}
+      <p class="adv"><em>처방</em>${s.a}</p></div></div>`; };
   let qr='';
   try{ if(window.qrcode){const q=qrcode(0,'M'); q.addData(CFG.site); q.make(); qr=`<img class="sqr" src="${q.createDataURL(5,1)}">`;} }catch(e){}
   return [
   // 1장 — 유형 이름과 도장
   `<div class="rtop">AI 관상 판독 결과 · REPORT NO. ${S.rno}</div>
+   <div class="tlabel">판독 유형</div>
    <div class="type">「 ${R.typeName} 」</div>
    <div class="scorerow"><div class="score">${R.score}</div><div class="unit">점<br><span>관상 종합 지수</span></div></div>
    <div class="kw">${R.kw.map(k=>`<span>${k}</span>`).join('')}</div>
-   <div class="ohline">주도하는 기운 · <b>${R.topOh.n}(${R.topOh.h})</b><br>${R.topOh.d}</div>
-   <div class="note">잠시 뒤 상세 판독이 이어집니다</div>
+   <div class="sam">${R.sam.map(s=>`<div><b>${s.n}</b><i>${s.v}</i><u>${s.age} · ${s.when}</u></div>`).join('')}</div>
    <div id="stamp">판독<br>완료</div>${dots(0)}`,
-  // 2장 — 오행과 삼정
-  `<div class="rtop">판독서 1 / 4 · 오행과 삼정</div>
+  // 2장 — 오행
+  `<div class="rtop">판독서 1 / 5 · 기운 분포</div>
    <h3 class="ph">오행 五行</h3>
    <div class="sub">${R.topOh.n} 기운이 주도하는 구조</div>
    <img class="chart" src="${chartRadar(R.oh,INK,null)}">
-   <div class="sam">${R.sam.map(s=>`<div><b>${s.n}</b><i>${s.v}</i><u>${s.age}</u></div>`).join('')}</div>
-   <p class="big2">세 구간 가운데 <b>${R.topSam.n}</b>의 힘이 가장 크게 잡혀,
+   <p class="big2">주형 <b>${R.topOh.n}(${R.topOh.h}) ${R.topOh.v}</b> · ${R.topOh.d}</p>
+   ${R.oh.filter(o=>o!==R.topOh).sort((a,b)=>b.v-a.v).slice(0,1)
+      .map(o=>`<p class="big2">보조 <b>${o.n}(${o.h}) ${o.v}</b> · ${o.d}</p>`).join('')}
+   <p class="big2">삼정 가운데 <b>${R.topSam.n}</b>이 가장 발달해,
       ${R.topSam.age}의 흐름이 전체를 끌고 갑니다.</p>${dots(1)}`,
-  // 3장 — 기질·대인관계·금전
-  `<div class="rtop">판독서 2 / 4 · 정밀 분석</div>
-   ${R.sects.slice(0,3).map(sect).join('')}${dots(2)}`,
-  // 4장 — 실행력·건강 + 인생 흐름
-  `<div class="rtop">판독서 3 / 4 · 정밀 분석</div>
-   ${R.sects.slice(3).map(sect).join('')}
+  // 3장 — 01 기질 / 02 대인관계
+  `<div class="rtop">판독서 2 / 5 · 정밀 분석</div>${sect(0)}${sect(1)}${dots(2)}`,
+  // 4장 — 03 금전 / 04 실행력
+  `<div class="rtop">판독서 3 / 5 · 정밀 분석</div>${sect(2)}${sect(3)}${dots(3)}`,
+  // 5장 — 05 건강 + 인생 흐름
+  `<div class="rtop">판독서 4 / 5 · 정밀 분석</div>${sect(4)}
    <h3 class="ph">데이터로 보는 인생 흐름</h3>
-   <img class="lifechart" src="${chartLife(R.sam,INK,null)}">${dots(3)}`,
-  // 5장 — 종합과 마지막 한마디
-  `<div class="rtop">판독서 4 / 4 · 종합</div>
+   <img class="lifechart" src="${chartLife(R.sam,INK,null)}">${dots(4)}`,
+  // 6장 — 종합과 마지막 한마디
+  `<div class="rtop">판독서 5 / 5 · 종합</div>
    <div class="type2">「 ${R.typeName} 」 ${R.score}점</div>
    <p class="big2">총평 · ${R.total}</p>
    <h3 class="ph">너를 위한 마지막 한마디</h3>
    <p class="last">${R.last}</p>
+   <div class="mini">${R.lines.map(l=>`<span>${l.label}<b>${l.v.toFixed(3)}</b></span>`).join('')}</div>
    <div class="qrrow">${qr}<div><b>조선혁신소</b><br>joseonlab.co.kr<br>
      <span class="s">AI 콘텐츠와 에이전트를 만드는 곳</span></div></div>
    <div class="note s">※ 본 판독은 재미를 위한 연출이며 과학적 근거가 없습니다.<br>
-     얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하지 않습니다.</div>${dots(4)}`,
+     얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하지 않습니다.</div>${dots(5)}`,
   ];
+}
+function nextPage(){   // NEXT 버튼 / 화면 터치
+  if(S.state!=='result'||!S.shown)return;
+  S.lastTouch=performance.now();
+  if(S.page>=S.pages.length-1){ go('idle'); return; }   // 마지막 장이면 처음으로
+  showPage(S.page+1); SND.turn();
 }
 function showPage(n){
   if(!S.pages||!S.pages[n])return;   // 결과가 아직 없으면 아무것도 하지 않습니다
   S.page=n;
+  const last=n>=S.pages.length-1;
+  $('nextko').textContent = last?'처음으로':'다음 장';
+  $('nexten').textContent = last?'TOUCH TO FINISH':'TOUCH TO CONTINUE';
+  $('next').classList.add('on');
   const el=$('result');
   el.innerHTML=S.pages[n];
   el.classList.add('on');            // 어떤 경우에도 화면에 보이게
   el.classList.remove('turn'); void el.offsetWidth; el.classList.add('turn');
   setHL(n===0?'판독 완료.':'판독서를 읽어주세요.',
-        n===0?'READING COMPLETE':`YOUR REPORT — ${n} / 4`, 100);
+        n===0?'READING COMPLETE':`YOUR REPORT — ${n} / ${PAGE_N-1}`, 100);
 }
 function buildReceipt(R){
   // 감열 프린터용 흑백 디더 사진
@@ -799,6 +889,31 @@ function drawGraph(){
   g.lineTo(w-10,h-24);g.closePath();g.fillStyle='#b89cc4';g.fill();
 }
 
+/* ================= 하단 코드 레인 ================= */
+const RAIN_CH='相觀三停五行木火土金水印堂鼻口眼眉顴額頷命宮0123456789ABCDEF';
+const rainCv=$('rain'), rctx=rainCv.getContext('2d');
+const RW=1000, RH=230, RCOLS=56, RCW=RW/RCOLS, RLH=19;
+const rcol=[...Array(RCOLS)].map(()=>({y:-Math.random()*20, sp:0.025+Math.random()*0.075, buf:[]}));
+function drawRain(dt){
+  if(S.state==='result')return;                                    // 판독서를 읽는 동안엔 쉽니다
+  rctx.fillStyle='rgba(20,16,24,.26)'; rctx.fillRect(0,0,RW,RH);   // 잔상이 남으면서 흐르는 느낌
+  rctx.font='16px JetBrains Mono, monospace'; rctx.textAlign='center';
+  const hot=['front','right','left','done','final'].includes(S.state);   // 측정 중에는 빨라집니다
+  for(let i=0;i<RCOLS;i++){
+    const c=rcol[i], was=Math.floor(c.y);
+    c.y += c.sp*(hot?2.3:1)*(dt/16);
+    if(Math.floor(c.y)!==was){ c.buf.unshift(RAIN_CH[(Math.random()*RAIN_CH.length)|0]); if(c.buf.length>11)c.buf.pop(); }
+    const x=i*RCW+RCW/2;
+    for(let k=0;k<c.buf.length;k++){
+      const y=(c.y-k)*RLH;
+      if(y<-RLH||y>RH+RLH)continue;
+      rctx.fillStyle = k===0 ? (hot?'#e6fff0':'#b6f5c9') : `rgba(57,255,106,${Math.max(0,.62-k*.065)})`;
+      rctx.fillText(c.buf[k],x,y);
+    }
+    if((c.y-11)*RLH>RH){ c.y=-Math.random()*8; c.buf.length=0; c.sp=0.025+Math.random()*0.075; }
+  }
+}
+
 /* ================= 메인 루프 ================= */
 let lm, vw, vh, sx, sw, lastUI=0;
 function loop(){
@@ -823,6 +938,7 @@ function loop(){
   update(now,dt,p,ps);
   render(p,now);
   drawGraph();
+  drawRain(dt);
   if(now-lastUI>100){lastUI=now; ui(p,ps);}
 }
 function update(now,dt,p,ps){
@@ -859,11 +975,8 @@ function update(now,dt,p,ps){
         if(el>CFG.analyzeMs*0.55&&S.sfxN!==9){S.sfxN=9; setHL('판독 거의 끝났어.<br>결과 뽑는다.','COMPILING YOUR REPORT');}
         if(el>CFG.analyzeMs){S.shown=true; showResult();}   // 소리는 showResult 안에서 (도장 쾅)
       }
-      else{   // 판독서 5장을 차례로 넘깁니다
-        const t=el-CFG.analyzeMs, want=Math.min(S.pages.length-1,Math.floor(t/CFG.pageMs));
-        if(want!==S.page){ showPage(want); SND.turn(); }
-        if(t>CFG.pageMs*4+CFG.resultMs)go('idle');
-      }
+      // 판독서는 사람이 NEXT 를 누를 때만 넘어갑니다. 아무도 안 누르면 대기 화면으로
+      else if(now-S.lastTouch>CFG.idleOutMs) go('idle');
       break;
   }
 }
@@ -901,9 +1014,12 @@ bootLog();
 addEventListener('keydown',e=>{
   if(e.key==='d'||e.key==='D')S.debug=!S.debug;
   if(e.key==='r'||e.key==='R')go('idle');
+  if(e.key===' '||e.key==='ArrowRight'){e.preventDefault(); nextPage();}   // 테스트용 다음 장
   if((e.key==='p'||e.key==='P')&&S.reading){SND.printer(); window.print();}
   if(e.key==='m'||e.key==='M'){SND.on=!SND.on; $('sfx').textContent='SOUND '+(SND.on?'ON':'OFF');}
 });
+$('next').onclick=nextPage;        // 버튼
+$('result').onclick=nextPage;      // 판독서 아무 데나 눌러도 넘어감
 $('start').onclick=async()=>{
   const msg=$('bootmsg');
   try{
