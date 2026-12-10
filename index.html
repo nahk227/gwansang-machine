@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>AI 관상 판독기 · 조선혁신소</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
@@ -52,9 +53,31 @@
   #ftr{left:40px;right:40px;bottom:40px;display:flex;justify-content:space-between;font:400 16px var(--mono);
        color:var(--dim);border-top:1px solid var(--line);padding-top:14px}
   /* result */
-  #result{left:180px;top:300px;width:720px;height:960px;background:rgba(20,16,24,.92);padding:48px 44px;
-          display:none;flex-direction:column;gap:18px}
+  /* 결과 — 프린터가 없어 판독서를 화면 5장으로 보여줍니다 */
+  #result{left:70px;top:290px;width:940px;height:1180px;background:rgba(20,16,24,.95);padding:40px 44px;
+          display:none;flex-direction:column;gap:16px;border:1px solid var(--line)}
   #result.on{display:flex}
+  @keyframes turnIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+  #result.turn{animation:turnIn .32s ease-out}
+  #result h3.ph{font-size:28px;font-weight:800;letter-spacing:2px;border-top:2px solid var(--line);padding-top:14px}
+  #result .sub{font:400 18px var(--mono);color:var(--dim);margin-top:-8px}
+  #result .chart{width:470px;align-self:center}
+  #result .lifechart{width:100%}
+  #result .big2{font-size:27px;line-height:1.45}
+  #result .big2 b{color:var(--green)}
+  #result .sec{border-top:2px solid var(--line);padding-top:14px}
+  #result .sec h3{font:400 17px var(--mono);color:var(--green);letter-spacing:2px}
+  #result .sec b{display:block;font-size:28px;font-weight:800;margin:4px 0 8px}
+  #result .sec p{font-size:22px;line-height:1.45;color:#cdbdd6}
+  #result .sec p.adv{margin-top:8px;padding-left:16px;border-left:3px solid var(--pink);color:var(--ink)}
+  #result .type2{font-size:34px;font-weight:800}
+  #result .last{font-size:34px;font-weight:800;line-height:1.4;color:var(--green)}
+  #result .qrrow{display:flex;gap:20px;align-items:center;font-size:21px;line-height:1.5}
+  #result .qrrow .s{font-size:16px;color:var(--dim)}
+  #result .sqr{width:140px;image-rendering:pixelated;background:#fff;padding:6px;border-radius:6px}
+  #result .dots{margin-top:auto;display:flex;gap:10px;justify-content:center;padding-top:10px}
+  #result .dots i{width:46px;height:5px;background:var(--line);border-radius:3px}
+  #result .dots i.on{background:var(--pink)}
   #result h2{font-size:40px;font-weight:800;letter-spacing:-1px}
   #result .rtop{font:400 17px var(--mono);color:var(--dim)}
   #result .type{font-size:50px;font-weight:800;letter-spacing:-2px;line-height:1.2}
@@ -87,6 +110,7 @@
   #result ul{list-style:none;display:flex;flex-direction:column;gap:12px;font-size:23px;line-height:1.45}
   #result li b{color:var(--green);font-family:var(--mono);font-size:15px;display:block;font-weight:400}
   #result .note{margin-top:auto;font-size:26px;font-weight:700;text-align:center}
+  #result .note.s{font-size:17px;font-weight:400;color:var(--dim);line-height:1.5;margin-top:14px}
   #boot{left:0;top:0;width:1080px;height:1920px;display:flex;flex-direction:column;align-items:center;
         justify-content:center;gap:20px;background:var(--bg);font-size:30px;z-index:9}
   #boot button{font:700 26px var(--sans);padding:18px 40px;background:var(--pink);border:0;border-radius:8px;cursor:pointer}
@@ -179,9 +203,11 @@ const CFG = {
   finalDelayMs: 2800,   // 최종 촬영 준비 시간 (3·2·1 시작 전)
   countMs: 1000,        // 카운트다운 숫자 간격
   analyzeMs: 4000,      // 촬영 후 '판독 중' 뜸 들이는 시간
-  resultMs: 25000,      // 결과 화면 유지 후 초기화
+  pageMs: 7000,         // 결과 한 장이 머무는 시간 (5장이 자동으로 넘어감)
+  resultMs: 9000,       // 마지막 장을 더 보여주고 초기화
   lostMs: 2500,         // 얼굴이 사라지면 초기화
-  print: !new URLSearchParams(location.search).has('noprint'),
+  // 프린터가 없으면 꺼둡니다. 프린터를 달면 주소 끝에 ?print 를 붙이세요
+  print: new URLSearchParams(location.search).has('print'),
   sound: !new URLSearchParams(location.search).has('nosound'), // ?nosound 면 무음
   volume: 0.5,          // 전체 음량 (0~1). 현장 스피커에 맞춰 조절
   blipMs: 380,          // 정면 측정 중 '톡' 소리 간격
@@ -357,6 +383,7 @@ const SND = {
            this.beep(130,0.16,{type:'triangle',vol:0.3,to:60});
            this.hiss(0.05,{vol:0.3,freq:900,q:0.8});
            this.hiss(0.14,{vol:0.12,freq:260,q:0.6,delay:0.03}); },
+  turn(){ this.hiss(0.06,{vol:0.16,freq:3200,q:0.7}); this.beep(880,0.05,{vol:0.1}); },  // 장 넘기는 소리
   // 영수증이 밀려 나오는 소리 → 끝에 종이 끊기는 '톡'
   printer(){ for(let i=0;i<22;i++) this.hiss(0.05,{vol:0.13,freq:1800+(i%3)*500,q:1.4,delay:0.3+i*0.085});
              this.beep(300,0.08,{type:'square',vol:0.1,delay:0.3});
@@ -385,7 +412,7 @@ function shade(src,dst,pal,contrast,bias=0){
 /* ================= 상태 ================= */
 const S={state:'boot',t0:0,last:0,lastFace:0,hold:0,targetX:0,samples:[],frames:0,jitter:0,prev:null,
          conf:new Array(240).fill(0),latency:0,debug:false,pts:null,reading:null,snap:null,rno:'',
-         sfxT:0,sfxOk:false,sfxN:0,shown:false};  // sfx*=효과음 타이밍, shown=결과를 띄웠는지
+         sfxT:0,sfxOk:false,sfxN:0,shown:false,pages:[],page:0};  // pages=결과 화면 5장
 const ST_ORDER=['front','right','left','final','result'];
 const setHL=(h,sub,pct)=>{ if(h!=null)$('hl').innerHTML=h; if(sub!=null)$('sub').textContent=sub; if(pct!=null)$('pct').textContent=pct+'%'; };
 
@@ -466,9 +493,10 @@ function makeReading(m){
 }
 
 /* ===== 영수증용 그래프 — 감열지에서 잘 나오게 흑백 선으로만 그립니다 ===== */
-function chartRadar(oh){   // 오행 오각형
+function chartRadar(oh,ink='#000',paper='#fff'){   // 오행 오각형
   const Z=360, c=Object.assign(document.createElement('canvas'),{width:Z,height:Z}), x=c.getContext('2d');
-  x.fillStyle='#fff'; x.fillRect(0,0,Z,Z); x.strokeStyle='#000'; x.fillStyle='#000';
+  if(paper){x.fillStyle=paper; x.fillRect(0,0,Z,Z);}
+  x.strokeStyle=ink; x.fillStyle=ink;
   x.font='20px sans-serif'; x.textAlign='center'; x.textBaseline='middle';
   const cx=Z/2, cy=Z/2+6, R=108, pt=(i,r)=>[cx+Math.sin(i*2*Math.PI/5)*r, cy-Math.cos(i*2*Math.PI/5)*r];
   for(let ring=1;ring<=4;ring++){ x.beginPath(); x.lineWidth=ring===4?1.4:0.6;
@@ -481,9 +509,10 @@ function chartRadar(oh){   // 오행 오각형
   oh.forEach((o,i)=>{const[a,b]=pt(i,R+28); x.fillText(`${o.n} ${o.v}`,a,b);});
   return c.toDataURL();
 }
-function chartLife(sam){   // 초년·중년·말년 흐름
+function chartLife(sam,ink='#000',paper='#fff'){   // 초년·중년·말년 흐름
   const Wc=460,Hc=230, c=Object.assign(document.createElement('canvas'),{width:Wc,height:Hc}), x=c.getContext('2d');
-  x.fillStyle='#fff'; x.fillRect(0,0,Wc,Hc); x.strokeStyle='#000'; x.fillStyle='#000';
+  if(paper){x.fillStyle=paper; x.fillRect(0,0,Wc,Hc);}
+  x.strokeStyle=ink; x.fillStyle=ink;
   x.font='18px sans-serif'; x.textAlign='center';
   const L=34,Rr=Wc-16,T=26,B=Hc-36, yOf=v=>B-(B-T)*v/100;
   x.lineWidth=0.7; x.beginPath(); x.moveTo(L,T); x.lineTo(L,B); x.lineTo(Rr,B); x.stroke();
@@ -500,26 +529,70 @@ function showResult(){
   const avg={}; const ss=S.samples.length?S.samples:[measure(S.pts)];
   for(const k in BASE)avg[k]=ss.reduce((a,s)=>a+s[k],0)/ss.length;
   const R=S.reading=makeReading(avg);
-  // 화면은 짧고 굵게 — 긴 내용은 영수증이 맡습니다
-  $('result').innerHTML=`<div class="rtop">AI 관상 판독 결과 · REPORT NO. ${S.rno}</div>
-    <div class="type">「 ${R.typeName} 」</div>
-    <div class="scorerow"><div class="score">${R.score}</div><div class="unit">점<br><span>관상 종합 지수</span></div></div>
-    <div class="kw">${R.kw.map(k=>`<span>${k}</span>`).join('')}</div>
-    <div class="sam">${R.sam.map(s=>`<div><b>${s.n}</b><i>${s.v}</i><u>${s.age}</u></div>`).join('')}</div>
-    <div class="ohline">주도하는 기운 · <b>${R.topOh.n}(${R.topOh.h})</b> ${R.topOh.d}</div>
-    <div class="tot">총평 · ${R.total}</div>
-    <div class="note">아래 출력구에서 판독서를 받아가세요 ↓</div>
-    <div id="stamp">판독<br>완료</div>`;
+  S.pages=buildPages(R);   // 판독서를 화면 5장으로
+  S.page=0;
+  showPage(0);
   $('result').classList.add('on');
-  // 도장이 쾅 찍히고 화면이 한 번 흔들립니다
+  // 1장에서 도장이 쾅 찍히고 화면이 한 번 흔들립니다
   setTimeout(()=>{
     const st=$('stamp'); if(st)st.classList.add('on');
     SND.stamp();
     $('result').classList.add('shake'); setTimeout(()=>$('result').classList.remove('shake'),280);
   },200);
-  buildReceipt(R);
-  setTimeout(()=>SND.printer(),950);              // 도장 뒤에 프린터가 돌아갑니다
-  if(CFG.print) setTimeout(()=>window.print(),1500);
+  buildReceipt(R);                                 // 프린터를 달면 그대로 인쇄됩니다
+  if(CFG.print){ setTimeout(()=>SND.printer(),950); setTimeout(()=>window.print(),1500); }
+}
+/* 결과 화면 5장 — 종이 없이 화면으로 다 보여줍니다 */
+function buildPages(R){
+  const INK='#eadcf1';
+  const dots=n=>`<div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i===n?'on':''}"></i>`).join('')}</div>`;
+  const sect=s=>`<div class="sec"><h3>${s.name}</h3><b>${s.t}</b><p>${s.b}</p><p class="adv">${s.a}</p></div>`;
+  let qr='';
+  try{ if(window.qrcode){const q=qrcode(0,'M'); q.addData(CFG.site); q.make(); qr=`<img class="sqr" src="${q.createDataURL(5,1)}">`;} }catch(e){}
+  return [
+  // 1장 — 유형 이름과 도장
+  `<div class="rtop">AI 관상 판독 결과 · REPORT NO. ${S.rno}</div>
+   <div class="type">「 ${R.typeName} 」</div>
+   <div class="scorerow"><div class="score">${R.score}</div><div class="unit">점<br><span>관상 종합 지수</span></div></div>
+   <div class="kw">${R.kw.map(k=>`<span>${k}</span>`).join('')}</div>
+   <div class="ohline">주도하는 기운 · <b>${R.topOh.n}(${R.topOh.h})</b><br>${R.topOh.d}</div>
+   <div class="note">잠시 뒤 상세 판독이 이어집니다</div>
+   <div id="stamp">판독<br>완료</div>${dots(0)}`,
+  // 2장 — 오행과 삼정
+  `<div class="rtop">판독서 1 / 4 · 오행과 삼정</div>
+   <h3 class="ph">오행 五行</h3>
+   <div class="sub">${R.topOh.n} 기운이 주도하는 구조</div>
+   <img class="chart" src="${chartRadar(R.oh,INK,null)}">
+   <div class="sam">${R.sam.map(s=>`<div><b>${s.n}</b><i>${s.v}</i><u>${s.age}</u></div>`).join('')}</div>
+   <p class="big2">세 구간 가운데 <b>${R.topSam.n}</b>의 힘이 가장 크게 잡혀,
+      ${R.topSam.age}의 흐름이 전체를 끌고 갑니다.</p>${dots(1)}`,
+  // 3장 — 기질·대인관계·금전
+  `<div class="rtop">판독서 2 / 4 · 정밀 분석</div>
+   ${R.sects.slice(0,3).map(sect).join('')}${dots(2)}`,
+  // 4장 — 실행력·건강 + 인생 흐름
+  `<div class="rtop">판독서 3 / 4 · 정밀 분석</div>
+   ${R.sects.slice(3).map(sect).join('')}
+   <h3 class="ph">데이터로 보는 인생 흐름</h3>
+   <img class="lifechart" src="${chartLife(R.sam,INK,null)}">${dots(3)}`,
+  // 5장 — 종합과 마지막 한마디
+  `<div class="rtop">판독서 4 / 4 · 종합</div>
+   <div class="type2">「 ${R.typeName} 」 ${R.score}점</div>
+   <p class="big2">총평 · ${R.total}</p>
+   <h3 class="ph">너를 위한 마지막 한마디</h3>
+   <p class="last">${R.last}</p>
+   <div class="qrrow">${qr}<div><b>조선혁신소</b><br>joseonlab.co.kr<br>
+     <span class="s">AI 콘텐츠와 에이전트를 만드는 곳</span></div></div>
+   <div class="note s">※ 본 판독은 재미를 위한 연출이며 과학적 근거가 없습니다.<br>
+     얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하지 않습니다.</div>${dots(4)}`,
+  ];
+}
+function showPage(n){
+  S.page=n;
+  const el=$('result');
+  el.innerHTML=S.pages[n];
+  el.classList.remove('turn'); void el.offsetWidth; el.classList.add('turn');
+  setHL(n===0?'판독 완료.':'판독서를 읽어주세요.',
+        n===0?'READING COMPLETE':`YOUR REPORT — ${n} / 4`, 100);
 }
 function buildReceipt(R){
   // 감열 프린터용 흑백 디더 사진
@@ -691,7 +764,11 @@ function update(now,dt,p,ps){
         if(el>CFG.analyzeMs*0.55&&S.sfxN!==9){S.sfxN=9; setHL('판독 거의 끝났어.<br>결과 뽑는다.','COMPILING YOUR REPORT');}
         if(el>CFG.analyzeMs){S.shown=true; setHL('결과물 출력중입니다.','PRINTING YOUR REPORT',100); SND.fanfare(); showResult();}
       }
-      else if(el>CFG.analyzeMs+CFG.resultMs)go('idle');
+      else{   // 판독서 5장을 차례로 넘깁니다
+        const t=el-CFG.analyzeMs, want=Math.min(4,Math.floor(t/CFG.pageMs));
+        if(want!==S.page){ showPage(want); SND.turn(); }
+        if(t>CFG.pageMs*4+CFG.resultMs)go('idle');
+      }
       break;
   }
 }
