@@ -56,7 +56,32 @@
           display:none;flex-direction:column;gap:18px}
   #result.on{display:flex}
   #result h2{font-size:40px;font-weight:800;letter-spacing:-1px}
+  #result .rtop{font:400 17px var(--mono);color:var(--dim)}
+  #result .type{font-size:50px;font-weight:800;letter-spacing:-2px;line-height:1.2}
+  #result .scorerow{display:flex;align-items:flex-end;gap:18px}
+  #result .unit{font-size:26px;font-weight:700;padding-bottom:10px;line-height:1.25}
+  #result .unit span{font-size:18px;font-weight:400;color:var(--dim)}
   #result .score{font:800 96px var(--sans);color:var(--pink);line-height:1}
+  #result .sam{display:flex;gap:10px}
+  #result .sam div{flex:1;border-top:2px solid var(--line);padding-top:8px;display:flex;flex-direction:column}
+  #result .sam b{font-size:19px;font-weight:700}
+  #result .sam i{font:800 34px var(--sans);font-style:normal;color:var(--green)}
+  #result .sam u{font:400 14px var(--mono);color:var(--dim);text-decoration:none}
+  #result .ohline{font-size:20px;line-height:1.4}
+  #result .ohline b{color:var(--green)}
+  #result .tot{font-size:24px;color:var(--pink)}
+  /* 도장 — 결과가 확정되는 순간 쾅 */
+  #stamp{position:absolute;right:40px;top:120px;width:160px;height:160px;border:6px solid #e2483f;
+         color:#e2483f;border-radius:14px;display:flex;flex-direction:column;align-items:center;
+         justify-content:center;font-weight:800;font-size:40px;line-height:1.05;letter-spacing:2px;
+         opacity:0;transform:rotate(-13deg) scale(3)}
+  #stamp.on{animation:stampIn .34s cubic-bezier(.2,1.5,.5,1) forwards}
+  @keyframes stampIn{0%{opacity:0;transform:rotate(-13deg) scale(3)}
+                     55%{opacity:1;transform:rotate(-13deg) scale(.92)}
+                     100%{opacity:1;transform:rotate(-13deg) scale(1)}}
+  @keyframes shakeIt{0%,100%{margin-left:0;margin-top:0}25%{margin-left:-5px;margin-top:4px}
+                     60%{margin-left:5px;margin-top:-3px}}
+  #result.shake{animation:shakeIt .26s}
   #result .kw{display:flex;gap:10px;flex-wrap:wrap}
   #result .kw span{border:1px solid var(--pink);color:var(--pink);padding:6px 14px;font-size:20px;border-radius:30px}
   #result ul{list-style:none;display:flex;flex-direction:column;gap:12px;font-size:23px;line-height:1.45}
@@ -81,6 +106,13 @@
     #receipt td:last-child{text-align:right}
     #receipt .big{font-size:28px;font-weight:800;text-align:center}
     #receipt .qr{width:36mm;display:block;margin:3mm auto 1mm}
+    #receipt h2{font-size:14px;text-align:center;margin:2.5mm 0 1mm;letter-spacing:1px}
+    #receipt .type{font-size:17px;font-weight:800;text-align:center;line-height:1.3;margin:2mm 0 1mm}
+    #receipt .sub{font-size:10px;text-align:center;margin-bottom:1.5mm}
+    #receipt .chart{width:62%;display:block;margin:1mm auto}
+    #receipt .lifechart{width:94%;display:block;margin:1mm auto}
+    #receipt .sec b.t{display:block;font-size:12px;margin:0 0 1mm}
+    #receipt .adv{border-left:2px solid #000;padding-left:2.5mm;margin-top:1.5mm;font-size:10px}
     #receipt p{margin:1.5mm 0}
     #receipt .s{font-size:9px}
   }
@@ -155,24 +187,102 @@ const CFG = {
   blipMs: 380,          // 정면 측정 중 '톡' 소리 간격
   site: 'https://www.joseonlab.co.kr',  // 영수증 맨 아래 QR이 가리키는 주소
 };
-// 관상 기준값 — D 키로 디버그 켜고 여러 사람 측정해서 평균으로 보정하세요
+/* ===== 관상 기준값 [평균, 허용폭] — D 키로 디버그 켜고 여러 사람 측정해서 보정하세요 =====
+   앞의 셋(forehead·nose·lower)은 전통 관상의 삼정(三停)에 해당하고, 셋을 더하면 얼굴 전체가 됩니다. */
 const BASE = {
-  ratio:    [0.88, 0.04],  // 얼굴 폭/높이
-  forehead: [0.33, 0.02],  // 이마 높이/얼굴 높이
-  eyeGap:   [0.22, 0.015], // 미간/얼굴 폭
-  nose:     [0.30, 0.02],  // 코 길이/얼굴 높이
-  mouth:    [0.36, 0.03],  // 입 폭/얼굴 폭
+  ratio:    [0.88, 0.04],  // 얼굴 폭 / 얼굴 높이
+  forehead: [0.33, 0.02],  // 상정(이마)      / 얼굴 높이
+  nose:     [0.30, 0.02],  // 중정(눈썹~코끝) / 얼굴 높이
+  lower:    [0.37, 0.02],  // 하정(코끝~턱)   / 얼굴 높이
+  eyeGap:   [0.22, 0.015], // 미간   / 얼굴 폭
+  mouth:    [0.36, 0.03],  // 입 폭  / 얼굴 폭
+  jaw:      [0.80, 0.05],  // 턱 폭  / 얼굴 폭
+  eye:      [0.22, 0.02],  // 눈 가로폭 / 얼굴 폭
 };
+const LABEL = {ratio:'얼굴형',forehead:'상정·이마',nose:'중정·코',lower:'하정·턱',
+               eyeGap:'미간',mouth:'입',jaw:'턱폭',eye:'눈'};
+// 종합 지수에 쓰는 부위별 가중치
+const WEIGHT = {ratio:1.0,forehead:1.2,nose:0.9,lower:1.0,eyeGap:1.3,mouth:0.8,jaw:1.1,eye:0.9};
+// 부위별 판독 문구 (작은 편 / 보통 / 큰 편)
 const READ = {
   ratio:   ['얼굴형이 갸름한 편. 판단이 빠르고 감각이 예민한 상.','얼굴형 균형이 고른 편. 어느 자리에서든 잘 어울리는 상.','얼굴형이 넓고 듬직한 편. 사람을 모으고 끝까지 버티는 상.'],
-  forehead:['이마가 아담한 편. 생각보다 손이 먼저 움직이는 실행형.','이마가 반듯한 편. 계획과 실행이 균형 잡힌 상.','이마가 시원한 편. 생각이 크고 초년운이 밝은 상.'],
+  forehead:['상정이 아담한 편. 생각보다 손이 먼저 움직이는 실행형.','상정이 반듯한 편. 계획과 실행이 균형 잡힌 상.','상정이 시원한 편. 설계가 크고 초년운이 밝은 상.'],
+  nose:    ['중정이 짧은 편. 친근하고 사람 냄새 나는 상.','중정이 고른 편. 재물을 차곡차곡 모으는 상.','중정이 긴 편. 자존심과 책임감이 단단한 상.'],
+  lower:   ['하정이 짧은 편. 결단이 빠르고 매듭을 일찍 짓는 상.','하정이 고른 편. 시작과 마무리가 같은 보폭인 상.','하정이 긴 편. 뒷심이 길고 말년이 든든한 상.'],
   eyeGap:  ['미간이 좁은 편. 한 가지를 깊게 파고드는 집중형.','미간이 적당한 편. 주변을 두루 살피는 눈치 빠른 상.','미간이 넓은 편. 여유롭고 마음이 너그러운 상.'],
-  nose:    ['콧대가 짧은 편. 친근하고 사람 냄새 나는 상.','콧대가 고른 편. 재물을 차곡차곡 모으는 상.','콧대가 긴 편. 자존심과 책임감이 단단한 상.'],
   mouth:   ['입이 아담한 편. 말을 아끼고 신중한 상.','입 크기가 고른 편. 말과 행동이 일치하는 상.','입이 큰 편. 말솜씨와 추진력이 좋은 상.'],
+  jaw:     ['턱이 좁은 편. 군더더기 없이 제 몫을 챙기는 상.','턱폭이 고른 편. 쓸 데와 아낄 데를 아는 상.','턱이 넓은 편. 품이 넓고 밑천이 단단한 상.'],
+  eye:     ['눈이 작은 편. 속을 쉽게 내보이지 않는 상.','눈 크기가 고른 편. 볼 것과 넘길 것을 가리는 상.','눈이 큰 편. 호기심이 앞서고 감정이 빨리 도는 상.'],
 };
-const LABEL = {ratio:'얼굴형',forehead:'이마',eyeGap:'미간',nose:'코',mouth:'입'};
-const KEYWORDS = ['#재물운','#인복','#추진력','#집중력','#센스','#리더십','#꾸준함','#직감','#여유','#말복','#귀인운','#대기만성'];
-const TOTAL = ['올해는 미뤄둔 일을 시작하기 좋은 흐름.','곁에 있는 사람이 곧 복이 되는 시기.','작은 결정이 큰 기회로 이어지는 상.','꾸준히 쌓은 것이 빛을 보는 때.','새로운 만남에서 귀인을 만나는 상.'];
+// 키워드 — 부위마다 단계별로 두 개씩 두고, 가장 두드러진 세 부위에서 하나씩 뽑습니다
+const KW = {
+  ratio:   [['#순발력','#예민한감각'],['#균형감','#무난함의힘'],['#뚝심','#대기만성']],
+  forehead:[['#실행력','#몸이먼저'],['#설계자','#계획형'],['#기획력','#초년운']],
+  nose:    [['#친화력','#사람냄새'],['#재물운','#차곡차곡'],['#자존심','#책임감']],
+  lower:   [['#빠른결단','#속도'],['#같은보폭','#꾸준함'],['#뒷심','#말년운']],
+  eyeGap:  [['#집중력','#외곬의힘'],['#눈치백단','#센스'],['#여유','#너그러움']],
+  mouth:   [['#신중함','#말아끼기'],['#언행일치','#신뢰'],['#말복','#추진력']],
+  jaw:     [['#효율','#군더더기없음'],['#살림꾼','#조절력'],['#포용력','#밑천']],
+  eye:     [['#속깊음','#포커페이스'],['#분별력','#균형'],['#호기심','#표현력']],
+};
+/* 영수증 본문 섹션 — 각 항목을 어느 부위로 읽을지 정해두고, 단계별로 제목/본문/처방을 씁니다 */
+const SECT = [
+  {name:'기질', key:'ratio', v:[
+    {t:'빠르게 재고 빠르게 움직이는 기질', b:'얼굴 세로 흐름이 길어 판단이 먼저 서는 구조. 상황을 읽는 속도가 빠른 대신 결론을 일찍 내리는 경향이 있음.', a:'첫 판단을 한 번만 더 의심해봐. 그 한 번이 손해를 줄인다.'},
+    {t:'어느 자리에나 섞이는 기질', b:'가로세로 균형이 고르게 잡혀 모난 데가 적은 구조. 튀지 않는 대신 오래 남는 쪽에 가까움.', a:'무난함이 무기야. 다만 한 가지는 끝까지 파. 그래야 이름이 남는다.'},
+    {t:'버티면서 끌고 가는 기질', b:'얼굴 가로 폭이 넓어 중심이 낮게 잡히는 구조. 쉽게 흔들리지 않고 사람을 모으는 힘이 있음.', a:'버티는 건 이미 잘해. 이제 언제 놓을지를 정해둬.'}]},
+  {name:'대인관계', key:'mouth', v:[
+    {t:'말을 아껴서 신뢰를 쌓는 관계', b:'입이 아담해 말수가 적고 한 번 뱉은 말의 무게가 큰 구조. 가까워지는 데 시간이 걸리지만 한번 트면 오래 감.', a:'먼저 한마디 던지는 연습을 해봐. 기다리면 아무도 안 온다.'},
+    {t:'말과 행동이 같아서 편한 관계', b:'입 크기가 고르고 표현 폭이 적당해 상대가 예측하기 쉬운 구조. 과하지도 모자라지도 않은 거리를 유지함.', a:'편한 사람으로 남기 쉬운 자리야. 가끔은 선을 넘어 부탁도 해봐.'},
+    {t:'말로 자리를 데우는 관계', b:'입이 커서 표현이 앞서고 분위기를 끌고 가는 구조. 사람이 빨리 모이는 대신 에너지도 빨리 빠짐.', a:'말을 줄이는 날을 하루 정해봐. 그날 들은 게 더 많을 거다.'}]},
+  {name:'금전', key:'nose', v:[
+    {t:'들어오면 바로 도는 돈', b:'중정이 짧아 재물이 머무르기보다 순환하는 구조. 쓰는 감각이 좋아 궁하지는 않으나 쌓이는 속도가 느림.', a:'들어온 날 10%만 먼저 떼어놔. 그게 전부다.'},
+    {t:'차곡차곡 쌓이는 돈', b:'중정이 고르게 서 있어 들어오고 나가는 폭이 안정적인 구조. 큰 한 방보다 누적으로 자리를 잡음.', a:'지금 속도면 됐어. 대신 한 번은 크게 걸어볼 자리를 만들어둬.'},
+    {t:'원칙으로 지키는 돈', b:'중정이 길어 기준이 분명하고 함부로 쓰지 않는 구조. 모으는 힘은 강하나 기회에 늦을 수 있음.', a:'안 쓰는 것도 습관이야. 1년에 한 번은 크게 써봐.'}]},
+  {name:'실행력', key:'forehead', v:[
+    {t:'생각보다 손이 먼저 나가는 실행', b:'상정이 아담해 계획 단계가 짧고 바로 몸이 움직이는 구조. 시작은 누구보다 빠르나 중간에 되짚는 일이 잦음.', a:'시작 전에 딱 세 줄만 적어. 세 줄이면 충분하다.'},
+    {t:'계획과 실행의 보폭이 같은 구조', b:'상정과 나머지 비율이 고르게 맞물려 세운 만큼 해내는 구조. 무리하지 않는 대신 폭발력은 덜함.', a:'한 번쯤 계획보다 크게 질러봐. 보폭이 거기서 늘어난다.'},
+    {t:'설계가 먼저 서는 실행', b:'상정이 넓어 머릿속 설계도가 촘촘한 구조. 완성도는 높으나 출발이 늦어지는 경향이 있음.', a:'70%에서 일단 내놔. 나머지 30%는 하면서 채워진다.'}]},
+  {name:'건강', key:'jaw', v:[
+    {t:'얇게 오래 쓰는 체력', b:'턱이 좁아 에너지를 한 번에 몰아 쓰기보다 길게 나눠 쓰는 구조. 과부하가 걸리면 회복이 더딤.', a:'몰아서 쉬지 말고 매일 조금씩 끊어 쉬어.'},
+    {t:'쓴 만큼 돌아오는 체력', b:'턱폭이 고르게 잡혀 소모와 회복의 균형이 맞는 구조. 큰 기복 없이 유지되는 편.', a:'지금 리듬을 적어둬. 무너졌을 때 돌아올 기준이 된다.'},
+    {t:'밑천이 두둑한 체력', b:'턱이 넓어 기본 체력의 바닥이 깊은 구조. 웬만해선 지치지 않으나 몸의 신호를 늦게 알아챔.', a:'안 피곤해도 자. 몸은 네 생각보다 늦게 말한다.'}]},
+];
+// 오행 — 이름, 한자, 한 줄 설명, 유형명에 붙을 수식어
+const OHAENG = [
+  {n:'목', h:'木', d:'뻗어나가는 기운. 새로운 쪽으로 가지를 치는 힘.', adj:'뻗어나가는'},
+  {n:'화', h:'火', d:'타오르는 기운. 표현과 활력이 앞서는 힘.',       adj:'불붙는'},
+  {n:'토', h:'土', d:'품는 기운. 중심을 낮게 잡고 버티는 힘.',        adj:'버티는'},
+  {n:'금', h:'金', d:'벼리는 기운. 기준을 세우고 쳐내는 힘.',         adj:'벼려진'},
+  {n:'수', h:'水', d:'스미는 기운. 깊게 파고 유연하게 도는 힘.',      adj:'깊이 파는'},
+];
+// 삼정 — 이름, 담당 시기, 유형명에 붙을 명사
+const SAM = [
+  {n:'상정', k:'forehead', age:'초년', when:'15~30세', noun:'설계가형', d:'계획과 시작을 맡는 자리.'},
+  {n:'중정', k:'nose',     age:'중년', when:'30~50세', noun:'추진가형', d:'밀고 나가는 힘을 맡는 자리.'},
+  {n:'하정', k:'lower',    age:'말년', when:'50세~',   noun:'살림꾼형', d:'거두고 지키는 자리.'},
+];
+const TOTAL = [
+  '올해는 미뤄둔 일을 시작하기 좋은 흐름.','곁에 있는 사람이 곧 복이 되는 시기.',
+  '작은 결정이 큰 기회로 이어지는 상.','꾸준히 쌓은 것이 빛을 보는 때.',
+  '새로운 만남에서 귀인을 만나는 상.','말보다 손이 먼저 닿는 쪽에 길이 있는 흐름.',
+  '한 번 미룬 일이 두 번 미뤄지지 않게 해야 할 해.','멀리 가려거든 지금 사람부터 챙길 때.',
+  '들어온 제안을 한 번 더 들여다볼 가치가 있는 시기.','벌이는 쪽보다 끝내는 쪽에 운이 붙는 상.',
+  '조용히 준비한 것이 소문보다 먼저 도착하는 흐름.','익숙한 자리를 한 발 벗어날 때 기회가 오는 때.',
+  '돈보다 사람이 먼저 들어오는 흐름.','버티는 힘이 재주를 앞서는 시기.',
+  '한 사람의 말이 길을 바꾸는 해.','손에 쥔 것을 세어보면 생각보다 많은 때.',
+  '서두르면 돌아가고 늦추면 지름길이 보이는 상.','올해의 복이 가까운 곳에서 오는 흐름.',
+  '묵혀둔 인연이 다시 쓸모를 찾는 때.','지금 고민하는 그 일은 하는 쪽이 맞는 상.',
+];
+// 맨 끝 한마디 (반말)
+const LAST = [
+  '재는 시간에 이미 했겠다. 일단 질러.','너는 늦은 게 아니라 아직 안 꺼낸 거야.',
+  '잘하는 걸 더 해. 못하는 건 맡겨.','오늘 들은 말 중 하나만 들고 가.',
+  '그 사람한테 먼저 연락해. 생각보다 기다리고 있다.','완벽하게 하려다 안 하게 되는 쪽을 조심해.',
+  '쉬는 것도 일정에 적어. 안 적으면 안 쉰다.','작게 시작해도 네가 하면 커진다.',
+  '남의 속도에 맞추지 마. 네 보폭이 따로 있다.','이번엔 끝까지 가봐. 거기서 갈린다.',
+  '안 될 이유는 이미 충분히 세어봤잖아.','버리는 것부터 정해. 그래야 들어온다.',
+];
 
 /* ================= 기본 요소 ================= */
 const $ = id => document.getElementById(id);
@@ -242,9 +352,16 @@ const SND = {
              this.hiss(0.07,{vol:0.18,freq:2200,q:0.8,delay:0.07}); },
   analyze(){ this.beep(300,1.1,{type:'sawtooth',vol:0.09,to:520});                      // 판독 중 (낮게 올라가는 기계음)
              this.beep(150,1.6,{type:'sine',vol:0.07,to:230,delay:0.3}); },
-  fanfare(){ [523,659,784,1047].forEach((f,i)=>this.beep(f,0.16,{type:'triangle',vol:0.2,delay:0.25+i*0.09})); }, // 결과 공개 (셔터음 뒤에 울리게 0.25초 늦춤)
-  printer(){ for(let i=0;i<14;i++) this.hiss(0.05,{vol:0.13,freq:1800+(i%3)*500,q:1.4,delay:0.45+i*0.085}); // 영수증 나오는 소리
-             this.beep(300,0.08,{type:'square',vol:0.1,delay:0.45}); },
+  // 도장 쾅 — 묵직한 저음 + 나무 부딪히는 소리. 결과를 확정 짓는 소리입니다
+  stamp(){ this.beep(70,0.42,{type:'sine',vol:0.5,to:38});
+           this.beep(130,0.16,{type:'triangle',vol:0.3,to:60});
+           this.hiss(0.05,{vol:0.3,freq:900,q:0.8});
+           this.hiss(0.14,{vol:0.12,freq:260,q:0.6,delay:0.03}); },
+  // 영수증이 밀려 나오는 소리 → 끝에 종이 끊기는 '톡'
+  printer(){ for(let i=0;i<22;i++) this.hiss(0.05,{vol:0.13,freq:1800+(i%3)*500,q:1.4,delay:0.3+i*0.085});
+             this.beep(300,0.08,{type:'square',vol:0.1,delay:0.3});
+             this.hiss(0.04,{vol:0.3,freq:4200,q:0.5,delay:2.25});        // 종이 톡
+             this.beep(520,0.05,{type:'square',vol:0.16,delay:2.26}); },
 };
 
 /* ================= 픽셀 필터 (오더드 디더링) ================= */
@@ -297,8 +414,16 @@ function nextReportNo(){const d=new Date();const ymd=String(d.getFullYear()).sli
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function measure(p){
   const faceW=dist(p[234],p[454]), faceH=dist(p[10],p[152]);
-  return { ratio:faceW/faceH, forehead:dist(p[10],p[168])/faceH, eyeGap:dist(p[133],p[362])/faceW,
-           nose:dist(p[168],p[2])/faceH, mouth:dist(p[61],p[291])/faceW };
+  return {
+    ratio:    faceW/faceH,
+    forehead: dist(p[10],p[168])/faceH,   // 상정 — 이마 끝 ~ 미간
+    nose:     dist(p[168],p[2])/faceH,    // 중정 — 미간 ~ 코밑
+    lower:    dist(p[2],p[152])/faceH,    // 하정 — 코밑 ~ 턱끝
+    eyeGap:   dist(p[133],p[362])/faceW,  // 미간
+    mouth:    dist(p[61],p[291])/faceW,   // 입 폭
+    jaw:      dist(p[172],p[397])/faceW,  // 턱 폭
+    eye:      dist(p[33],p[133])/faceW,   // 눈 가로폭
+  };
 }
 function pose(p){
   const minX=Math.min(p[234].x,p[454].x), maxX=Math.max(p[234].x,p[454].x);
@@ -308,13 +433,66 @@ function pose(p){
            roll:Math.atan2(p[33].y-p[263].y,p[33].x-p[263].x)*180/Math.PI, faceW:maxX-minX };
 }
 function band(v,[b,t]){return v<b-t?0:v>b+t?2:1;}
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 function makeReading(m){
-  const bands={}; let h=0;
-  for(const k in BASE){bands[k]=band(m[k],BASE[k]); h=h*3+bands[k];}
-  h=(h*2654435761+Math.round(m.ratio*1000))>>>0;
-  const kw=[0,5,7].map(o=>KEYWORDS[(h+o)%KEYWORDS.length]);
-  return { m, bands, lines:Object.keys(BASE).map(k=>({k,label:LABEL[k],v:m[k],text:READ[k][bands[k]]})),
-           score:80+(h%20), kw, total:TOTAL[h%TOTAL.length] };
+  const bands={}, z={}; let hb=0;
+  for(const k in BASE){
+    bands[k]=band(m[k],BASE[k]); hb=hb*3+bands[k];
+    z[k]=(m[k]-BASE[k][0])/BASE[k][1];   // 기준에서 허용폭 몇 칸이나 벗어났나
+  }
+  // 종합 지수 — 매끄러운 식이라 조금 흔들려도 점수가 튀지 않습니다 (예전엔 해시라 매번 바뀌었음)
+  let t=0; for(const k in BASE) t+=z[k]*WEIGHT[k];
+  const score=80+Math.round(19*0.5*(1+Math.tanh(t*0.2)));
+  // 키워드 — 기준에서 가장 많이 벗어난 세 부위에서 하나씩
+  const top=Object.keys(BASE).sort((a,b)=>Math.abs(z[b])-Math.abs(z[a])).slice(0,3);
+  const kw=top.map((k,i)=>KW[k][bands[k]][(hb>>i)&1]);
+  // 삼정 — 상·중·하 세 구간 지수 (50이 평균)
+  const sam=SAM.map(s=>({...s, v:Math.round(clamp(50+z[s.k]*17,8,96))}));
+  // 오행 — 여덟 측정값을 다섯 기운으로 섞습니다
+  const mix=[
+    z.forehead*1.1 + z.ratio*-0.6 + z.eye*0.4,        // 목
+    z.mouth*1.0    + z.eye*0.9    + z.lower*-0.4,     // 화
+    z.jaw*1.0      + z.ratio*0.9  + z.lower*0.3,      // 토
+    z.nose*1.1     + z.eyeGap*-0.8+ z.mouth*-0.3,     // 금
+    z.lower*1.0    + z.eyeGap*0.9 + z.forehead*-0.3,  // 수
+  ];
+  const oh=OHAENG.map((o,i)=>({...o, v:Math.round(clamp(50+mix[i]*15,12,95))}));
+  const topOh=oh.reduce((a,b)=>b.v>a.v?b:a), topSam=sam.reduce((a,b)=>b.v>a.v?b:a);
+  return { m, bands, z, score, kw, sam, oh, topOh, topSam,
+           typeName:`${topOh.adj} ${topSam.noun}`,
+           sects:SECT.map(s=>({name:s.name, ...s.v[bands[s.key]]})),
+           lines:Object.keys(BASE).map(k=>({k,label:LABEL[k],v:m[k],text:READ[k][bands[k]]})),
+           total:TOTAL[hb%TOTAL.length], last:LAST[(hb*7+score)%LAST.length] };
+}
+
+/* ===== 영수증용 그래프 — 감열지에서 잘 나오게 흑백 선으로만 그립니다 ===== */
+function chartRadar(oh){   // 오행 오각형
+  const Z=360, c=Object.assign(document.createElement('canvas'),{width:Z,height:Z}), x=c.getContext('2d');
+  x.fillStyle='#fff'; x.fillRect(0,0,Z,Z); x.strokeStyle='#000'; x.fillStyle='#000';
+  x.font='20px sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+  const cx=Z/2, cy=Z/2+6, R=108, pt=(i,r)=>[cx+Math.sin(i*2*Math.PI/5)*r, cy-Math.cos(i*2*Math.PI/5)*r];
+  for(let ring=1;ring<=4;ring++){ x.beginPath(); x.lineWidth=ring===4?1.4:0.6;
+    for(let i=0;i<5;i++){const[a,b]=pt(i,R*ring/4); i?x.lineTo(a,b):x.moveTo(a,b);} x.closePath(); x.stroke(); }
+  x.lineWidth=0.6;
+  for(let i=0;i<5;i++){const[a,b]=pt(i,R); x.beginPath(); x.moveTo(cx,cy); x.lineTo(a,b); x.stroke();}
+  x.beginPath(); x.lineWidth=2.4;
+  oh.forEach((o,i)=>{const[a,b]=pt(i,R*o.v/100); i?x.lineTo(a,b):x.moveTo(a,b);}); x.closePath(); x.stroke();
+  oh.forEach((o,i)=>{const[a,b]=pt(i,R*o.v/100); x.fillRect(a-3.5,b-3.5,7,7);});
+  oh.forEach((o,i)=>{const[a,b]=pt(i,R+28); x.fillText(`${o.n} ${o.v}`,a,b);});
+  return c.toDataURL();
+}
+function chartLife(sam){   // 초년·중년·말년 흐름
+  const Wc=460,Hc=230, c=Object.assign(document.createElement('canvas'),{width:Wc,height:Hc}), x=c.getContext('2d');
+  x.fillStyle='#fff'; x.fillRect(0,0,Wc,Hc); x.strokeStyle='#000'; x.fillStyle='#000';
+  x.font='18px sans-serif'; x.textAlign='center';
+  const L=34,Rr=Wc-16,T=26,B=Hc-36, yOf=v=>B-(B-T)*v/100;
+  x.lineWidth=0.7; x.beginPath(); x.moveTo(L,T); x.lineTo(L,B); x.lineTo(Rr,B); x.stroke();
+  x.setLineDash([3,5]); [25,50,75].forEach(v=>{x.beginPath();x.moveTo(L,yOf(v));x.lineTo(Rr,yOf(v));x.stroke();}); x.setLineDash([]);
+  const xs=sam.map((_,i)=>L+(Rr-L)*(i+0.5)/3);
+  x.lineWidth=2.4; x.beginPath(); sam.forEach((s,i)=>{i?x.lineTo(xs[i],yOf(s.v)):x.moveTo(xs[i],yOf(s.v));}); x.stroke();
+  sam.forEach((s,i)=>{x.fillRect(xs[i]-4.5,yOf(s.v)-4.5,9,9);
+    x.fillText(s.age,xs[i],Hc-14); x.fillText(String(s.v),xs[i],yOf(s.v)-15);});
+  return c.toDataURL();
 }
 
 /* ================= 결과 / 영수증 ================= */
@@ -322,16 +500,26 @@ function showResult(){
   const avg={}; const ss=S.samples.length?S.samples:[measure(S.pts)];
   for(const k in BASE)avg[k]=ss.reduce((a,s)=>a+s[k],0)/ss.length;
   const R=S.reading=makeReading(avg);
-  $('result').innerHTML=`<h2>AI 관상 판독 결과</h2>
-    <div style="display:flex;align-items:flex-end;gap:20px"><div class="score">${R.score}</div><div style="font-size:22px;padding-bottom:12px">점 · 관상 종합 지수</div></div>
+  // 화면은 짧고 굵게 — 긴 내용은 영수증이 맡습니다
+  $('result').innerHTML=`<div class="rtop">AI 관상 판독 결과 · REPORT NO. ${S.rno}</div>
+    <div class="type">「 ${R.typeName} 」</div>
+    <div class="scorerow"><div class="score">${R.score}</div><div class="unit">점<br><span>관상 종합 지수</span></div></div>
     <div class="kw">${R.kw.map(k=>`<span>${k}</span>`).join('')}</div>
-    <ul>${R.lines.map(l=>`<li><b>${l.label.toUpperCase()} ${l.v.toFixed(3)}</b>${l.text}</li>`).join('')}</ul>
-    <div style="font-size:24px;color:var(--pink)">총평 · ${R.total}</div>
-    <div class="note">아래 출력구에서 판독서를 받아가세요 ↓</div>`;
+    <div class="sam">${R.sam.map(s=>`<div><b>${s.n}</b><i>${s.v}</i><u>${s.age}</u></div>`).join('')}</div>
+    <div class="ohline">주도하는 기운 · <b>${R.topOh.n}(${R.topOh.h})</b> ${R.topOh.d}</div>
+    <div class="tot">총평 · ${R.total}</div>
+    <div class="note">아래 출력구에서 판독서를 받아가세요 ↓</div>
+    <div id="stamp">판독<br>완료</div>`;
   $('result').classList.add('on');
+  // 도장이 쾅 찍히고 화면이 한 번 흔들립니다
+  setTimeout(()=>{
+    const st=$('stamp'); if(st)st.classList.add('on');
+    SND.stamp();
+    $('result').classList.add('shake'); setTimeout(()=>$('result').classList.remove('shake'),280);
+  },200);
   buildReceipt(R);
-  SND.printer();   // 영수증 뽑히는 소리 (인쇄를 껐을 때도 연출용으로 납니다)
-  if(CFG.print) setTimeout(()=>window.print(),700);
+  setTimeout(()=>SND.printer(),950);              // 도장 뒤에 프린터가 돌아갑니다
+  if(CFG.print) setTimeout(()=>window.print(),1500);
 }
 function buildReceipt(R){
   // 감열 프린터용 흑백 디더 사진
@@ -344,16 +532,50 @@ function buildReceipt(R){
   catch(e){ console.error('QR 만들기 실패:',e); }
   $('receipt').innerHTML=`<div class="c s">조선혁신소 · AI 관상 판독기</div><h1>AI 관상 판독서</h1>
     <div class="c s">REPORT NO. ${S.rno}<br>${d.toLocaleString('ko-KR')}</div>
-    <img src="${c.toDataURL()}"><hr>
-    <div class="big">${R.score}점</div><div class="c">${R.kw.join(' ')}</div><hr>
-    <table>${R.lines.map(l=>`<tr><td>${l.label}</td><td>${l.v.toFixed(3)}</td></tr>`).join('')}</table><hr>
-    ${R.lines.map(l=>`<p><b>${l.label}</b> · ${l.text}</p>`).join('')}<hr>
-    <p><b>총평</b> · ${R.total}</p><hr>
-    <p class="c s">AI 콘텐츠와 에이전트를 만드는 곳</p>
+    <img src="${c.toDataURL()}">
+    <hr><div class="type">「 ${R.typeName} 」</div>
+    <div class="big">${R.score}점</div>
+    <div class="c s">관상 종합 지수</div>
+    <div class="c" style="margin:1.5mm 0">${R.kw.join('  ')}</div>
+
+    <hr><h2>오행 五行</h2>
+    <div class="sub">${R.topOh.n} 기운이 주도하는 구조</div>
+    <img class="chart" src="${chartRadar(R.oh)}">
+    <p><b>주형 ${R.topOh.n}(${R.topOh.h})</b> · ${R.topOh.d}</p>
+    ${R.oh.filter(o=>o!==R.topOh).sort((a,b)=>b.v-a.v).slice(0,1)
+        .map(o=>`<p class="s">보조 ${o.n}(${o.h}) ${o.v} · ${o.d}</p>`).join('')}
+
+    <hr><h2>삼정 三停</h2>
+    <div class="sub">${R.topSam.n}이 가장 발달한 구조</div>
+    ${R.sam.map(s=>`<p class="s"><b>${s.n} ${s.v}</b> · ${s.d} (${s.when})</p>`).join('')}
+    <p>세 구간 가운데 <b>${R.topSam.n}</b>의 힘이 가장 크게 잡혀, ${R.topSam.age}의 흐름이 전체를 끌고 가는 구조로 읽힙니다.</p>
+
+    <hr><h2>부위별 실측</h2>
+    <table>${R.lines.map(l=>`<tr><td>${l.label}</td><td>${l.v.toFixed(3)}</td></tr>`).join('')}</table>
+    ${R.lines.map(l=>`<p class="s"><b>${l.label}</b> · ${l.text}</p>`).join('')}
+
+    <hr><h1 style="font-size:16px">건조하게 정리한<br>정밀 분석 리포트</h1>
+    ${R.sects.map(s=>`<hr><div class="sec"><h2 style="text-align:left">${s.name}</h2>
+      <b class="t">${s.t}</b><p>${s.b}</p>
+      <p class="adv">${s.a}</p></div>`).join('')}
+
+    <hr><h2>데이터로 보는 인생 흐름</h2>
+    <div class="sub">상정·중정·하정이 그리는 곡선</div>
+    <img class="lifechart" src="${chartLife(R.sam)}">
+    ${R.sam.map(s=>`<p class="s"><b>${s.age} (${s.when}) ${s.v}</b></p>`).join('')}
+
+    <hr><h2>종합</h2>
+    <p>${R.total}</p>
+
+    <hr><div class="c" style="font-size:13px;font-weight:800;margin:2mm 0">너를 위한 마지막 한마디</div>
+    <p class="c">${R.last}</p>
+
+    <hr><p class="c s">AI 콘텐츠와 에이전트를 만드는 곳</p>
     ${qrTag}
     <p class="c"><b>조선혁신소</b></p>
-    <p class="c s">joseonlab.co.kr</p><hr>
-    <p class="s c">※ 본 판독은 재미를 위한 연출이며 과학적 근거가 없습니다.</p>`;
+    <p class="c s">joseonlab.co.kr</p>
+    <hr><p class="s c">※ 본 판독은 재미를 위한 연출이며 과학적 근거가 없습니다.<br>
+    얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하지 않습니다.</p>`;
 }
 
 /* ================= 그리기 ================= */
