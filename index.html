@@ -6,6 +6,8 @@
 <title>AI 관상 판독기 · 조선혁신소</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+<!-- 영수증 QR 코드 만드는 라이브러리 -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
   :root{
     --bg:#141018; --ink:#eadcf1; --dim:#8a7a93; --line:#5b4d63;
@@ -78,6 +80,7 @@
     #receipt table{width:100%;font:10px var(--mono)}
     #receipt td:last-child{text-align:right}
     #receipt .big{font-size:28px;font-weight:800;text-align:center}
+    #receipt .qr{width:36mm;display:block;margin:3mm auto 1mm}
     #receipt p{margin:1.5mm 0}
     #receipt .s{font-size:9px}
   }
@@ -150,6 +153,7 @@ const CFG = {
   sound: !new URLSearchParams(location.search).has('nosound'), // ?nosound 면 무음
   volume: 0.5,          // 전체 음량 (0~1). 현장 스피커에 맞춰 조절
   blipMs: 380,          // 정면 측정 중 '톡' 소리 간격
+  site: 'https://www.joseonlab.co.kr',  // 영수증 맨 아래 QR이 가리키는 주소
 };
 // 관상 기준값 — D 키로 디버그 켜고 여러 사람 측정해서 평균으로 보정하세요
 const BASE = {
@@ -334,6 +338,10 @@ function buildReceipt(R){
   const c=Object.assign(document.createElement('canvas'),{width:W,height:H}), cx=c.getContext('2d');
   const img=cx.createImageData(W,H); shade(S.snap,img,PAL_BW,1.6,0.05); cx.putImageData(img,0,0);
   const d=new Date();
+  // 맨 아래 들어갈 홈페이지 QR (라이브러리를 못 불러오면 QR 없이 인쇄됩니다)
+  let qrTag='';
+  try{ if(window.qrcode){ const q=qrcode(0,'M'); q.addData(CFG.site); q.make(); qrTag=`<img class="qr" src="${q.createDataURL(6,2)}">`; } }
+  catch(e){ console.error('QR 만들기 실패:',e); }
   $('receipt').innerHTML=`<div class="c s">조선혁신소 · AI 관상 판독기</div><h1>AI 관상 판독서</h1>
     <div class="c s">REPORT NO. ${S.rno}<br>${d.toLocaleString('ko-KR')}</div>
     <img src="${c.toDataURL()}"><hr>
@@ -341,6 +349,10 @@ function buildReceipt(R){
     <table>${R.lines.map(l=>`<tr><td>${l.label}</td><td>${l.v.toFixed(3)}</td></tr>`).join('')}</table><hr>
     ${R.lines.map(l=>`<p><b>${l.label}</b> · ${l.text}</p>`).join('')}<hr>
     <p><b>총평</b> · ${R.total}</p><hr>
+    <p class="c s">AI 콘텐츠와 에이전트를 만드는 곳</p>
+    ${qrTag}
+    <p class="c"><b>조선혁신소</b></p>
+    <p class="c s">joseonlab.co.kr</p><hr>
     <p class="s c">※ 본 판독은 재미를 위한 연출이며 과학적 근거가 없습니다.</p>`;
 }
 
