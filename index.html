@@ -91,6 +91,27 @@
   #result .mini b{color:var(--green);font-weight:400}
   #result .type2{font-size:44px;font-weight:800;letter-spacing:-1.5px}
   #result .last{font-size:50px;font-weight:800;line-height:1.35;color:var(--green);letter-spacing:-1.5px}
+  /* 공유 버튼 + 조선혁신소 QR 을 한 줄에 */
+  #result .sharerow{display:flex;gap:24px;align-items:stretch}
+  #sharebtn{flex:1;display:flex;align-items:center;gap:20px;cursor:pointer;text-align:left;
+        background:#2b2135;color:var(--ink);border:2px solid var(--green);border-radius:10px;padding:22px 26px;
+        box-shadow:0 0 28px rgba(57,255,106,.16)}
+  #sharebtn svg{flex:none;color:var(--green)}
+  #sharebtn b{display:block;font-size:36px;font-weight:800;letter-spacing:-1px}
+  #sharebtn i{display:block;font:400 19px var(--mono);font-style:normal;color:var(--dim);margin-top:4px}
+  #result .qrbox{display:flex;gap:18px;align-items:center;font-size:22px;line-height:1.45;
+        border:1px solid var(--line);border-radius:10px;padding:18px 22px}
+  #result .qrbox .sqr{width:118px}
+  /* 공유 주소 QR 덮개 (폰 공유 시트를 못 쓰는 기기에서) */
+  #shareqr{display:none;left:0;top:0;width:1080px;height:1920px;z-index:11;background:rgba(10,7,13,.93);
+        flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:60px;text-align:center}
+  #shareqr.on{display:flex}
+  #shareqr h4{font-size:52px;font-weight:800;letter-spacing:-2px}
+  #shareqr p{font-size:28px;color:var(--dim);line-height:1.5}
+  #shareqr img{width:520px;background:#fff;padding:22px;border-radius:14px;image-rendering:pixelated}
+  #shareqr code{font:400 20px var(--mono);color:var(--green);word-break:break-all;max-width:820px}
+  #shareqr button{margin-top:10px;padding:20px 56px;font:800 32px var(--sans);border:0;border-radius:8px;
+        background:var(--ink);color:#1a1020;cursor:pointer}
   #result .qrrow{display:flex;gap:26px;align-items:center;font-size:26px;line-height:1.5}
   #result .qrrow .s{font-size:19px;color:var(--dim)}
   #result .sqr{width:160px;image-rendering:pixelated;background:#fff;padding:8px;border-radius:8px}
@@ -143,6 +164,32 @@
                    font-weight:700;border-radius:40px}
   #result .note{font-size:28px;font-weight:700;text-align:center;color:var(--dim)}
   #result .note.s{font-size:19px;font-weight:400;color:var(--dim);line-height:1.5}
+  /* ---------- 공유 링크로 들어온 사람이 보는 화면 ---------- */
+  #shareview{display:none;left:0;top:0;width:1080px;height:1920px;background:var(--bg);z-index:12;
+        flex-direction:column;align-items:center;padding:44px 56px 50px;gap:18px;text-align:center}
+  #shareview.on{display:flex}
+  #shareview .shdr{align-self:stretch;display:flex;justify-content:space-between;font:400 19px var(--mono);
+        color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:14px}
+  #shareview .shdr b{color:var(--ink);font-family:var(--sans);font-weight:700}
+  #shareview .slab{margin-top:26px;font:400 23px var(--mono);color:var(--green);letter-spacing:7px}
+  #shareview .styp{font-size:82px;font-weight:800;letter-spacing:-3px;line-height:1.14}
+  #shareview .ssc{font:800 170px var(--sans);color:var(--pink);line-height:.92;letter-spacing:-7px}
+  #shareview .ssc span{font-size:34px;color:var(--ink);letter-spacing:0}
+  #shareview .skw{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  #shareview .skw span{border:2px solid var(--pink);color:var(--pink);padding:8px 20px;font-size:28px;
+        font-weight:700;border-radius:40px}
+  #shareview .schart{width:430px}
+  #shareview .stot{font-size:30px;color:#dccfe4;line-height:1.5}
+  #shareview .slast{font-size:44px;font-weight:800;color:var(--green);line-height:1.35;letter-spacing:-1.5px}
+  #shareview .sftr{margin-top:auto;align-self:stretch;font:400 18px var(--mono);color:var(--dim);
+        border-top:1px solid var(--line);padding-top:16px;line-height:1.6}
+  #shareview .sbtns{display:flex;gap:16px;align-self:stretch;margin-top:8px}
+  #shareview .sbtns button,#shareview .sbtns a{flex:1;display:flex;flex-direction:column;align-items:center;
+        justify-content:center;gap:5px;padding:24px 0;border:0;border-radius:10px;cursor:pointer;
+        font:800 34px var(--sans);letter-spacing:-1px;text-decoration:none}
+  #shareview .sbtns button{background:#fee500;color:#1a1200}
+  #shareview .sbtns a{background:transparent;color:var(--ink);border:2px solid var(--line)}
+  #shareview .sbtns em{font:400 17px var(--mono);font-style:normal;letter-spacing:4px;opacity:.65}
   /* ---------- 첫 화면 (계측 장비가 켜지는 느낌) ---------- */
   #boot{left:0;top:0;width:1080px;height:1920px;background:var(--bg);z-index:9;
         display:flex;flex-direction:column;align-items:center;padding:30px 40px 36px;overflow:hidden}
@@ -270,6 +317,8 @@
     <div data-s="final">04 최종 촬영</div><div data-s="result">05 결과 출력</div>
   </div>
   <canvas id="rain" class="abs" width="1000" height="230"></canvas>
+  <div id="shareqr" class="abs"></div>
+  <div id="shareview" class="abs"></div>
 
   <button id="next" class="abs"><span id="nextko">다음 장</span><i id="nexten">TOUCH TO CONTINUE</i></button>
 
@@ -360,6 +409,9 @@ const CFG = {
   volume: 0.5,          // 전체 음량 (0~1). 현장 스피커에 맞춰 조절
   blipMs: 380,          // 정면 측정 중 '톡' 소리 간격
   site: 'https://www.joseonlab.co.kr',  // 영수증 맨 아래 QR이 가리키는 주소
+  // 카카오 개발자센터에서 받은 JavaScript 키를 여기 넣으면 카톡 카드로 바로 공유됩니다.
+  // 비워두면 폰의 공유 시트(카카오톡 포함)가 뜨고, 그것도 안 되면 QR을 보여줍니다.
+  kakaoKey: '',
 };
 /* ===== 관상 기준값 [평균, 허용폭] — D 키로 디버그 켜고 여러 사람 측정해서 보정하세요 =====
    앞의 셋(forehead·nose·lower)은 전통 관상의 삼정(三停)에 해당하고, 셋을 더하면 얼굴 전체가 됩니다. */
@@ -682,7 +734,8 @@ function chartLife(sam,ink='#000',paper='#fff'){   // 초년·중년·말년 흐
 /* ================= 결과 / 영수증 ================= */
 function showResult(){
   const avg={}; const ss=S.samples.length?S.samples:[measure(S.pts)];
-  for(const k in BASE)avg[k]=ss.reduce((a,s)=>a+s[k],0)/ss.length;
+  // 소수점 넷째 자리에서 미리 끊습니다. 공유 링크에 담는 값과 계산에 쓰는 값을 똑같이 맞추려는 것입니다
+  for(const k in BASE)avg[k]=Math.round(ss.reduce((a,s)=>a+s[k],0)/ss.length*1000)/1000;
   const R=S.reading=makeReading(avg);
   // 판독서를 화면 5장으로. 혹시 중간에 문제가 생겨도 빈 화면이 되지 않게 감싸둡니다
   try{ S.pages=buildPages(R); }
@@ -753,8 +806,16 @@ function buildPages(R){
    <h3 class="ph">너를 위한 마지막 한마디</h3>
    <p class="last">${R.last}</p>
    <div class="mini">${R.lines.map(l=>`<span>${l.label}<b>${l.v.toFixed(3)}</b></span>`).join('')}</div>
-   <div class="qrrow">${qr}<div><b>조선혁신소</b><br>joseonlab.co.kr<br>
-     <span class="s">AI 콘텐츠와 에이전트를 만드는 곳</span></div></div>
+   <div class="sharerow">
+     <button id="sharebtn">
+       <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+         <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+         <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+       <span><b>결과 공유하기</b><i>카카오톡 · 메시지 · 링크</i></span>
+     </button>
+     <div class="qrbox">${qr}<div><b>조선혁신소</b><br>joseonlab.co.kr</div></div>
+   </div>
    <div class="note s">※ 본 판독은 재미를 위한 연출이며 과학적 근거가 없습니다.<br>
      얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하지 않습니다.</div>${dots(5)}`,
   ];
@@ -776,6 +837,9 @@ function showPage(n){
   el.innerHTML=S.pages[n];
   el.classList.add('on');            // 어떤 경우에도 화면에 보이게
   el.classList.remove('turn'); void el.offsetWidth; el.classList.add('turn');
+  // 공유 버튼은 누를 때 장이 넘어가면 안 되므로 전파를 막습니다
+  const sb=el.querySelector('#sharebtn');
+  if(sb) sb.onclick=ev=>{ ev.stopPropagation(); S.lastTouch=performance.now(); doShare(S.reading); };
   setHL(n===0?'판독 완료.':'판독서를 읽어주세요.',
         n===0?'READING COMPLETE':`YOUR REPORT — ${n} / ${PAGE_N-1}`, 100);
 }
@@ -887,6 +951,79 @@ function drawGraph(){
   g.beginPath();g.moveTo(40,h-24);
   c.forEach((v,i)=>g.lineTo(40+i*(w-50)/(c.length-1),h-24-v*(h-40)));
   g.lineTo(w-10,h-24);g.closePath();g.fillStyle='#b89cc4';g.fill();
+}
+
+/* ================= 결과 공유 =================
+   서버가 없어서, 측정값 8개를 주소 뒤에 숫자로 붙여 보냅니다.
+   링크를 받은 사람의 폰이 그 숫자로 판독을 다시 계산해서 같은 결과를 보여줍니다. */
+const MK=Object.keys(BASE);
+const encodeR=m=>MK.map(k=>String(Math.min(9999,Math.max(0,Math.round(m[k]*1000)))).padStart(4,'0')).join('');
+function decodeR(s){
+  if(!/^\d{32}$/.test(s))return null;
+  const m={}; MK.forEach((k,i)=>m[k]=+s.slice(i*4,i*4+4)/1000); return m;
+}
+const shareUrl=R=>location.origin+location.pathname+'#r='+encodeR(R.m);
+
+// 카카오 키가 있으면 SDK를 불러옵니다 (없으면 폰 공유 시트를 씁니다)
+if(CFG.kakaoKey){
+  const sc=document.createElement('script');
+  sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js';
+  sc.onload=()=>{ try{ Kakao.init(CFG.kakaoKey); }catch(e){ console.error('카카오 초기화 실패:',e); } };
+  sc.onerror=()=>console.error('카카오 SDK를 못 불러왔습니다');
+  document.head.appendChild(sc);
+}
+
+async function doShare(R){
+  if(!R)return;
+  SND.turn();
+  const url=shareUrl(R);
+  const title=`AI 관상 판독 — ${R.typeName}`;
+  const text=`${R.typeName} · ${R.score}점\n${R.last}`;
+  // 1순위: 카카오톡 카드
+  if(window.Kakao&&Kakao.isInitialized&&Kakao.isInitialized()){
+    try{ Kakao.Share.sendDefault({objectType:'text', text:`${title}\n${text}`,
+         link:{mobileWebUrl:url, webUrl:url}, buttonTitle:'결과 보기'}); return; }
+    catch(e){ console.error('카카오 공유 실패:',e); }
+  }
+  // 2순위: 폰 공유 시트 (여기서 카카오톡을 고를 수 있습니다)
+  if(navigator.share){
+    try{ await navigator.share({title,text,url}); return; }
+    catch(e){ if(e.name==='AbortError')return; console.error('공유 실패:',e); }
+  }
+  // 3순위: 주소를 QR 로 띄워 폰으로 가져가게 합니다
+  showShareQR(url);
+}
+function showShareQR(url){
+  let img='';
+  try{ if(window.qrcode){const q=qrcode(0,'M'); q.addData(url); q.make(); img=`<img src="${q.createDataURL(8,2)}">`;} }catch(e){}
+  $('shareqr').innerHTML=`<h4>폰으로 결과 가져가기</h4>
+    <p>카메라로 아래 QR을 찍으면 내 판독 결과가 폰에 열립니다.<br>거기서 카카오톡으로 보낼 수 있어요.</p>
+    ${img}<code>${url}</code><button id="qrclose">닫기</button>`;
+  $('shareqr').classList.add('on');
+  $('qrclose').onclick=()=>$('shareqr').classList.remove('on');
+}
+
+/* 공유 링크로 들어왔을 때 보여줄 화면 */
+function renderShared(m){
+  const R=makeReading(m);
+  const sv=$('shareview');
+  sv.innerHTML=`<div class="shdr"><span><b>조선혁신소</b> · AI 관상 판독기</span><span>SHARED RESULT</span></div>
+    <div class="slab">판독 유형</div>
+    <div class="styp">「 ${R.typeName} 」</div>
+    <div class="ssc">${R.score}<span>점</span></div>
+    <div class="skw">${R.kw.map(k=>`<span>${k}</span>`).join('')}</div>
+    <img class="schart" src="${chartRadar(R.oh,'#eadcf1',null)}">
+    <div class="stot">${R.topOh.n} 기운이 주도하는 구조 · 삼정은 ${R.topSam.n}이 가장 발달<br>총평 · ${R.total}</div>
+    <div class="slast">${R.last}</div>
+    <div class="sbtns">
+      <button id="skshare">카카오톡으로 공유<em>SHARE</em></button>
+      <a href="${location.pathname}">나도 판독 받기<em>TRY IT</em></a>
+    </div>
+    <div class="sftr">조선혁신소 · joseonlab.co.kr<br>
+      ※ 본 판독은 재미를 위한 연출이며 과학적 근거가 없습니다.
+      얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하지 않습니다.</div>`;
+  sv.classList.add('on');
+  $('skshare').onclick=()=>doShare(R);
 }
 
 /* ================= 하단 코드 레인 ================= */
@@ -1008,7 +1145,10 @@ function bootLog(i=0){
   el.innerHTML+=(i?'<br>':'')+BOOTLOG[i];
   setTimeout(()=>bootLog(i+1), 260+Math.random()*220);
 }
-bootLog();
+// 공유 링크(#r=…)로 들어왔으면 카메라 대신 그 사람의 결과를 보여줍니다
+const hashM = location.hash.startsWith('#r=') ? decodeR(location.hash.slice(3)) : null;
+if(hashM){ $('boot').style.display='none'; renderShared(hashM); }
+else bootLog();
 
 /* ================= 시작 ================= */
 addEventListener('keydown',e=>{
