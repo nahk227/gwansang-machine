@@ -2611,7 +2611,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-48c5e7';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-6ad432';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
@@ -2783,6 +2783,15 @@ function adminLock(){
 
 /* ================= 시작 ================= */
 addEventListener('keydown',e=>{
+  /* 키보드로 여닫기 — PC 에서 작업할 때 쓰는 길입니다.
+     Ctrl + Shift + A : 관리자 모드 열기 / 닫기
+     세 손가락을 같이 눌러야 해서 관람객이 실수로 누를 일이 없고,
+     현장 키오스크는 보통 키보드를 빼두므로 터치로는 모서리 꾹 누르기를 씁니다. */
+  if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.key==='A'||e.key==='a')){
+    e.preventDefault();
+    ADMIN.on?adminLock():adminUnlock();
+    return;
+  }
   // 아래 단축키는 관리자 모드에서만 듣습니다 (관람객이 키보드를 눌러도 아무 일도 안 납니다)
   if(!ADMIN.on) return;
   adminTouch();
