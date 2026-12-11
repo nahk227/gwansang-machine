@@ -102,9 +102,12 @@
   #result .mini b{color:var(--green);font-weight:400}
   #result .minicap{font:400 19px var(--mono);color:var(--dim);margin-top:-8px}
   /* 오늘의 추천 */
-  #result .rec{border-top:3px solid var(--line);padding-top:22px}
-  #result .rlabel{font:400 25px var(--mono);color:var(--green);letter-spacing:6px}
-  #result .rec b{display:block;font-size:58px;font-weight:800;letter-spacing:-2px;line-height:1.2;margin:10px 0 6px}
+  #result .rec{border-top:3px solid var(--line);padding-top:22px;display:flex;gap:26px;align-items:center}
+  #result .rpic{flex:none;width:186px;height:186px}
+  #result .rpic.book{width:150px;height:205px}
+  #result .rtext{flex:1;min-width:0}
+  #result .rlabel{font:400 25px var(--mono);color:var(--oh);letter-spacing:6px}
+  #result .rec b{display:block;font-size:50px;font-weight:800;letter-spacing:-2px;line-height:1.2;margin:8px 0 4px}
   #result .rec em{font-style:normal;font-size:28px;color:var(--pink)}
   #result .rec p{font-size:28px;line-height:1.45;color:#cdbdd6;margin-top:10px}
   #result .reccap{font:400 21px var(--mono);color:var(--dim);text-align:center}
@@ -459,6 +462,7 @@ const CFG = {
   idleOutMs: 45000,     // 결과 화면에서 이만큼 아무도 안 누르면 대기 화면으로
   confMs: 100,          // 정확도 그래프를 몇 ms 마다 한 칸씩 찍을지 (240칸 = 24초)
   voice: !new URLSearchParams(location.search).has('novoice'),  // 마지막 한마디를 읽어줌
+  voiceFiles: true,     // voice/last-00.mp3 … 11.mp3 가 있으면 그 목소리로 읽습니다 (없으면 브라우저 음성)
   ghMs: 300000,         // 궁합 기능용(아직 꺼둠). S.prev 에 앞사람을 넣으면 궁합 장이 생깁니다
   lostMs: 2500,         // 얼굴이 사라지면 초기화
   // 프린터가 없으면 꺼둡니다. 프린터를 달면 주소 끝에 ?print 를 붙이세요
@@ -762,7 +766,9 @@ function go(st){
   // 사람이 바뀌면 추적 카운터를 초기화해, 정확도가 다시 낮은 데서 올라옵니다
   if(st==='idle'){setHL('AI야, 어찌<br>내가 왕이 될 상인가?','STAND IN FRONT OF THE CAMERA — 서면 바로 시작합니다',0);
     S.samples=[]; S.frames=0; S.jitter=0; S.prev=null;
-    S.conf.fill(0); S.confN=0; S.confT=0; SND.idle();}
+    S.conf.fill(0); S.confN=0; S.confT=0;
+    try{ if(voiceAudio){voiceAudio.pause(); voiceAudio=null;} if(window.speechSynthesis)speechSynthesis.cancel(); }catch(e){}
+    SND.idle();}
   if(st==='front'){S.rno=nextReportNo(); $('rno').textContent='REPORT NO. '+S.rno; setHL('얼굴 측정 중.<br>정면을 봐줘.','MEASURING FACE — LOOK STRAIGHT',20);
     S.conf.fill(0); S.confN=0; S.confT=0;   // 측정이 시작되면 그래프를 왼쪽부터 다시 그립니다
     SND.wake();}
@@ -854,10 +860,93 @@ function makeReading(m){
            food, taste:TASTE[topOh.n], book:{t:bk[0],a:bk[1]}, bookWhy:BOOKWHY[topOh.n],
            sects:SECT.map(s=>({name:s.name, ...s.v[bands[s.key]]})),
            lines:Object.keys(BASE).map(k=>({k,label:LABEL[k],v:m[k],text:READ[k][bands[k]]})),
-           total:TOTAL[hb%TOTAL.length], last:LAST[(hb*7+score)%LAST.length] };
+           total:TOTAL[hb%TOTAL.length], last:LAST[(hb*7+score)%LAST.length],
+           lastIdx:(hb*7+score)%LAST.length };
 }
 
 /* ===== 영수증용 그래프 — 감열지에서 잘 나오게 흑백 선으로만 그립니다 ===== */
+/* ===== 오늘의 추천 그림 — 사진 대신 선화로 직접 그립니다 =====
+   책 표지와 음식 사진은 남의 저작물이라 쓸 수 없습니다. 얼굴 도식과 같은 톤으로 그립니다. */
+const foodKind=n=>
+  /국$|국 |탕|찌개|전골|국밥/.test(n) ? 'soup' :
+  /국수|면$|파스타|냉면|칼국수|쌈$/.test(n) ? 'noodle' :
+  /죽|밥$|밥 |비빔/.test(n) ? 'rice' :
+  /차$|에이드|커피|숙$|청$|수정과/.test(n) ? 'cup' :
+  /전$|부침|팬케이크/.test(n) ? 'jeon' : 'plate';
+
+function drawFood(x,S0,kind,ink){
+  const c=S0/2, w=S0;
+  x.strokeStyle=ink; x.fillStyle=ink; x.lineWidth=Math.max(2,S0/50);
+  x.lineCap='round'; x.lineJoin='round';
+  const bowl=(top,depth)=>{ x.beginPath();
+    x.moveTo(c-w*0.33,top); x.lineTo(c+w*0.33,top);
+    x.bezierCurveTo(c+w*0.30,top+depth, c+w*0.16,top+depth*1.25, c,top+depth*1.25);
+    x.bezierCurveTo(c-w*0.16,top+depth*1.25, c-w*0.30,top+depth, c-w*0.33,top);
+    x.stroke(); };
+  const steam=(top)=>{ for(let i=-1;i<=1;i++){ x.beginPath();
+    x.moveTo(c+i*w*0.15, top-w*0.06);
+    x.bezierCurveTo(c+i*w*0.15-w*0.05, top-w*0.16, c+i*w*0.15+w*0.05, top-w*0.22, c+i*w*0.15, top-w*0.32);
+    x.stroke(); } };
+  if(kind==='soup'||kind==='rice'||kind==='noodle'){
+    const top=S0*0.46; bowl(top,S0*0.26); steam(top);
+    x.beginPath(); x.moveTo(c-w*0.37,top); x.lineTo(c+w*0.37,top); x.stroke();      // 그릇 테두리
+    if(kind==='rice'){ x.beginPath(); x.arc(c,top,w*0.17,Math.PI,0); x.stroke(); }  // 담긴 밥
+    if(kind==='noodle'){ for(let i=-2;i<=2;i++){ x.beginPath();
+        x.moveTo(c+i*w*0.07, top); x.bezierCurveTo(c+i*w*0.07-6,top-w*0.08, c+i*w*0.07+6,top-w*0.12, c+i*w*0.07, top-w*0.17); x.stroke(); }
+      x.beginPath(); x.moveTo(c+w*0.10,top-w*0.30); x.lineTo(c+w*0.30,top+w*0.04);  // 젓가락
+      x.moveTo(c+w*0.18,top-w*0.30); x.lineTo(c+w*0.36,top+w*0.02); x.stroke(); }
+  } else if(kind==='cup'){
+    const top=S0*0.42, h=S0*0.30;
+    x.beginPath(); x.moveTo(c-w*0.20,top); x.lineTo(c-w*0.16,top+h);
+    x.lineTo(c+w*0.16,top+h); x.lineTo(c+w*0.20,top); x.closePath(); x.stroke();
+    x.beginPath(); x.ellipse(c+w*0.26,top+h*0.45,w*0.075,w*0.10,0,-Math.PI/2,Math.PI/2); x.stroke();
+    x.beginPath(); x.moveTo(c-w*0.30,top+h+6); x.lineTo(c+w*0.30,top+h+6); x.stroke();
+    steam(top);
+  } else if(kind==='jeon'){
+    x.beginPath(); x.arc(c,c,w*0.28,0,Math.PI*2); x.stroke();
+    x.beginPath(); x.arc(c,c,w*0.19,0,Math.PI*2); x.stroke();
+    x.beginPath(); x.moveTo(c+w*0.28,c); x.lineTo(c+w*0.44,c-w*0.05); x.stroke();   // 손잡이
+    for(let i=0;i<5;i++){ const a=i*Math.PI*2/5;
+      x.beginPath(); x.arc(c+Math.cos(a)*w*0.10, c+Math.sin(a)*w*0.10, w*0.035,0,Math.PI*2); x.stroke(); }
+  } else {
+    x.beginPath(); x.ellipse(c,c+S0*0.10,w*0.36,w*0.17,0,0,Math.PI*2); x.stroke();  // 접시
+    x.beginPath(); x.ellipse(c,c+S0*0.10,w*0.27,w*0.12,0,0,Math.PI*2); x.stroke();
+    for(const [dx,dy,r] of [[-0.11,-0.02,0.07],[0.03,0.03,0.085],[0.14,-0.01,0.06]]){
+      x.beginPath(); x.arc(c+w*dx, c+S0*0.10+w*dy, w*r, 0, Math.PI*2); x.stroke(); }
+    steam(c-S0*0.06);
+  }
+}
+
+function drawBook(x,W0,H0,title,author,ink,dim){
+  x.strokeStyle=ink; x.lineWidth=Math.max(2,W0/60); x.lineCap='round';
+  const pad=W0*0.07;
+  x.strokeRect(pad,pad,W0-pad*2,H0-pad*2);                       // 표지
+  x.beginPath(); x.moveTo(pad+W0*0.11,pad); x.lineTo(pad+W0*0.11,H0-pad); x.stroke();  // 책등
+  x.beginPath(); x.moveTo(W0*0.30,H0*0.21); x.lineTo(W0-pad-W0*0.06,H0*0.21); x.stroke();
+  // 제목 — 길면 줄을 나눕니다
+  x.fillStyle=ink; x.textAlign='left'; x.textBaseline='alphabetic';
+  let fs=Math.round(W0*0.115);
+  const maxW=W0-pad-W0*0.06-W0*0.30;
+  const fit=()=>{ x.font=`700 ${fs}px Pretendard, sans-serif`;
+    const out=[]; let cur='';
+    for(const ch of title){ if(cur&&x.measureText(cur+ch).width>maxW){out.push(cur);cur=ch;} else cur+=ch; }
+    out.push(cur); return out; };
+  let lines=fit();
+  while(lines.length>4 && fs>W0*0.07){ fs-=2; lines=fit(); }
+  lines.slice(0,4).forEach((ln,i)=>x.fillText(ln, W0*0.30, H0*0.345+i*fs*1.26));
+  x.fillStyle=dim; x.font=`400 ${Math.round(W0*0.082)}px Pretendard, sans-serif`;
+  x.fillText(author, W0*0.30, H0-pad-H0*0.06);
+}
+
+function foodPic(name,ink){
+  const S0=360, c=Object.assign(document.createElement('canvas'),{width:S0,height:S0});
+  const x=c.getContext('2d'); drawFood(x,S0,foodKind(name),ink); return c.toDataURL();
+}
+function bookPic(title,author,ink,dim){
+  const W0=300,H0=410, c=Object.assign(document.createElement('canvas'),{width:W0,height:H0});
+  const x=c.getContext('2d'); drawBook(x,W0,H0,title,author,ink,dim); return c.toDataURL();
+}
+
 function chartRadar(oh,ink='#000',paper='#fff'){   // 오행 오각형
   const Z=360, c=Object.assign(document.createElement('canvas'),{width:Z,height:Z}), x=c.getContext('2d');
   if(paper){x.fillStyle=paper; x.fillRect(0,0,Z,Z);}
@@ -925,18 +1014,43 @@ function showResult(){
   buildReceipt(R);                                 // 프린터를 달면 그대로 인쇄됩니다
   if(CFG.print){ setTimeout(()=>SND.printer(),950); setTimeout(()=>window.print(),1500); }
 }
-/* 마지막 한마디를 목소리로 읽어줍니다 (브라우저 기본 음성, 설치·비용 없음) */
-function speak(text){
-  if(!CFG.voice || !window.speechSynthesis) return;
+/* ===== 마지막 한마디를 목소리로 =====
+   1순위: voice/last-00.mp3 … 파일이 있으면 그걸 틉니다 (ElevenLabs 같은 고급 AI 음성을 넣는 자리)
+   2순위: 브라우저 기본 음성. 한국어 남성 목소리를 우선 고릅니다. */
+let voiceAudio=null;
+function pickVoice(){
+  const vs=speechSynthesis.getVoices().filter(v=>/ko/i.test(v.lang));
+  if(!vs.length) return null;
+  // 윈도우 InJoon·안국, 안드로이드 ko-KR-Standard-C/D 등이 남성입니다
+  const male=vs.find(v=>/injoon|인준|안국|male|남/i.test(v.name)) ||
+             vs.find(v=>/-C$|-D$|_C$|_D$/.test(v.name));
+  return male || vs[0];
+}
+function speak(text, idx){
+  if(!CFG.voice) return;
+  try{ if(voiceAudio){ voiceAudio.pause(); voiceAudio=null; } }catch(e){}
+  if(window.speechSynthesis) speechSynthesis.cancel();
+  // 준비된 음성 파일이 있으면 그걸 먼저
+  if(CFG.voiceFiles && idx!=null){
+    const a=new Audio(`voice/last-${String(idx).padStart(2,'0')}.mp3`);
+    a.volume=1; voiceAudio=a;
+    a.play().catch(()=>{ voiceAudio=null; browserSpeak(text); });
+    a.onerror=()=>{ voiceAudio=null; browserSpeak(text); };
+    return;
+  }
+  browserSpeak(text);
+}
+function browserSpeak(text){
+  if(!window.speechSynthesis) return;
   try{
-    speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
-    u.lang='ko-KR'; u.rate=0.92; u.pitch=0.9; u.volume=1;
-    const ko=speechSynthesis.getVoices().find(v=>/ko/i.test(v.lang));
-    if(ko) u.voice=ko;
+    u.lang='ko-KR'; u.rate=0.9; u.pitch=0.75; u.volume=1;   // 낮게 깔아 남성에 가깝게
+    const v=pickVoice(); if(v) u.voice=v;
     speechSynthesis.speak(u);
   }catch(e){ console.error('음성 재생 실패:',e); }
 }
+// 목소리 목록은 늦게 도착할 수 있어 미리 깨워둡니다
+if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>pickVoice(); }
 
 /* 결과 화면 5장 — 종이 없이 화면으로 다 보여줍니다 */
 /* 오행 궁합 — 앞사람과 내 주도 기운의 관계를 읽습니다 */
@@ -1016,12 +1130,12 @@ function buildPages(R){
    <p class="last">${R.last}</p>${D()}`,
   // 7장 — 오늘의 추천으로 마무리하고, 여기서 공유까지
   `${(pi=NP-1,TOP("오늘의 추천"))}
-   <div class="rec"><div class="rlabel">오늘의 음식</div>
-     <b>${R.food}</b>
-     <p>${R.topOh.n} 기운에는 ${josa(R.taste,'이','가')} 맞습니다.</p></div>
-   <div class="rec"><div class="rlabel">오늘의 책</div>
-     <b>《${R.book.t}》</b> <em>${R.book.a}</em>
-     <p>${R.bookWhy}</p></div>
+   <div class="rec"><img class="rpic" src="${foodPic(R.food,R.color)}"><div class="rtext">
+     <div class="rlabel">오늘의 음식</div><b>${R.food}</b>
+     <p>${R.topOh.n} 기운에는 ${josa(R.taste,'이','가')} 맞습니다.</p></div></div>
+   <div class="rec"><img class="rpic book" src="${bookPic(R.book.t,R.book.a,R.color,'#8a7a93')}"><div class="rtext">
+     <div class="rlabel">오늘의 책</div><b>《${R.book.t}》</b> <em>${R.book.a}</em>
+     <p>${R.bookWhy}</p></div></div>
    <div class="reccap">추천은 날마다 바뀝니다. 내일 오면 다른 걸 알려드립니다.</div>
    <button id="sharebtn">
      <svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor"
@@ -1051,7 +1165,7 @@ function showPage(n){
   el.innerHTML=S.pages[n];
   el.classList.add('on');            // 어떤 경우에도 화면에 보이게
   const R=S.reading;
-  if(R && n===S.pages.length-2) speak(R.last);   // 마지막 한마디 장에서 읽어줍니다
+  if(R && n===S.pages.length-2) speak(R.last, R.lastIdx);   // 마지막 한마디 장에서 읽어줍니다
   if(R){                              // 주도 오행 색과 희귀 등급을 화면에 입힙니다
     el.style.setProperty('--oh', R.color);
     el.style.setProperty('--rare', R.rare?R.rare.color:R.color);
@@ -1222,11 +1336,13 @@ async function buildCardImage(R){
   const PAPER='#faf7f0', INK='#14101a', DIM='#6f6779', LINE='#c7c1ce', ACC='#1d6b3c';
   const MONO='"JetBrains Mono",monospace', SANS='Pretendard,sans-serif';
   // 그림은 미리 다 불러둡니다. 그래야 글 배치 중에 기다릴 일이 없습니다
-  const imgs={ photo:null, radar:null, life:null, logo:null };
+  const imgs={ photo:null, radar:null, life:null, logo:null, food:null, book:null };
   if(S.snap) imgs.photo=await loadImg(photoURL(S.snap,PAL_BW,1.6,0.05));
   imgs.radar=await loadImg(chartRadar(R.oh,INK,null));
   imgs.life =await loadImg(chartLife(R.sam,INK,null));
   imgs.logo =await loadImg(LOGO);
+  imgs.food =await loadImg(foodPic(R.food,INK));
+  imgs.book =await loadImg(bookPic(R.book.t,R.book.a,INK,DIM));
 
 function layout(x){
   let y=PAD;
@@ -1339,10 +1455,12 @@ function layout(x){
   T('오늘의 추천',{f:`800 40px ${SANS}`,a:'center',lh:56});
   SEP();
   T('오늘의 음식',{f:`400 25px ${MONO}`,c:ACC,a:'center',lh:38});
+  PIC(imgs.food,230);
   T(R.food,{f:`800 48px ${SANS}`,a:'center',lh:64});
   T(`${R.topOh.n} 기운에는 ${josa(R.taste,'이','가')} 맞습니다.`,{f:`400 26px ${SANS}`,c:DIM,a:'center',lh:40});
   SEP();
   T('오늘의 책',{f:`400 25px ${MONO}`,c:ACC,a:'center',lh:38});
+  PIC(imgs.book,210);
   T(`《${R.book.t}》`,{f:`800 44px ${SANS}`,a:'center',lh:60});
   T(R.book.a,{f:`400 28px ${SANS}`,a:'center',lh:42});
   T(R.bookWhy,{f:`400 26px ${SANS}`,c:DIM,a:'center',lh:40});
