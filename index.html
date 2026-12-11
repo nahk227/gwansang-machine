@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <!-- 카톡·메신저에 링크를 붙였을 때 뜨는 미리보기 카드 문구 -->
-<meta name="description" content="얼굴 여덟 곳을 재서 삼정(三停)과 오행(五行)으로 읽습니다. 설치 없이 폰 브라우저에서 바로.">
+<meta name="description" content="AI야, 어찌 내가 왕이 될 상인가? 얼굴 여덟 곳을 재서 삼정(三停)과 오행(五行)으로 읽는 AI 관상 판독기. 설치 없이 폰에서 바로.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="AI 관상 판독기 · 조선혁신소">
-<meta property="og:description" content="얼굴 여덟 곳을 재서 삼정과 오행으로 읽습니다. 설치 없이 폰에서 바로 해보세요.">
+<meta property="og:title" content="AI야, 어찌 내가 왕이 될 상인가?">
+<meta property="og:description" content="AI 관상 판독기 · 조선혁신소 — 얼굴 여덟 곳을 재서 삼정과 오행으로 읽습니다. 설치 없이 폰에서 바로.">
 <meta property="og:url" content="https://nahk227.github.io/gwansang-machine/">
 <meta property="og:image" content="https://nahk227.github.io/gwansang-machine/og.png?v=1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:site_name" content="조선혁신소">
-<title>AI 관상 판독기 · 조선혁신소</title>
+<title>AI야, 어찌 내가 왕이 될 상인가? · 조선혁신소</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
 <!-- 영수증 QR 코드 만드는 라이브러리 -->
@@ -101,6 +101,13 @@
   #result .mini span{display:flex;gap:8px}
   #result .mini b{color:var(--green);font-weight:400}
   #result .minicap{font:400 19px var(--mono);color:var(--dim);margin-top:-8px}
+  /* 오늘의 추천 */
+  #result .rec{border-top:3px solid var(--line);padding-top:22px}
+  #result .rlabel{font:400 25px var(--mono);color:var(--green);letter-spacing:6px}
+  #result .rec b{display:block;font-size:58px;font-weight:800;letter-spacing:-2px;line-height:1.2;margin:10px 0 6px}
+  #result .rec em{font-style:normal;font-size:28px;color:var(--pink)}
+  #result .rec p{font-size:28px;line-height:1.45;color:#cdbdd6;margin-top:10px}
+  #result .reccap{font:400 21px var(--mono);color:var(--dim);text-align:center}
   #result .type2{font-size:44px;font-weight:800;letter-spacing:-1.5px}
   #result .last{font-size:50px;font-weight:800;line-height:1.35;color:var(--green);letter-spacing:-1.5px}
   /* 공유 버튼 + 조선혁신소 QR 을 한 줄에 */
@@ -232,7 +239,7 @@
         color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:14px}
   #boot .bhdr b{color:var(--ink);font-family:var(--sans);font-weight:700}
   #boot .beyebrow{margin-top:70px;font:400 20px var(--mono);color:var(--green);letter-spacing:5px}
-  #boot .bttl{font-size:118px;font-weight:800;letter-spacing:-5px;line-height:1.05;margin-top:14px}
+  #boot .bttl{font-size:84px;font-weight:800;letter-spacing:-3px;line-height:1.14;margin-top:16px;text-align:center}
   #boot .bsub{font:400 23px var(--mono);color:var(--dim);letter-spacing:7px;margin-top:6px}
   #boot .bstage{position:relative;margin-top:40px;width:820px;height:858px}
   #boot .bface{width:820px;height:auto;display:block}
@@ -361,8 +368,8 @@
   <div id="boot" class="abs">
     <div class="bhdr"><span><b>조선혁신소</b> · AI 관상 판독기 · PERSONA_FACTOS</span><span>VER 1.0</span></div>
 
-    <div class="beyebrow">관상 측정 장치 · 三停 五行 판독</div>
-    <h1 class="bttl">AI 관상 판독기</h1>
+    <div class="beyebrow">AI 관상 판독기 · 三停 五行 판독</div>
+    <h1 class="bttl">AI야, 어찌<br>내가 왕이 될 상인가?</h1>
     <div class="bsub">FACE&nbsp;&nbsp;READING&nbsp;&nbsp;APPARATUS</div>
 
     <div class="bstage">
@@ -531,6 +538,52 @@ const SAM = [
   {n:'중정', k:'nose',     age:'중년', when:'30~50세', noun:'추진가형', d:'밀고 나가는 힘을 맡는 자리.'},
   {n:'하정', k:'lower',    age:'말년', when:'50세~',   noun:'살림꾼형', d:'거두고 지키는 자리.'},
 ];
+/* ===== 오늘의 추천 — 오행에 따라 음식과 책을 고릅니다 =====
+   전통 오행 식이론: 목=신맛/푸른것, 화=쓴맛/붉은것, 토=단맛/노란것, 금=매운맛/흰것, 수=짠맛/검은것
+   음식 100가지 × 책 50권 = 5,000가지 조합. 날짜가 바뀌면 추천도 바뀝니다. */
+const TASTE={ 목:'신맛과 푸른 채소', 화:'쓴맛과 붉은 음식', 토:'단맛과 노란 음식',
+              금:'매운맛과 흰 음식', 수:'짠맛과 검은 음식' };
+const BOOKWHY={ 목:'새로운 쪽으로 뻗어나가는 기운에 어울리는 책',
+                화:'표현과 활력이 앞서는 기운에 어울리는 책',
+                토:'중심을 낮게 잡고 버티는 기운에 어울리는 책',
+                금:'기준을 세우고 쳐내는 기운에 어울리는 책',
+                수:'깊게 파고 유연하게 도는 기운에 어울리는 책' };
+const FOOD={
+  목:['봄나물 비빔밥','냉이된장국','달래무침','미나리전','부추전','시금치나물','쑥국','오이냉국',
+      '열무국수','브로콜리 볶음','아스파라거스 구이','그린 샐러드','레몬 파스타','유자차','매실차',
+      '청포도','월남쌈','깻잎전','봄동겉절이','키위 요거트'],
+  화:['비빔국수','낙지볶음','제육볶음','떡볶이','토마토 파스타','닭갈비','짬뽕','육개장','고추장찌개',
+      '마파두부','매운 갈비찜','카레라이스','쑥갓무침','피망볶음','자몽 에이드','홍차','다크초콜릿',
+      '에스프레소','민들레나물','불닭'],
+  토:['호박죽','단호박찜','고구마 맛탕','된장찌개','청국장','콩국수','옥수수밥','기장밥','감자전',
+      '계란찜','전복죽','단팥죽','누룽지탕','황태국','대추차','수정과','치즈 리조또','바나나 팬케이크',
+      '곶감','꿀떡'],
+  금:['백김치','도라지무침','더덕구이','무생채','콩나물국밥','흰살생선구이','조개탕','배숙','수육',
+      '평양냉면','마늘구이','양파수프','두부조림','북엇국','연근조림','알배추쌈','흰죽','칼국수',
+      '생강차','배도라지청'],
+  수:['미역국','다시마쌈','김밥','흑미밥','검은콩조림','오징어먹물 파스타','해물탕','굴국밥','멸치볶음',
+      '간장게장','흑임자죽','표고버섯전','목이버섯무침','메밀국수','우엉조림','가지무침','조개미역국',
+      '꽁치조림','다슬기국','김국'],
+};
+const BOOK={
+  목:[['코스모스','칼 세이건'],['사피엔스','유발 하라리'],['총, 균, 쇠','재레드 다이아몬드'],
+      ['이기적 유전자','리처드 도킨스'],['월든','헨리 데이비드 소로'],['연금술사','파울로 코엘료'],
+      ['어린 왕자','생텍쥐페리'],['데미안','헤르만 헤세'],['모모','미하엘 엔데'],
+      ['아주 작은 습관의 힘','제임스 클리어']],
+  화:[['설득의 심리학','로버트 치알디니'],['비폭력대화','마셜 로젠버그'],['말그릇','김윤나'],
+      ['미움받을 용기','기시미 이치로'],['인간관계론','데일 카네기'],['그릿','앤절라 더크워스'],
+      ['오베라는 남자','프레드릭 배크만'],['아몬드','손원평'],['채식주의자','한강'],['파친코','이민진']],
+  토:[['돈의 심리학','모건 하우절'],['부의 추월차선','엠제이 드마코'],['아웃라이어','말콤 글래드웰'],
+      ['원씽','게리 켈러'],['습관의 힘','찰스 두히그'],['마지막 강의','랜디 포시'],['토지','박경리'],
+      ['우리가 빛의 속도로 갈 수 없다면','김초엽'],['나미야 잡화점의 기적','히가시노 게이고'],
+      ['죽은 시인의 사회','N.H. 클라인바움']],
+  금:[['정의란 무엇인가','마이클 샌델'],['팩트풀니스','한스 로슬링'],['생각에 관한 생각','대니얼 카너먼'],
+      ['1984','조지 오웰'],['동물농장','조지 오웰'],['군주론','마키아벨리'],['명상록','마르쿠스 아우렐리우스'],
+      ['논어','공자'],['에센셜리즘','그렉 맥커운'],['딥 워크','칼 뉴포트']],
+  수:[['죽음의 수용소에서','빅터 프랭클'],['이방인','알베르 카뮈'],['노인과 바다','헤밍웨이'],
+      ['백년의 고독','가브리엘 가르시아 마르케스'],['소년이 온다','한강'],['노르웨이의 숲','무라카미 하루키'],
+      ['싯다르타','헤르만 헤세'],['장자','장자'],['도덕경','노자'],['여행의 이유','김영하']],
+};
 const TOTAL = [
   '올해는 미뤄둔 일을 시작하기 좋은 흐름.','곁에 있는 사람이 곧 복이 되는 시기.',
   '작은 결정이 큰 기회로 이어지는 상.','꾸준히 쌓은 것이 빛을 보는 때.',
@@ -717,6 +770,8 @@ function pose(p){
 function band(v,[b,t]){return v<b-t?0:v>b+t?2:1;}
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const PCT=v=>Math.round(v*100)+'%';   // 비율을 퍼센트로 (0.748 -> 75%)
+// 받침에 따라 조사를 고릅니다 (음식'이' / 채소'가')
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00; return w+((c>=0&&c<11172&&c%28)?a:b);};
 function makeReading(m){
   const bands={}, z={}; let hb=0;
   for(const k in BASE){
@@ -742,8 +797,13 @@ function makeReading(m){
   ];
   const oh=OHAENG.map((o,i)=>({...o, v:Math.round(clamp(50+mix[i]*15,12,95))}));
   const topOh=oh.reduce((a,b)=>b.v>a.v?b:a), topSam=sam.reduce((a,b)=>b.v>a.v?b:a);
+  // 오늘의 추천 — 주도 기운으로 고르고, 날짜를 섞어 매일 달라지게 합니다
+  const dd=new Date(), dayN=dd.getFullYear()*10000+(dd.getMonth()+1)*100+dd.getDate();
+  const pick=(arr,salt)=>arr[(hb*31+dayN+salt)%arr.length];
+  const food=pick(FOOD[topOh.n],7), bk=pick(BOOK[topOh.n],13);
   return { m, bands, z, score, kw, sam, oh, topOh, topSam,
            typeName:`${topOh.adj} ${topSam.noun}`,
+           food, taste:TASTE[topOh.n], book:{t:bk[0],a:bk[1]}, bookWhy:BOOKWHY[topOh.n],
            sects:SECT.map(s=>({name:s.name, ...s.v[bands[s.key]]})),
            lines:Object.keys(BASE).map(k=>({k,label:LABEL[k],v:m[k],text:READ[k][bands[k]]})),
            total:TOTAL[hb%TOTAL.length], last:LAST[(hb*7+score)%LAST.length] };
@@ -817,7 +877,7 @@ function showResult(){
   if(CFG.print){ setTimeout(()=>SND.printer(),950); setTimeout(()=>window.print(),1500); }
 }
 /* 결과 화면 5장 — 종이 없이 화면으로 다 보여줍니다 */
-const PAGE_N=6;
+const PAGE_N=7;
 function buildPages(R){
   const INK='#eadcf1';
   const dots=n=>`<div class="dots">${[...Array(PAGE_N).keys()].map(i=>`<i class="${i===n?'on':''}"></i>`).join('')}</div>`;
@@ -851,7 +911,7 @@ function buildPages(R){
    </div>
    <div id="stamp">판독<br>완료</div>${dots(0)}`,
   // 2장 — 오행
-  `<div class="rtop">판독서 1 / 5 · 기운 분포</div>
+  `<div class="rtop">판독서 1 / 6 · 기운 분포</div>
    <h3 class="ph">오행 五行</h3>
    <div class="sub">${R.topOh.n} 기운이 주도하는 구조</div>
    <img class="chart" src="${chartRadar(R.oh,INK,null)}">
@@ -861,19 +921,28 @@ function buildPages(R){
    <p class="big2">삼정 가운데 <b>${R.topSam.n}</b>이 가장 발달해,
       ${R.topSam.age}의 흐름이 전체를 끌고 갑니다.</p>${dots(1)}`,
   // 3장 — 01 기질 / 02 대인관계
-  `<div class="rtop">판독서 2 / 5 · 정밀 분석</div>${sect(0)}${sect(1)}${dots(2)}`,
+  `<div class="rtop">판독서 2 / 6 · 정밀 분석</div>${sect(0)}${sect(1)}${dots(2)}`,
   // 4장 — 03 금전 / 04 실행력
-  `<div class="rtop">판독서 3 / 5 · 정밀 분석</div>${sect(2)}${sect(3)}${dots(3)}`,
+  `<div class="rtop">판독서 3 / 6 · 정밀 분석</div>${sect(2)}${sect(3)}${dots(3)}`,
   // 5장 — 05 건강 + 인생 흐름
-  `<div class="rtop">판독서 4 / 5 · 정밀 분석</div>${sect(4)}
+  `<div class="rtop">판독서 4 / 6 · 정밀 분석</div>${sect(4)}
    <h3 class="ph">데이터로 보는 인생 흐름</h3>
    <img class="lifechart" src="${chartLife(R.sam,INK,null)}">${dots(4)}`,
   // 6장 — 종합과 마지막 한마디
-  `<div class="rtop">판독서 5 / 5 · 종합</div>
+  `<div class="rtop">판독서 5 / 6 · 종합</div>
    <div class="type2">「 ${R.typeName} 」</div>
    <p class="big2">총평 · ${R.total}</p>
    <h3 class="ph">너를 위한 마지막 한마디</h3>
-   <p class="last">${R.last}</p>
+   <p class="last">${R.last}</p>${dots(5)}`,
+  // 7장 — 오늘의 추천으로 마무리하고, 여기서 공유까지
+  `<div class="rtop">판독서 6 / 6 · 오늘의 추천</div>
+   <div class="rec"><div class="rlabel">오늘의 음식</div>
+     <b>${R.food}</b>
+     <p>${R.topOh.n} 기운에는 ${josa(R.taste,'이','가')} 맞습니다.</p></div>
+   <div class="rec"><div class="rlabel">오늘의 책</div>
+     <b>《${R.book.t}》</b> <em>${R.book.a}</em>
+     <p>${R.bookWhy}</p></div>
+   <div class="reccap">추천은 날마다 바뀝니다. 내일 오면 다른 걸 알려드립니다.</div>
    <button id="sharebtn">
      <svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -882,7 +951,7 @@ function buildPages(R){
      <span><b>결과 공유하기</b><i>카카오톡으로 판독서 보내기</i></span>
    </button>
    <div class="qrline2">${qr}<span><b>조선혁신소</b> · joseonlab.co.kr<br>AI 콘텐츠와 에이전트를 만드는 곳</span></div>
-   <div class="note s">※ 과학적 근거는 있을 수도, 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.</div>${dots(5)}`,
+   <div class="note s">※ 과학적 근거는 있을 수도, 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.</div>${dots(6)}`,
   ];
 }
 function nextPage(){   // NEXT 버튼 / 화면 터치
@@ -1160,6 +1229,21 @@ function layout(x){
   T('너를 위한 마지막 한마디',{f:`400 25px ${MONO}`,c:DIM,a:'center',lh:36});
   T(R.last,{f:`800 42px ${SANS}`,a:'center',lh:60,maxW:IN-40});
 
+  /* 오늘의 추천 */
+  SEP(true);
+  T('오늘의 추천',{f:`800 40px ${SANS}`,a:'center',lh:56});
+  SEP();
+  T('오늘의 음식',{f:`400 25px ${MONO}`,c:ACC,a:'center',lh:38});
+  T(R.food,{f:`800 48px ${SANS}`,a:'center',lh:64});
+  T(`${R.topOh.n} 기운에는 ${josa(R.taste,'이','가')} 맞습니다.`,{f:`400 26px ${SANS}`,c:DIM,a:'center',lh:40});
+  SEP();
+  T('오늘의 책',{f:`400 25px ${MONO}`,c:ACC,a:'center',lh:38});
+  T(`《${R.book.t}》`,{f:`800 44px ${SANS}`,a:'center',lh:60});
+  T(R.book.a,{f:`400 28px ${SANS}`,a:'center',lh:42});
+  T(R.bookWhy,{f:`400 26px ${SANS}`,c:DIM,a:'center',lh:40});
+  T('추천은 날마다 바뀝니다. 내일 오면 다른 걸 알려드립니다.',
+    {f:`400 23px ${SANS}`,c:DIM,a:'center',lh:36});
+
   /* 꼬리말 */
   SEP();
   y+=8; const bx=y;
@@ -1167,10 +1251,12 @@ function layout(x){
   T(tryUrl,{f:`700 34px ${MONO}`,c:ACC,a:'center',lh:50});
   T('설치 없이 폰 브라우저에서 바로 됩니다',{f:`400 23px ${SANS}`,c:DIM,a:'center',lh:40});
   y+=18; x.strokeStyle=ACC; x.lineWidth=3; x.setLineDash([]); x.strokeRect(PAD,bx,IN,y-bx); y+=24;
-  T('이 기계는 조선혁신소가 만들었습니다',{f:`700 30px ${SANS}`,a:'center',lh:46});
-  T('행사·전시에 둘 AI 체험 콘텐츠, 기획부터 설치까지 만듭니다',
-    {f:`400 26px ${SANS}`,c:DIM,a:'center',lh:40});
-  T('제작 문의 · joseonlab.co.kr',{f:`700 29px ${MONO}`,c:ACC,a:'center',lh:50});
+  T('이 프로그램은 조선혁신소가 만들었습니다',{f:`700 30px ${SANS}`,a:'center',lh:46});
+  T('행사·전시에 쓸 AI 체험 콘텐츠, 기획부터 설치까지 만듭니다',
+    {f:`400 26px ${SANS}`,c:DIM,a:'center',lh:40,gap:10});
+  T('제작 문의',{f:`700 28px ${SANS}`,a:'center',lh:44});
+  T('070 4736 5018',{f:`700 34px ${MONO}`,c:ACC,a:'center',lh:48});
+  T('www.joseonlab.co.kr',{f:`700 30px ${MONO}`,c:ACC,a:'center',lh:44,gap:6});
   T('※ 과학적 근거는 있을 수도, 없을 수도 있습니다. 아마 없을 겁니다.\n그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.',
     {f:`400 22px ${SANS}`,c:DIM,a:'center',lh:34});
 
@@ -1209,11 +1295,11 @@ function doShare(R){
   if(!R)return;
   SND.turn();
   const url=shareUrl(R);
-  const title=`조선혁신소 AI 관상 판독 — ${R.typeName}`;
+  const title=`AI야, 어찌 내가 왕이 될 상인가? — ${R.typeName}`;
   // 링크는 결과 주소(#r=…) 대신 깔끔한 기본 주소를 씁니다.
   // 결과는 이미 그림에 다 들어 있고, 이 링크의 역할은 '너도 해봐' 하나입니다.
   const home=location.origin+location.pathname;
-  const text=`조선혁신소 AI 관상 판독\n「${R.typeName}」\n${R.last}\n\n나도 해보기 ▶ ${home}`;
+  const text=`AI야, 어찌 내가 왕이 될 상인가?\n「${R.typeName}」\n${R.last}\n\n나도 해보기 ▶ ${home}`;
 
   // 1순위: 미리 만들어 둔 판독서 그림을 통째로 보냅니다 (여기서 기다리면 안 됩니다)
   if(S.cardFile && navigator.canShare && navigator.canShare({files:[S.cardFile]})){
@@ -1263,7 +1349,7 @@ function showShareQR(url){
 function renderShared(m){
   const R=makeReading(m);
   const sv=$('shareview');
-  sv.innerHTML=`<div class="shdr"><span><b>조선혁신소</b> · AI 관상 판독기</span><span>SHARED RESULT</span></div>
+  sv.innerHTML=`<div class="shdr"><span><b>조선혁신소</b> · AI야, 어찌 내가 왕이 될 상인가?</span><span>SHARED RESULT</span></div>
     <div class="slab">판독 유형</div>
     <div class="styp">「 ${R.typeName} 」</div>
     <div class="skw">${R.kw.map(k=>`<span>${k}</span>`).join('')}</div>
@@ -1274,7 +1360,8 @@ function renderShared(m){
       <button id="skshare">카카오톡으로 공유<em>SHARE</em></button>
       <a href="${location.pathname}">나도 판독 받기<em>TRY IT</em></a>
     </div>
-    <div class="sftr">조선혁신소 · joseonlab.co.kr<br>
+    <div class="sftr">이 프로그램은 조선혁신소가 만들었습니다<br>
+      제작 문의 · 070 4736 5018 · www.joseonlab.co.kr<br>
       ※ 과학적 근거는 있을 수도, 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.</div>`;
   sv.classList.add('on');
   $('skshare').onclick=()=>doShare(R);
