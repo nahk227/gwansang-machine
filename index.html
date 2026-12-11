@@ -197,9 +197,9 @@
   /* 오늘의 추천 */
   .rdoc .rec{border-top:3px solid var(--line);padding-top:22px;display:flex;gap:26px;align-items:center}
   /* 그림 칸 폭을 같게 맞춰야 오른쪽 글 시작선이 일치합니다 */
-  .rdoc .rpic{flex:none;width:180px;height:180px;object-fit:contain}
+  .rdoc .rpic{flex:none;width:250px;height:250px;object-fit:contain}
   .rdoc .rpic.ph{object-fit:cover;border-radius:10px}   /* 선 그림이 아니라 사진일 때 */
-  .rdoc .rpic.book{width:180px;height:246px}
+  .rdoc .rpic.book{width:230px;height:314px}
   .rdoc .rtext{flex:1;min-width:0}
   .rdoc .rlabel{font:700 32px var(--sans);color:var(--oh);letter-spacing:1px}
   .rdoc .rec b{display:block;font-size:50px;font-weight:800;letter-spacing:-2px;line-height:1.2;margin:8px 0 4px}
@@ -1066,31 +1066,31 @@ const TOTAL = [
 ];
 // 맨 끝 한마디 (반말) — 음성 파일을 쓸 때는 voice/last-00.mp3 ~ last-49.mp3 순서가 이 배열과 같습니다
 const LAST = [
-  '재는 시간에 이미 했겠다. 일단 질러.','너는 늦은 게 아니라 아직 안 꺼낸 거야.',
-  '잘하는 걸 더 해. 못하는 건 맡겨.','오늘 들은 말 중 하나만 들고 가.',
-  '그 사람한테 먼저 연락해. 생각보다 기다리고 있다.','완벽하게 하려다 안 하게 되는 쪽을 조심해.',
-  '쉬는 것도 일정에 적어. 안 적으면 안 쉰다.','작게 시작해도 네가 하면 커진다.',
-  '남의 속도에 맞추지 마. 네 보폭이 따로 있다.','이번엔 끝까지 가봐. 거기서 갈린다.',
-  '안 될 이유는 이미 충분히 세어봤잖아.','버리는 것부터 정해. 그래야 들어온다.',
-  '오래 고민한 건 대개 답이 정해져 있다.','한 번에 다 하려니까 아무것도 안 되는 거야.',
-  '네가 미루는 그 전화, 삼 분이면 끝난다.','아까운 걸 붙잡고 있으면 새 게 못 들어온다.',
-  '혼자 다 하려다 아무도 못 돕는다.','지금 불편한 쪽이 보통 맞는 길이야.',
-  '거절도 연습이다. 오늘 한 번 해봐.','좋아 보이는 기회는 하루만 더 재봐.',
-  '안 풀릴 땐 사람을 바꾸지 말고 순서를 바꿔.','네 몫은 챙겨. 아무도 대신 안 챙긴다.',
-  '말 안 해도 알아줄 거라는 기대는 접어.','작년의 너라면 지금 이걸 부러워했다.',
-  '끝낸 일만 실력이 된다. 벌인 건 아직 아니야.','모르면 모른다고 해. 그게 제일 빠르다.',
-  '잘 자는 게 제일 싼 투자다.','돈 쓸 때보다 안 쓸 때 성격이 나온다.',
-  '서운한 건 쌓지 말고 그날 말해.','비교는 네 속도만 망가뜨린다.',
-  '될 것 같은 일부터 해. 기세가 붙는다.','설명이 길어지면 네가 아직 모르는 거다.',
-  '오늘 하나만 정리해도 내일이 가볍다.','떠난 사람보다 남은 사람을 먼저 봐.',
-  '계획을 반으로 줄이면 실제로 하게 된다.','네가 제일 미루는 일, 그게 지금 제일 중요한 거야.',
-  '한 분야만 깊게 파도 길은 열린다.','잘한 일은 적어둬. 무너진 날에 꺼내 읽어.',
-  '급할수록 한 박자 늦게 답해.','네 편 한 명이면 충분하다. 그 사람한테 잘해.',
-  '안 맞는 자리는 버티는 게 아니라 옮기는 거다.','공짜로 받은 조언은 공짜만큼만 들어.',
-  '큰돈보다 꾸준한 돈이 너한테 맞다.','시작이 어려우면 십 분만 해. 그다음은 쉬워진다.',
-  '남들 눈치 보느라 쓴 시간을 한번 계산해봐.','미안하다는 말은 빨리, 고맙다는 말은 자주.',
-  '네 실수는 네 생각만큼 오래 기억되지 않는다.','쉬운 길이 보이면 한 번 의심해봐.',
-  '오늘 번 체력으로 내일을 산다.','끝났다고 생각한 일에서 한 번 더 연락이 온다.',
+  '재는 시간에 이미 했겠다 일단 질러','너는 늦은 게 아니라 아직 안 꺼낸 거야',
+  '잘하는 걸 더 해 못하는 건 맡겨','오늘 들은 말 중 하나만 들고 가',
+  '그 사람한테 먼저 연락해 생각보다 기다리고 있다','완벽하게 하려다 안 하게 되는 쪽을 조심해',
+  '쉬는 것도 일정에 적어 안 적으면 안 쉰다','작게 시작해도 네가 하면 커진다',
+  '남의 속도에 맞추지 마 네 보폭이 따로 있다','이번엔 끝까지 가봐 거기서 갈린다',
+  '안 될 이유는 이미 충분히 세어봤잖아','버리는 것부터 정해 그래야 들어온다',
+  '오래 고민한 건 대개 답이 정해져 있다','한 번에 다 하려니까 아무것도 안 되는 거야',
+  '네가 미루는 그 전화 삼 분이면 끝난다','아까운 걸 붙잡고 있으면 새 게 못 들어온다',
+  '혼자 다 하려다 아무도 못 돕는다','지금 불편한 쪽이 보통 맞는 길이야',
+  '거절도 연습이다 오늘 한 번 해봐','좋아 보이는 기회는 하루만 더 재봐',
+  '안 풀릴 땐 사람을 바꾸지 말고 순서를 바꿔','네 몫은 챙겨 아무도 대신 안 챙긴다',
+  '말 안 해도 알아줄 거라는 기대는 접어','작년의 너라면 지금 이걸 부러워했다',
+  '끝낸 일만 실력이 된다 벌인 건 아직 아니야','모르면 모른다고 해 그게 제일 빠르다',
+  '잘 자는 게 제일 싼 투자다','돈 쓸 때보다 안 쓸 때 성격이 나온다',
+  '서운한 건 쌓지 말고 그날 말해','비교는 네 속도만 망가뜨린다',
+  '될 것 같은 일부터 해 기세가 붙는다','설명이 길어지면 네가 아직 모르는 거다',
+  '오늘 하나만 정리해도 내일이 가볍다','떠난 사람보다 남은 사람을 먼저 봐',
+  '계획을 반으로 줄이면 실제로 하게 된다','네가 제일 미루는 일 그게 지금 제일 중요한 거야',
+  '한 분야만 깊게 파도 길은 열린다','잘한 일은 적어둬 무너진 날에 꺼내 읽어',
+  '급할수록 한 박자 늦게 답해','네 편 한 명이면 충분하다 그 사람한테 잘해',
+  '안 맞는 자리는 버티는 게 아니라 옮기는 거다','공짜로 받은 조언은 공짜만큼만 들어',
+  '큰돈보다 꾸준한 돈이 너한테 맞다','시작이 어려우면 십 분만 해 그다음은 쉬워진다',
+  '남들 눈치 보느라 쓴 시간을 한번 계산해봐','미안하다는 말은 빨리 고맙다는 말은 자주',
+  '네 실수는 네 생각만큼 오래 기억되지 않는다','쉬운 길이 보이면 한 번 의심해봐',
+  '오늘 번 체력으로 내일을 산다','끝났다고 생각한 일에서 한 번 더 연락이 온다',
 ];
 
 /* ================= 기본 요소 ================= */
@@ -1098,6 +1098,11 @@ const $ = id => document.getElementById(id);
 const video=$('cam'), main=$('main'), mctx=main.getContext('2d');
 const MW=720, MH=960, W=180, H=240;
 const srcCv=Object.assign(document.createElement('canvas'),{width:W,height:H}), sctx=srcCv.getContext('2d',{willReadFrequently:true});
+/* 얼굴 기록의 눈·코·입을 크게 잘라도 뭉개지지 않게, 마지막 촬영 때만 큰 사진을 따로 담습니다.
+   180×240 에서 코를 자르면 25픽셀짜리를 6배로 늘리게 돼서 점 무늬만 남습니다. */
+const HW=540, HH=720;
+const hiCv=Object.assign(document.createElement('canvas'),{width:HW,height:HH}),
+      hictx=hiCv.getContext('2d',{willReadFrequently:true});
 const grayCv=$('thumbA'), gctx=grayCv.getContext('2d'), thermCv=$('thumbB'), tctx=thermCv.getContext('2d');
 const grayImg=gctx.createImageData(W,H), thermImg=tctx.createImageData(W,H);
 const graph=$('graph'), grctx=graph.getContext('2d');
@@ -1199,7 +1204,7 @@ function shade(src,dst,pal,contrast,bias=0){
 
 /* ================= 상태 ================= */
 const S={state:'boot',t0:0,last:0,lastFace:0,hold:0,targetX:0,samples:[],frames:0,jitter:0,prev:null,
-         conf:new Array(240).fill(0),confN:0,confT:0,latency:0,debug:false,pts:null,snapPts:null,ages:[],reading:null,snap:null,rno:'',
+         conf:new Array(240).fill(0),confN:0,confT:0,latency:0,debug:false,pts:null,snapPts:null,ages:[],reading:null,snap:null,snapHi:null,rno:'',
          sfxT:0,sfxOk:false,sfxN:0,shown:false,pages:[],page:0,lastTouch:0,prev:null};
 const ST_ORDER=['front','right','left','final','result'];
 /* 분위기용 한마디(flav) 위에, 지금 해야 할 일(act)을 크게 얹습니다 */
@@ -1944,16 +1949,18 @@ function showPage(n){
 function faceDossier(R,dark){
   const p=S.snapPts||S.pts;           // 셔터를 누른 그 순간의 얼굴 점이어야 사진과 딱 맞습니다
   if(!S.snap||!p) return '';
-  const CW=560, CH=710, k=W/MW;       // k · 화면 좌표(720×960) → 사진 좌표(180×240)
+  const CW=560, CH=710;
   // 인쇄용은 흰 종이에 검은 점, 화면용은 어두운 배경에 밝은 선입니다
   const INK=dark?'#eadcf1':'#000', LN=dark?'#6b5c75':'#000';
   const c=Object.assign(document.createElement('canvas'),{width:CW,height:CH});
   const x=c.getContext('2d');
   if(!dark){ x.fillStyle='#fff'; x.fillRect(0,0,CW,CH); }
   // 디더 사진을 한 장 만들어 두고 필요한 자리를 잘라 씁니다
-  const src=Object.assign(document.createElement('canvas'),{width:W,height:H});
-  const sc=src.getContext('2d'), im=sc.createImageData(W,H);
-  shade(S.snap,im,dark?PAL_GRAY:PAL_BW,dark?1.45:1.6,dark?0.02:0.05); sc.putImageData(im,0,0);
+  const hi=!!S.snapHi, SW=hi?HW:W, SH=hi?HH:H;     // 큰 사진이 있으면 거기서 자릅니다
+  const k=SW/MW;                                   // 화면 좌표(720×960) → 사진 좌표
+  const src=Object.assign(document.createElement('canvas'),{width:SW,height:SH});
+  const sc=src.getContext('2d'), im=sc.createImageData(SW,SH);
+  shade(hi?S.snapHi:S.snap,im,dark?PAL_GRAY:PAL_BW,dark?1.45:1.6,dark?0.02:0.05); sc.putImageData(im,0,0);
   x.imageSmoothingEnabled=false;
   const mono=(t,px,py,sz)=>{ x.fillStyle=INK; x.textAlign='left';
     x.font=(sz||12)+'px "JetBrains Mono", ui-monospace, monospace'; x.fillText(t,px,py); };
@@ -1970,6 +1977,7 @@ function faceDossier(R,dark){
   mono('FRAMES    '+(S.samples?S.samples.length:0),286,64,13);
   mono('SCORE     '+R.score,286,86,13);
   mono('OHAENG    '+R.topOh.n+' / '+R.topSam.n,286,108,13);
+  mono('AGE       '+(R.age?`${R.age.mid} (${R.age.lo}~${R.age.hi}) n=${R.age.n}`:'측정 안 됨'),286,130,13);
   // 가운데 — 얼굴 전체
   const fb=bbox(p,[10,152,234,454],26);
   x.drawImage(src,fb.x*k,fb.y*k,fb.w*k,fb.h*k,165,152,230,298);
@@ -2350,13 +2358,13 @@ function layout(x){
   /* 오늘의 추천 */
   SEP(true);
   T('오늘의 음식',{f:`700 ${LB}px ${SANS}`,c:ACC,a:'center'});
-  PIC(imgs.food,230);
+  PIC(imgs.food,400);
   T(R.food,{f:`800 ${FT}px ${SANS}`,a:'center'});
   G(TIGHT);
   T(`${R.topOh.n} 기운에는 ${josa(R.taste,'이','가')} 맞습니다.`,{f:`400 ${SM}px ${SANS}`,c:DIM,a:'center',lh:40});
   SEP();
   T('오늘의 책',{f:`700 ${LB}px ${SANS}`,c:ACC,a:'center'});
-  PIC(imgs.book,210);
+  PIC(imgs.book,330);
   T(`《${R.book.t}》`,{f:`800 ${FT}px ${SANS}`,a:'center',lh:62});
   G(TIGHT);
   T(R.book.a,{f:`400 ${BD}px ${SANS}`,a:'center'});
@@ -2543,6 +2551,10 @@ function loop(){
   vw=video.videoWidth; vh=video.videoHeight; sw=Math.min(vw,vh*3/4); sx=(vw-sw)/2; const shh=sw*4/3, sy=(vh-shh)/2;
   // 3:4 세로로 자르고 거울 반전
   sctx.save();sctx.translate(W,0);sctx.scale(-1,1);sctx.drawImage(video,sx,sy,sw,shh,0,0,W,H);sctx.restore();
+  if(S.state==='final'){
+    hictx.save(); hictx.translate(HW,0); hictx.scale(-1,1);
+    hictx.drawImage(video,sx,sy,sw,shh,0,0,HW,HH); hictx.restore();
+  }
   const src=sctx.getImageData(0,0,W,H);
   shade(src,grayImg,PAL_GRAY,1.5); shade(src,thermImg,PAL_THERM,1.35,0.08);
   gctx.putImageData(grayImg,0,0); tctx.putImageData(thermImg,0,0);
@@ -2618,7 +2630,8 @@ function update(now,dt,p,ps){
       if(el>CFG.finalDelayMs){const n=3-Math.floor((el-CFG.finalDelayMs)/CFG.countMs);
         if(n>0){$('count').textContent=n; if(S.sfxN!==n){S.sfxN=n; SND.tick(n);}   // 3·2·1 소리
           setHL('마지막 촬영 시작','FINAL CAPTURE, STARTING NOW',99);}
-        else{stopStep(); SND.shutter(); doFlash(); S.snap=sctx.getImageData(0,0,W,H); S.snapPts=p.map(q=>({x:q.x,y:q.y})); $('count').textContent=''; go('result');}}
+        else{stopStep(); SND.shutter(); doFlash(); S.snap=sctx.getImageData(0,0,W,H); S.snapPts=p.map(q=>({x:q.x,y:q.y}));
+               try{ S.snapHi=hictx.getImageData(0,0,HW,HH); }catch(e){ S.snapHi=null; } $('count').textContent=''; go('result');}}
       break;}
     case 'result':
       if(!S.shown){   // 판독 중 — 숫자가 올라가고 톡톡 소리가 납니다
@@ -3296,7 +3309,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-e20b73';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-775bc3';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
@@ -3539,6 +3552,9 @@ try{
       dx.fillStyle='#2a2430'; dx.fillRect(64,98,22,7); dx.fillRect(98,98,22,7);
       dx.fillRect(84,118,12,22); dx.fillRect(76,150,32,8);
       S.snap=dx.getImageData(0,0,W,H);
+      const hc=Object.assign(document.createElement('canvas'),{width:HW,height:HH});
+      const hx=hc.getContext('2d'); hx.imageSmoothingEnabled=true;
+      hx.drawImage(dc,0,0,HW,HH); S.snapHi=hx.getImageData(0,0,HW,HH);
       const q=[]; for(let i=0;i<478;i++){ const a=i/478*Math.PI*2;
         q.push({x:360+Math.sin(a)*118, y:480-Math.cos(a)*158}); }
       const set=(i,ax,ay)=>q[i]={x:360+ax,y:480+ay};
