@@ -6,7 +6,7 @@
 
 /* 이 줄은 올릴 때 deploy.py 가 바꿔 씁니다. 값이 바뀌면 저장소가 새로 만들어지고
    예전에 저장해둔 낡은 파일은 통째로 지워집니다 — 사람이 캐시를 비울 일이 없습니다. */
-const V = 'gwansang-261211-f23a87';
+const V = 'gwansang-261211-5be790';
 const CORE = [
   './', './index.html', './og.png',
   './voice/attract-line.mp3', './voice/attract-laugh.mp3',
@@ -49,7 +49,12 @@ self.addEventListener('fetch', e => {
   const outside = KEEP.some(h => url.hostname.endsWith(h));
   if (!sameSite && !outside) return;                 // 그 외 주소는 건드리지 않습니다
 
-  const isPage = sameSite && (url.pathname.endsWith('/') || url.pathname.endsWith('index.html'));
+  /* 주소창으로 들어오는 '페이지 요청'은 모두 인터넷 먼저입니다.
+     전에는 주소가 '/' 나 'index.html' 로 끝날 때만 그렇게 봤습니다.
+     그래서 nahk227.github.io/gwansang-machine (끝에 / 없음) 으로 들어오면
+     저장본이 계속 나오고 새 버전이 영영 반영되지 않았습니다. */
+  const isPage = req.mode === 'navigate' ||
+                 (sameSite && (url.pathname.endsWith('/') || url.pathname.endsWith('index.html')));
 
   if (isPage) {
     // 화면 코드: 인터넷 먼저 → 끊기면 저장본
