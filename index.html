@@ -1192,8 +1192,10 @@ const PAL_THERM=['#1418d8','#5a12c8','#ff2a3a','#ff7a1a','#ffc84a'].map(hex);
 const PAL_BW=['#000000','#ffffff'].map(hex);
 function shade(src,dst,pal,contrast,bias=0){
   const d=src.data,o=dst.data,n=pal.length-1;
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    const i=(y*W+x)*4;
+  // 크기를 넘겨받은 그림에서 읽습니다. 180×240 으로 박아두면 큰 사진이 들어올 때 깨집니다
+  const w=src.width||W, h=src.height||H;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=(y*w+x)*4;
     let l=(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])/255;
     l=Math.min(1,Math.max(0,(l-0.5)*contrast+0.5+bias));
     const v=l*n; let b=Math.floor(v);
@@ -3320,7 +3322,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-4efd27';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-ef3b0e';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
