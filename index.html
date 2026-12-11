@@ -1826,10 +1826,10 @@ function buildPages(R){
        <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
      <span><b>결과 공유하기</b><i>카카오톡으로 판독서 보내기</i></span>
    </button>
-   <div class="qrline2">${qr}<span><b>조선혁신소</b> · 행사·전시 AI 체험 콘텐츠 제작<br>
+   <div class="qrline2">${qr}<span>행사·전시 AI 체험 콘텐츠 제작<br>
      <a href="tel:07047365018" class="lk">070-4736-5018</a></span></div>
    <div class="note s">※ 과학적 근거는 있을 수도 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.<br>
-     사진은 이 기계 안에서만 처리되고 어디에도 전송·저장되지 않습니다. 위 버튼을 누를 때만 본인 휴대폰으로 넘어갑니다.</div>${D()}`,
+     사진은 이 기계 안에서 처리되고 저장되지 않습니다.</div>${D()}`,
   ];
 }
 function prevPage(){   // 이전 장으로 (다시 읽고 싶을 때)
@@ -3209,7 +3209,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-6342ed';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-b01ba9';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
