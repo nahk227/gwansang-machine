@@ -767,8 +767,8 @@ import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@m
 /* ================= 설정값 (여기만 고쳐도 연출이 바뀜) ================= */
 const CFG = {
   idleHoldMs: 1500,     // 얼굴이 이만큼 보이면 측정 시작
-  frontMs: 7000,        // 정면 측정 시간
-  turnTimeoutMs: 11000, // 고개 돌리기 제한 시간 (넘으면 자동 통과)
+  frontMs: 5500,        // 정면 측정 시간 (7초는 가만히 서 있기에 길었습니다)
+  turnTimeoutMs: 13000, // 고개 돌리기 제한 시간 (넘으면 자동 통과). 느린 분에게 2초 더 줍니다
   turnHoldMs: 900,      // 목표선 넘은 상태 유지 시간
   turnOffset: 0.16,     // 목표선 위치 (얼굴 폭 대비)
   doneMs: 2500,         // '측정 종료' 화면 유지 시간
@@ -3222,7 +3222,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-92cf11';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-736751';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
