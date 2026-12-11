@@ -27,7 +27,9 @@
     --mono:'JetBrains Mono',monospace; --sans:'Pretendard',sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{width:100%;height:100%;background:#000;overflow:hidden}
+  html,body{width:100%;height:100%;background:#000;overflow:hidden;
+            user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+            touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   #app{position:absolute;left:0;top:0;width:1080px;height:1920px;background:var(--bg);color:var(--ink);
        font-family:var(--sans);transform-origin:0 0}
   .abs{position:absolute}
@@ -140,6 +142,23 @@
   #result .qrline2 b{color:var(--ink)}
   #result .qrline2 .sqr{width:96px;padding:6px}
   /* 공유 주소 QR 덮개 (폰 공유 시트를 못 쓰는 기기에서) */
+  /* 기준값 보정 상태 창 (C 키) */
+  #calbox{display:none;left:60px;top:260px;width:960px;background:#17121d;border:1px solid var(--line);
+          padding:36px 40px;z-index:19;color:var(--ink)}
+  #calbox.on{display:block}
+  #calbox h4{font-size:38px;font-weight:800;margin-bottom:14px}
+  #calbox p{font-size:24px;color:#dccfe4;margin:8px 0}
+  #calbox p.s{font-size:19px;color:var(--dim);line-height:1.5}
+  #calbox table{width:100%;border-collapse:collapse;margin:16px 0;font:400 22px var(--mono)}
+  #calbox th{text-align:left;color:var(--dim);font-weight:400;padding:6px 0;border-bottom:1px solid var(--line)}
+  #calbox td{padding:6px 0;border-bottom:1px solid #2a2333}
+  #calbox td:nth-child(2){color:var(--green)}
+  #calbox pre{font:400 19px var(--mono);color:var(--green);background:#0f0b14;padding:16px;
+              border-radius:6px;overflow:auto;max-height:260px}
+  /* 오류·복구 안내 막대 */
+  #errbar{display:none;left:0;right:0;top:0;padding:18px 40px;background:#8b2230;color:#fff;
+          font:700 26px var(--sans);text-align:center;z-index:20}
+  #errbar.on{display:block}
   #shareqr{display:none;left:0;top:0;width:1080px;height:1920px;z-index:11;background:rgba(10,7,13,.93);
         flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:60px;text-align:center}
   #shareqr.on{display:flex}
@@ -500,6 +519,8 @@
   </div>
   <div id="flash" class="abs"></div>
   <canvas id="rain" class="abs" width="1000" height="230"></canvas>
+  <div id="errbar" class="abs"></div>
+  <div id="calbox" class="abs"></div>
   <div id="shareqr" class="abs"></div>
   <div id="shareview" class="abs"></div>
 
@@ -969,8 +990,9 @@ const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00; return w+((c>=0&&c
 function makeReading(m){
   const bands={}, z={}; let hb=0;
   for(const k in BASE){
-    bands[k]=band(m[k],BASE[k]); hb=hb*3+bands[k];
-    z[k]=(m[k]-BASE[k][0])/BASE[k][1];   // 기준에서 허용폭 몇 칸이나 벗어났나
+    const b=B(k);                         // 보정된 기준값 (표본이 모이면 자동으로 바뀜)
+    bands[k]=band(m[k],b); hb=hb*3+bands[k];
+    z[k]=(m[k]-b[0])/b[1];                // 기준에서 허용폭 몇 칸이나 벗어났나
   }
   // score 는 화면에 보여주지 않습니다. 무슨 100점 만점인지 설명할 수 없어서 뺐고,
   // 지금은 문구를 고르는 내부 값으로만 씁니다.
@@ -1148,6 +1170,7 @@ function showResult(){
   // 소수점 넷째 자리에서 미리 끊습니다. 공유 링크에 담는 값과 계산에 쓰는 값을 똑같이 맞추려는 것입니다
   for(const k in BASE)avg[k]=Math.round(ss.reduce((a,s)=>a+s[k],0)/ss.length*1000)/1000;
   const R=S.reading=makeReading(avg);
+  try{ calAdd(avg); }catch(e){}   // 다음 사람을 더 정확히 보기 위해 이 측정값을 쌓아둡니다
   S.photo=S.snap?photoURL(S.snap,PAL_GRAY,1.45,0.02):'';   // 결과 화면에 들어갈 증명사진
   prepareCard(R);   // 공유용 판독서 그림을 미리 만들어 둡니다 (기다리지 않습니다)
   // 판독서를 화면 5장으로. 혹시 중간에 문제가 생겨도 빈 화면이 되지 않게 감싸둡니다
@@ -1819,6 +1842,7 @@ let lm, vw, vh, sx, sw, lastUI=0;
 function loop(){
   requestAnimationFrame(loop);
   if(video.readyState<2)return;
+  lastFrameAt=performance.now();
   const now=performance.now(), dt=S.last?now-S.last:16; S.last=now;
   vw=video.videoWidth; vh=video.videoHeight; sw=Math.min(vw,vh*3/4); sx=(vw-sw)/2; const shh=sw*4/3, sy=(vh-shh)/2;
   // 3:4 세로로 자르고 거울 반전
@@ -2030,6 +2054,141 @@ startAttract();
 const unlock=async()=>{ if(!AT.on||AT.audio)return; await startAttract(); };
 addEventListener('pointerdown',unlock); addEventListener('keydown',unlock);
 
+/* ================= 자동 보정 =================
+   기준값(BASE)은 처음엔 추정치입니다. 사람이 측정될 때마다 값을 쌓아,
+   표본이 모이면 기준을 '실제로 이 기계 앞에 선 사람들'의 분포로 옮깁니다.
+   30명부터 반영이 시작되고 150명쯤에서 완전히 넘어갑니다.
+   C 키를 누르면 지금까지 모인 기준값을 화면에서 볼 수 있습니다. */
+const CAL={key:'gs_cal', min:30, full:150, max:800, data:null, base:null, n:0};
+function calLoad(){
+  try{ CAL.data=JSON.parse(localStorage.getItem(CAL.key)||'[]'); }catch(e){ CAL.data=[]; }
+  if(!Array.isArray(CAL.data)) CAL.data=[];
+  calCompute();
+}
+function calAdd(m){
+  if(!CAL.data) calLoad();
+  CAL.data.push(Object.keys(BASE).map(k=>Math.round(m[k]*1000)));
+  if(CAL.data.length>CAL.max) CAL.data=CAL.data.slice(-CAL.max);
+  try{ localStorage.setItem(CAL.key, JSON.stringify(CAL.data)); }catch(e){}
+  calCompute();
+}
+function calCompute(){
+  const n=CAL.n=(CAL.data?CAL.data.length:0);
+  if(n<CAL.min){ CAL.base=null; return; }
+  const w=Math.min(1,(n-CAL.min)/(CAL.full-CAL.min));   // 천천히 옮겨갑니다
+  const out={};
+  Object.keys(BASE).forEach((k,i)=>{
+    const v=CAL.data.map(r=>r[i]/1000);
+    const mean=v.reduce((a,b)=>a+b,0)/n;
+    const sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/n)||BASE[k][1];
+    out[k]=[ BASE[k][0]*(1-w)+mean*w,
+             Math.max(0.004, BASE[k][1]*(1-w)+sd*0.8*w) ];
+  });
+  CAL.base=out;
+}
+const B=k=>(CAL.base&&CAL.base[k])||BASE[k];   // 판정에 실제로 쓰는 기준값
+function calReport(){
+  calCompute();
+  const rows=Object.keys(BASE).map(k=>{
+    const [m,s]=B(k);
+    return `<tr><td>${LABEL[k]}</td><td>${m.toFixed(3)}</td><td>± ${s.toFixed(3)}</td>
+            <td>${BASE[k][0].toFixed(3)} ± ${BASE[k][1].toFixed(3)}</td></tr>`;}).join('');
+  const line=Object.keys(BASE).map(k=>`  ${k}: [${B(k)[0].toFixed(3)}, ${B(k)[1].toFixed(3)}],`).join('\n');
+  $('calbox').innerHTML=`<h4>기준값 보정 상태</h4>
+    <p>모인 표본 <b>${CAL.n}명</b> · ${CAL.n<CAL.min?`${CAL.min}명부터 반영됩니다`:
+      (CAL.n>=CAL.full?'완전히 반영됨':`${Math.round((CAL.n-CAL.min)/(CAL.full-CAL.min)*100)}% 반영 중`)}</p>
+    <table><tr><th>부위</th><th>지금 기준</th><th>허용폭</th><th>처음 설정값</th></tr>${rows}</table>
+    <pre>${line}</pre>
+    <p class="s">위 숫자를 그대로 코드의 BASE 에 넣으면 영구 보정됩니다.<br>
+       C 키로 닫기 · Shift+C 로 모은 표본 지우기</p>`;
+  $('calbox').classList.add('on');
+}
+calLoad();
+
+/* ================= 현장 운영 장치 =================
+   전시장에서 하루 종일 혼자 돌아가야 하므로, 다음을 넣었습니다.
+   ① 오프라인 대응  ② 화면 꺼짐 방지  ③ 오류 자동 복구
+   ④ 카메라 재연결  ⑤ 관람객이 못 건드리게 잠금  ⑥ 새벽 자동 새로고침 */
+
+/* ① 한 번 받은 파일을 기계에 저장 — 인터넷이 끊겨도 돌아갑니다 */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js')
+    .then(()=>console.log('오프라인 대응 준비됨'))
+    .catch(e=>console.error('오프라인 대응 실패:',e)));
+}
+
+/* ② 화면이 꺼지지 않게 */
+let wakeLock=null;
+async function keepAwake(){
+  try{ if('wakeLock' in navigator && !wakeLock){
+    wakeLock=await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release',()=>{wakeLock=null;});
+  }}catch(e){}
+}
+addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') keepAwake(); });
+
+/* ③ 오류가 나면 화면에 알리고 스스로 처음으로 돌아갑니다 */
+let errAt=0;
+function noteError(what,where){
+  const now=Date.now();
+  try{ const k='gs_err', log=JSON.parse(localStorage.getItem(k)||'[]');
+    log.push({t:new Date().toISOString(),what:String(what).slice(0,200),where:String(where).slice(0,200)});
+    localStorage.setItem(k, JSON.stringify(log.slice(-20)));
+  }catch(e){}
+  console.error('오류:',what,where);
+  if(now-errAt<8000) return;            // 같은 오류가 쏟아질 때 한 번만
+  errAt=now;
+  const bar=$('errbar'); if(bar){ bar.textContent='일시적인 문제가 생겨 처음으로 돌아갑니다';
+    bar.classList.add('on'); setTimeout(()=>bar.classList.remove('on'),6000); }
+  // 측정 중이었다면 멈춰 있지 않도록 되돌립니다
+  if(['front','right','left','done','final','result'].includes(S.state))
+    setTimeout(()=>{ try{ go('idle'); }catch(e){ location.reload(); } },2500);
+}
+addEventListener('error',e=>noteError(e.message, (e.filename||'')+':'+(e.lineno||'')));
+addEventListener('unhandledrejection',e=>noteError('처리 못한 오류', e.reason&&e.reason.message||e.reason));
+
+/* ④ 카메라가 빠지면 다시 잡습니다 */
+let camBusy=false, camStream=null;
+async function getCam(){
+  const s=await navigator.mediaDevices.getUserMedia(
+    {video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080}},audio:false});
+  camStream=s; video.srcObject=s; await video.play();
+  s.getVideoTracks().forEach(tr=>tr.addEventListener('ended',()=>recoverCam('카메라 연결이 끊어짐')));
+  return s;
+}
+async function recoverCam(why){
+  if(camBusy||!camStream) return;
+  camBusy=true; console.warn('카메라 복구 시도:',why);
+  const bar=$('errbar'); if(bar){bar.textContent='카메라를 다시 연결하는 중…'; bar.classList.add('on');}
+  for(let i=0;i<6;i++){
+    try{ if(camStream) camStream.getTracks().forEach(tr=>{try{tr.stop();}catch(e){}});
+      await getCam(); if(bar)bar.classList.remove('on'); camBusy=false;
+      try{ go('idle'); }catch(e){} return;
+    }catch(e){ await new Promise(r=>setTimeout(r,2000)); }
+  }
+  if(bar) bar.textContent='카메라를 찾을 수 없습니다 — 연결을 확인해 주세요';
+  camBusy=false;
+}
+// 화면이 멈춰 있으면(프레임이 안 들어오면) 카메라를 의심합니다
+let lastFrameAt=performance.now();
+setInterval(()=>{
+  if(S.state==='boot'||!camStream) return;
+  if(performance.now()-lastFrameAt>6000) recoverCam('영상이 6초 동안 들어오지 않음');
+},4000);
+
+/* ⑤ 관람객이 화면을 건드려 깨뜨리지 못하게 */
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('dragstart',e=>e.preventDefault());
+addEventListener('gesturestart',e=>e.preventDefault());
+addEventListener('selectstart',e=>{ if(!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
+
+/* ⑥ 아무도 없는 새벽에 한 번 새로고침해 깨끗한 상태로 */
+const bootedAt=Date.now();
+setInterval(()=>{
+  const h=new Date().getHours();
+  if(S.state==='idle' && Date.now()-bootedAt>6*3600e3 && (h>=4&&h<6)) location.reload();
+},600000);
+
 /* ================= 시작 ================= */
 addEventListener('keydown',e=>{
   if(e.key==='d'||e.key==='D')S.debug=!S.debug;
@@ -2039,6 +2198,9 @@ addEventListener('keydown',e=>{
   if((e.key==='p'||e.key==='P')&&S.reading){SND.printer(); window.print();}
   if(e.key==='m'||e.key==='M'){SND.on=!SND.on; $('sfx').textContent='SOUND '+(SND.on?'ON':'OFF');}
   if(e.key==='v'||e.key==='V'){CFG.voice=!CFG.voice; if(!CFG.voice&&window.speechSynthesis)speechSynthesis.cancel();}
+  if(e.key==='C'){ if(confirm('모아둔 보정 표본을 모두 지울까요?')){ CAL.data=[];
+    try{localStorage.removeItem(CAL.key);}catch(err){} calCompute(); calReport(); } }
+  else if(e.key==='c'){ $('calbox').classList.contains('on') ? $('calbox').classList.remove('on') : calReport(); }
 });
 $('next').onclick=nextPage;        // 버튼
 $('prev').onclick=ev=>{ ev.stopPropagation(); prevPage(); };
@@ -2055,8 +2217,8 @@ $('start').onclick=async()=>{
       runningMode:'VIDEO',numFaces:1});
     try{ lm=await FaceLandmarker.createFromOptions(fs,opts('GPU')); }catch(e){ lm=await FaceLandmarker.createFromOptions(fs,opts('CPU')); }
     msg.textContent='카메라 연결 중…';
-    video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080}},audio:false});
-    await video.play();
+    await getCam();
+    keepAwake();
     $('boot').style.display='none'; go('idle'); loop();
   }catch(err){msg.textContent='오류: '+err.message+' (localhost 또는 https에서 실행했는지 확인)';console.error(err);}
 };
