@@ -172,7 +172,19 @@
   #result .dots{position:absolute;left:0;right:0;bottom:30px;display:flex;gap:12px;justify-content:center}
   #result .dots i{width:52px;height:6px;background:var(--line);border-radius:3px}
   #result .dots i.on{background:var(--pink);box-shadow:0 0 14px rgba(243,166,255,.6)}
+  #result{--oh:#39ff6a}                     /* 주도 오행 색이 여기에 들어옵니다 */
   #result .rtop{font:400 22px var(--mono);color:var(--dim);letter-spacing:2px}
+  #result .type{color:var(--oh)}
+  #result .dots i.on{background:var(--oh);box-shadow:0 0 14px var(--oh)}
+  #result.on{border-color:var(--oh)}
+  /* 희귀 등급 — 왕이 될 상 / 귀인의 상 */
+  #result .rare{display:flex;align-items:center;gap:22px;padding:18px 24px;border-radius:12px;
+        background:rgba(255,215,102,.1);border:2px solid var(--rare,#ffd766)}
+  #result .rare i{font-style:normal;font-size:62px;font-weight:800;color:var(--rare,#ffd766);line-height:1}
+  #result .rare b{display:block;font-size:38px;font-weight:800;color:var(--rare,#ffd766);letter-spacing:-1px}
+  #result .rare span{font-size:24px;line-height:1.4;color:#dccfe4}
+  #result.king{box-shadow:0 0 0 2px #ffd766,0 0 90px rgba(255,215,102,.3),0 26px 80px rgba(0,0,0,.65)}
+  #result.king #stamp{border-color:#ffd766;color:#ffd766}
   #result .tlabel{font:400 24px var(--mono);color:var(--green);letter-spacing:7px}
   #result .type{font-size:78px;font-weight:800;letter-spacing:-3px;line-height:1.15}
   #result .scorerow{display:flex;align-items:flex-end;gap:24px}
@@ -444,6 +456,8 @@ const CFG = {
   analyzeMs: 4000,      // 촬영 후 '판독 중' 뜸 들이는 시간
   idleOutMs: 45000,     // 결과 화면에서 이만큼 아무도 안 누르면 대기 화면으로
   confMs: 100,          // 정확도 그래프를 몇 ms 마다 한 칸씩 찍을지 (240칸 = 24초)
+  voice: !new URLSearchParams(location.search).has('novoice'),  // 마지막 한마디를 읽어줌
+  ghMs: 300000,         // 궁합 기능용(아직 꺼둠). S.prev 에 앞사람을 넣으면 궁합 장이 생깁니다
   lostMs: 2500,         // 얼굴이 사라지면 초기화
   // 프린터가 없으면 꺼둡니다. 프린터를 달면 주소 끝에 ?print 를 붙이세요
   print: new URLSearchParams(location.search).has('print'),
@@ -541,6 +555,18 @@ const SAM = [
 /* ===== 오늘의 추천 — 오행에 따라 음식과 책을 고릅니다 =====
    전통 오행 식이론: 목=신맛/푸른것, 화=쓴맛/붉은것, 토=단맛/노란것, 금=매운맛/흰것, 수=짠맛/검은것
    음식 100가지 × 책 50권 = 5,000가지 조합. 날짜가 바뀌면 추천도 바뀝니다. */
+/* ===== 오행 색 — 결과가 주도 기운의 색으로 물듭니다 ===== */
+const OHCOLOR={ 목:'#4dff7a', 화:'#ff6a52', 토:'#f2bb52', 금:'#dfe9f2', 수:'#7bb0ff' };
+/* ===== 희귀 등급 — 삼정이 두루 발달한 전통 귀격을 만나면 뜹니다 (왕 3.8% / 귀인 10.9%) ===== */
+const RARE={
+  king:  {mark:'王', name:'왕이 될 상', color:'#ffd766',
+          line:'삼정이 두루 발달해 어디 하나 모자람이 없는 귀격입니다.'},
+  noble: {mark:'貴', name:'귀인의 상',  color:'#e8d9ff',
+          line:'삼정 가운데 둘이 뚜렷하게 받쳐주는 드문 구조입니다.'},
+};
+/* ===== 오행 궁합 — 앞사람과 이어서 보면 둘의 관계를 읽습니다 ===== */
+const SANGSAENG={목:'화',화:'토',토:'금',금:'수',수:'목'};   // 서로 살리는 흐름
+const SANGGEUK ={목:'토',토:'수',수:'화',화:'금',금:'목'};   // 서로 누르는 흐름
 const TASTE={ 목:'신맛과 푸른 채소', 화:'쓴맛과 붉은 음식', 토:'단맛과 노란 음식',
               금:'매운맛과 흰 음식', 수:'짠맛과 검은 음식' };
 const BOOKWHY={ 목:'새로운 쪽으로 뻗어나가는 기운에 어울리는 책',
@@ -680,6 +706,11 @@ const SND = {
            this.hiss(0.05,{vol:0.3,freq:900,q:0.8});
            this.hiss(0.14,{vol:0.12,freq:260,q:0.6,delay:0.03}); },
   turn(){ this.hiss(0.06,{vol:0.16,freq:3200,q:0.7}); this.beep(880,0.05,{vol:0.1}); },  // 장 넘기는 소리
+  // 희귀 등급이 떴을 때 — 징이 울리듯
+  fanfareRare(){ [523,659,784,1047,1319].forEach((f,i)=>
+      this.beep(f,0.5,{type:'triangle',vol:0.16,delay:0.5+i*0.1}));
+    this.beep(131,1.4,{type:'sine',vol:0.3,to:98,delay:0.5});
+    this.hiss(0.5,{vol:0.1,freq:2600,q:0.6,delay:0.52}); },
   // 영수증이 밀려 나오는 소리 → 끝에 종이 끊기는 '톡'
   printer(){ for(let i=0;i<22;i++) this.hiss(0.05,{vol:0.13,freq:1800+(i%3)*500,q:1.4,delay:0.3+i*0.085});
              this.beep(300,0.08,{type:'square',vol:0.1,delay:0.3});
@@ -708,7 +739,7 @@ function shade(src,dst,pal,contrast,bias=0){
 /* ================= 상태 ================= */
 const S={state:'boot',t0:0,last:0,lastFace:0,hold:0,targetX:0,samples:[],frames:0,jitter:0,prev:null,
          conf:new Array(240).fill(0),confN:0,confT:0,latency:0,debug:false,pts:null,reading:null,snap:null,rno:'',
-         sfxT:0,sfxOk:false,sfxN:0,shown:false,pages:[],page:0,lastTouch:0};  // pages=판독서 6장
+         sfxT:0,sfxOk:false,sfxN:0,shown:false,pages:[],page:0,lastTouch:0,prev:null};
 const ST_ORDER=['front','right','left','final','result'];
 const setHL=(h,sub,pct)=>{ if(h!=null)$('hl').innerHTML=h; if(sub!=null)$('sub').textContent=sub; if(pct!=null)$('pct').textContent=pct+'%'; };
 
@@ -727,7 +758,7 @@ function go(st){
   document.querySelectorAll('#steps div').forEach((d,i)=>{d.className= i===idx?'on': (idx>i?'done':'');});
   $('mode').textContent='CAPTURE MODE: '+({right:'ANGLE R',left:'ANGLE L'}[st]||'FRONTAL');
   // 사람이 바뀌면 추적 카운터를 초기화해, 정확도가 다시 낮은 데서 올라옵니다
-  if(st==='idle'){setHL('카메라 앞에<br>서 주세요.','STAND IN FRONT OF THE CAMERA',0);
+  if(st==='idle'){setHL('AI야, 어찌<br>내가 왕이 될 상인가?','STAND IN FRONT OF THE CAMERA — 서면 바로 시작합니다',0);
     S.samples=[]; S.frames=0; S.jitter=0; S.prev=null;
     S.conf.fill(0); S.confN=0; S.confT=0; SND.idle();}
   if(st==='front'){S.rno=nextReportNo(); $('rno').textContent='REPORT NO. '+S.rno; setHL('얼굴 측정 중.<br>정면을 봐줘.','MEASURING FACE — LOOK STRAIGHT',20);
@@ -807,12 +838,17 @@ function makeReading(m){
     samLine='삼정 세 구간의 차이가 커서, 시기마다 흐름이 뚜렷하게 달라집니다.'; }
   else { noun=topSam.noun;
     samLine=`삼정 가운데 ${topSam.n}이 가장 발달해, ${topSam.age}의 흐름이 전체를 끌고 갑니다.`; }
+  // 희귀 등급
+  const srt=[...sv].sort((a,b)=>b-a);
+  let rare=null;
+  if(sv.every(v=>v>=60)&&srt[0]>=75) rare=RARE.king;
+  else if(srt[0]>=80&&srt[1]>=65)    rare=RARE.noble;
   // 오늘의 추천 — 주도 기운으로 고르고, 날짜를 섞어 매일 달라지게 합니다
   const dd=new Date(), dayN=dd.getFullYear()*10000+(dd.getMonth()+1)*100+dd.getDate();
   const pick=(arr,salt)=>arr[(hb*31+dayN+salt)%arr.length];
   const food=pick(FOOD[topOh.n],7), bk=pick(BOOK[topOh.n],13);
   return { m, bands, z, score, kw, sam, oh, topOh, topSam,
-           typeName:`${topOh.adj} ${noun}`, samLine,
+           typeName:`${topOh.adj} ${noun}`, samLine, rare, color:OHCOLOR[topOh.n],
            food, taste:TASTE[topOh.n], book:{t:bk[0],a:bk[1]}, bookWhy:BOOKWHY[topOh.n],
            sects:SECT.map(s=>({name:s.name, ...s.v[bands[s.key]]})),
            lines:Object.keys(BASE).map(k=>({k,label:LABEL[k],v:m[k],text:READ[k][bands[k]]})),
@@ -881,16 +917,48 @@ function showResult(){
   setTimeout(()=>{
     const st=$('stamp'); if(st)st.classList.add('on');
     SND.stamp();
+    if(R.rare) SND.fanfareRare();   // 왕·귀인이면 징이 울립니다
     $('result').classList.add('shake'); setTimeout(()=>$('result').classList.remove('shake'),280);
   },200);
   buildReceipt(R);                                 // 프린터를 달면 그대로 인쇄됩니다
   if(CFG.print){ setTimeout(()=>SND.printer(),950); setTimeout(()=>window.print(),1500); }
 }
+/* 마지막 한마디를 목소리로 읽어줍니다 (브라우저 기본 음성, 설치·비용 없음) */
+function speak(text){
+  if(!CFG.voice || !window.speechSynthesis) return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='ko-KR'; u.rate=0.92; u.pitch=0.9; u.volume=1;
+    const ko=speechSynthesis.getVoices().find(v=>/ko/i.test(v.lang));
+    if(ko) u.voice=ko;
+    speechSynthesis.speak(u);
+  }catch(e){ console.error('음성 재생 실패:',e); }
+}
+
 /* 결과 화면 5장 — 종이 없이 화면으로 다 보여줍니다 */
-const PAGE_N=7;
+/* 오행 궁합 — 앞사람과 내 주도 기운의 관계를 읽습니다 */
+function gunghap(a,b){
+  if(a===b) return {rel:'비화 比和', v:72,
+    line:`둘 다 ${a} 기운이라 말이 잘 통합니다. 다만 같은 자리에서 같이 막힙니다.`};
+  if(SANGSAENG[a]===b) return {rel:'상생 相生', v:92,
+    line:`${a} 기운이 ${b} 기운을 살립니다. 앞사람이 끌어주는 관계입니다.`};
+  if(SANGSAENG[b]===a) return {rel:'상생 相生', v:90,
+    line:`${b} 기운이 ${a} 기운을 살립니다. 당신이 끌어주는 관계입니다.`};
+  if(SANGGEUK[a]===b)  return {rel:'상극 相剋', v:54,
+    line:`${a} 기운이 ${b} 기운을 누릅니다. 부딪히지만 서로를 깎아 세웁니다.`};
+  return {rel:'상극 相剋', v:56,
+    line:`${b} 기운이 ${a} 기운을 누릅니다. 당신이 밀어붙이는 쪽입니다.`};
+}
 function buildPages(R){
   const INK='#eadcf1';
-  const dots=n=>`<div class="dots">${[...Array(PAGE_N).keys()].map(i=>`<i class="${i===n?'on':''}"></i>`).join('')}</div>`;
+  // 앞사람이 방금 보고 갔으면 궁합 장이 하나 더 붙습니다
+  const prev=S.prev && (Date.now()-S.prev.t<CFG.ghMs) ? S.prev : null;
+  const gh=prev ? gunghap(prev.oh, R.topOh.n) : null;
+  const NP=gh?8:7;                       // 전체 장수
+  let pi=0, pn=0;
+  const D=()=>`<div class="dots">${[...Array(NP).keys()].map(i=>`<i class="${i===pi?'on':''}"></i>`).join('')}</div>`;
+  const TOP=s=>`<div class="rtop">판독서 ${++pn} / ${NP-1} · ${s}</div>`;
   // 측정 위치 막대 — 기준(가운데 눈금) 대비 이 사람이 어디에 있는지 한눈에
   const meter=k=>{
     const z=Math.max(-2.4,Math.min(2.4,R.z[k])), pos=((z+2.4)/4.8*100).toFixed(1);
@@ -908,6 +976,7 @@ function buildPages(R){
   return [
   // 1장 — 유형 이름과 도장
   `<div class="rtop">AI 관상 판독 결과 · REPORT NO. ${S.rno}</div>
+   ${R.rare?`<div class="rare"><i>${R.rare.mark}</i><span><b>${R.rare.name}</b>${R.rare.line}</span></div>`:''}
    <div class="tlabel">판독 유형</div>
    <div class="type">「 ${R.typeName} 」</div>
    <div class="phrow">
@@ -919,32 +988,32 @@ function buildPages(R){
        <div class="ohline">주도하는 기운 · <b>${R.topOh.n}(${R.topOh.h})</b></div>
      </div>
    </div>
-   <div id="stamp">판독<br>완료</div>${dots(0)}`,
+   <div id="stamp">판독<br>완료</div>${D()}`,
   // 2장 — 오행
-  `<div class="rtop">판독서 1 / 6 · 기운 분포</div>
+  `${(pi=1,TOP("기운 분포"))}
    <h3 class="ph">오행 五行</h3>
    <div class="sub">${R.topOh.n} 기운이 주도하는 구조</div>
    <img class="chart" src="${chartRadar(R.oh,INK,null)}">
    <p class="big2">주형 <b>${R.topOh.n}(${R.topOh.h}) ${R.topOh.v}</b> · ${R.topOh.d}</p>
    ${R.oh.filter(o=>o!==R.topOh).sort((a,b)=>b.v-a.v).slice(0,1)
       .map(o=>`<p class="big2">보조 <b>${o.n}(${o.h}) ${o.v}</b> · ${o.d}</p>`).join('')}
-   <p class="big2">${R.samLine}</p>${dots(1)}`,
+   <p class="big2">${R.samLine}</p>${D()}`,
   // 3장 — 01 기질 / 02 대인관계
-  `<div class="rtop">판독서 2 / 6 · 정밀 분석</div>${sect(0)}${sect(1)}${dots(2)}`,
+  `${(pi=2,TOP("정밀 분석"))}${sect(0)}${sect(1)}${D()}`,
   // 4장 — 03 금전 / 04 실행력
-  `<div class="rtop">판독서 3 / 6 · 정밀 분석</div>${sect(2)}${sect(3)}${dots(3)}`,
+  `${(pi=3,TOP("정밀 분석"))}${sect(2)}${sect(3)}${D()}`,
   // 5장 — 05 건강 + 인생 흐름
-  `<div class="rtop">판독서 4 / 6 · 정밀 분석</div>${sect(4)}
+  `${(pi=4,TOP("정밀 분석"))}${sect(4)}
    <h3 class="ph">데이터로 보는 인생 흐름</h3>
-   <img class="lifechart" src="${chartLife(R.sam,INK,null)}">${dots(4)}`,
+   <img class="lifechart" src="${chartLife(R.sam,INK,null)}">${D()}`,
   // 6장 — 종합과 마지막 한마디
-  `<div class="rtop">판독서 5 / 6 · 종합</div>
+  `${(pi=5,TOP("종합"))}
    <div class="type2">「 ${R.typeName} 」</div>
    <p class="big2">총평 · ${R.total}</p>
    <h3 class="ph">너를 위한 마지막 한마디</h3>
-   <p class="last">${R.last}</p>${dots(5)}`,
+   <p class="last">${R.last}</p>${D()}`,
   // 7장 — 오늘의 추천으로 마무리하고, 여기서 공유까지
-  `<div class="rtop">판독서 6 / 6 · 오늘의 추천</div>
+  `${(pi=NP-1,TOP("오늘의 추천"))}
    <div class="rec"><div class="rlabel">오늘의 음식</div>
      <b>${R.food}</b>
      <p>${R.topOh.n} 기운에는 ${josa(R.taste,'이','가')} 맞습니다.</p></div>
@@ -960,7 +1029,7 @@ function buildPages(R){
      <span><b>결과 공유하기</b><i>카카오톡으로 판독서 보내기</i></span>
    </button>
    <div class="qrline2">${qr}<span><b>조선혁신소</b> · joseonlab.co.kr<br>AI 콘텐츠와 에이전트를 만드는 곳</span></div>
-   <div class="note s">※ 과학적 근거는 있을 수도, 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.</div>${dots(6)}`,
+   <div class="note s">※ 과학적 근거는 있을 수도, 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.</div>${D()}`,
   ];
 }
 function nextPage(){   // NEXT 버튼 / 화면 터치
@@ -979,6 +1048,13 @@ function showPage(n){
   const el=$('result');
   el.innerHTML=S.pages[n];
   el.classList.add('on');            // 어떤 경우에도 화면에 보이게
+  const R=S.reading;
+  if(R && n===S.pages.length-2) speak(R.last);   // 마지막 한마디 장에서 읽어줍니다
+  if(R){                              // 주도 오행 색과 희귀 등급을 화면에 입힙니다
+    el.style.setProperty('--oh', R.color);
+    el.style.setProperty('--rare', R.rare?R.rare.color:R.color);
+    el.classList.toggle('king', !!(R.rare&&R.rare.mark==='王'));
+  }
   el.classList.remove('turn'); void el.offsetWidth; el.classList.add('turn');
   // 공유 버튼은 누를 때 장이 넘어가면 안 되므로 전파를 막습니다
   const sb=el.querySelector('#sharebtn');
@@ -1063,7 +1139,20 @@ function render(p,now){
   const thermal=['final','result'].includes(S.state);
   mctx.imageSmoothingEnabled=false;
   mctx.drawImage(thermal?thermCv:grayCv,0,0,MW,MH);
-  if(!p||S.state==='idle'||S.state==='boot')return;
+  if(S.state==='idle'){            // 대기 중 — 지나가는 사람 얼굴을 잡아 세웁니다
+    if(p){
+      const b=bbox(p,[10,152,234,454],30);
+      const pulse=0.55+0.45*Math.sin(now/380);
+      mctx.save(); mctx.globalAlpha=pulse; brackets(b,'#39ff6a',46); mctx.restore();
+      mctx.save();
+      mctx.globalAlpha=Math.min(1,S.hold/700);
+      mctx.fillStyle='#39ff6a'; mctx.font='700 30px Pretendard, sans-serif'; mctx.textAlign='center';
+      mctx.fillText('여기 서면 바로 시작합니다', MW/2, b.y+b.h+56);
+      mctx.restore();
+    }
+    return;
+  }
+  if(!p||S.state==='boot')return;
   const face=bbox(p,[10,152,234,454],24);
   brackets(face);
   if(S.state==='front'||S.state==='done'){
@@ -1171,6 +1260,12 @@ function layout(x){
 
   /* 판독 유형 */
   SEP();
+  if(R.rare){
+    y+=10; const rb=y;
+    T(`${R.rare.mark}  ${R.rare.name}`,{f:`800 46px ${SANS}`,a:'center',lh:62});
+    T(R.rare.line,{f:`400 24px ${SANS}`,c:DIM,a:'center',lh:36});
+    y+=14; x.strokeStyle=INK; x.lineWidth=4; x.setLineDash([]); x.strokeRect(PAD,rb,IN,y-rb); y+=16;
+  }
   T('판독 유형',{f:`400 24px ${MONO}`,c:DIM,a:'center',lh:34});
   T(`「 ${R.typeName} 」`,{f:`800 54px ${SANS}`,a:'center',lh:70});
   T(R.kw.join('   '),{f:`700 29px ${SANS}`,c:ACC,a:'center',lh:44});
@@ -1525,6 +1620,7 @@ addEventListener('keydown',e=>{
   if(e.key===' '||e.key==='ArrowRight'){e.preventDefault(); nextPage();}   // 테스트용 다음 장
   if((e.key==='p'||e.key==='P')&&S.reading){SND.printer(); window.print();}
   if(e.key==='m'||e.key==='M'){SND.on=!SND.on; $('sfx').textContent='SOUND '+(SND.on?'ON':'OFF');}
+  if(e.key==='v'||e.key==='V'){CFG.voice=!CFG.voice; if(!CFG.voice&&window.speechSynthesis)speechSynthesis.cancel();}
 });
 $('next').onclick=nextPage;        // 버튼
 $('result').onclick=nextPage;      // 판독서 아무 데나 눌러도 넘어감
