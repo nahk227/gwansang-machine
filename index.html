@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <!-- 카톡·메신저에 링크를 붙였을 때 뜨는 미리보기 카드 문구 -->
-<meta name="description" content="AI 관상 판독기 · 조선혁신소">
+<meta name="description" content="AI 관상 판독기 · NAH">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AI야, 어찌 내가 왕이 될 상인가?">
-<meta property="og:description" content="AI 관상 판독기 · 조선혁신소">
+<meta property="og:description" content="AI 관상 판독기 · NAH">
 <meta property="og:url" content="https://nahk227.github.io/gwansang-machine/">
 <meta property="og:image" content="https://nahk227.github.io/gwansang-machine/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:site_name" content="조선혁신소">
-<title>AI야, 어찌 내가 왕이 될 상인가? · 조선혁신소</title>
+<meta property="og:site_name" content="NAH">
+<title>AI야, 어찌 내가 왕이 될 상인가? · NAH</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Nanum+Brush+Script&display=swap">
 <!-- 영수증 QR 코드 만드는 라이브러리 -->
@@ -136,7 +136,7 @@
   #app.cam-res #pct{right:56px}
   #app.cam-res .thumb,#app.cam-res .cap,#app.cam-res #guide,#app.cam-res #gtitle{opacity:0}
   /* 판독서를 읽는 동안에는 측정용 그래프가 필요 없습니다 (글자가 판독서에 비쳐 보였습니다) */
-  #app.cam-res #glabel,#app.cam-res #graph,#app.cam-res #mpanel{opacity:0}
+  #app.cam-res #glabel,#app.cam-res #graph,#app.cam-res #mpanel,#app.cam-res #steps{opacity:0}
   /* ---- 고개 돌리는 중: 미니 화면을 한 뼘 줄여 안내에 눈이 가게 ---- */
   #app.cam-small #thumbA{left:97px;top:760px;width:141px;height:188px}
   #app.cam-small #capA{left:97px;top:954px;width:141px}
@@ -199,6 +199,7 @@
   .rdoc .rec{border-top:3px solid var(--line);padding-top:22px;display:flex;gap:26px;align-items:center}
   /* 그림 칸 폭을 같게 맞춰야 오른쪽 글 시작선이 일치합니다 */
   .rdoc .rpic{flex:none;width:180px;height:180px;object-fit:contain}
+  .rdoc .rpic.ph{object-fit:cover;border-radius:10px}   /* 선 그림이 아니라 사진일 때 */
   .rdoc .rpic.book{width:180px;height:246px}
   .rdoc .rtext{flex:1;min-width:0}
   .rdoc .rlabel{font:700 32px var(--sans);color:var(--oh);letter-spacing:1px}
@@ -206,10 +207,14 @@
   .rdoc .rec em{font-style:normal;font-size:28px;color:var(--pink)}
   .rdoc .rec p{font-size:28px;line-height:1.45;color:#cdbdd6;margin-top:10px}
   .rdoc .reccap{font:400 21px var(--mono);color:var(--dim);text-align:center}
+  .rdoc .reccap.wide{margin-bottom:40px}   /* 공유 버튼 초록 번짐에 글자가 묻히지 않게 */
   .rdoc .type2{font-size:44px;font-weight:800;letter-spacing:-1.5px}
   .rdoc .last{font-size:50px;font-weight:800;line-height:1.35;color:var(--green);letter-spacing:-1.5px}
+  /* 6장은 판독의 마지막 한마디가 주인공입니다. 비어 보이지 않게 크게 두고 밑줄을 깝니다 */
+  .rdoc .last.big{font-size:76px;line-height:1.3;letter-spacing:-2.5px;margin-top:12px}
+  .rdoc .lastrule{height:5px;width:220px;background:var(--oh,#39ff6a);border-radius:3px;margin-top:40px}
   #result,#shareview,#boot{word-break:keep-all;overflow-wrap:break-word}   /* 한글이 단어 중간에서 안 끊기게 */
-  /* 공유 버튼 + 조선혁신소 QR 을 한 줄에 */
+  /* 공유 버튼 + QR 을 한 줄에 */
   /* 결과 공유 — 마지막 장의 주인공이라 크게, 그리고 숨 쉬듯 빛나게 */
   #sharebtn{width:100%;display:flex;align-items:center;justify-content:center;gap:26px;cursor:pointer;
         background:linear-gradient(180deg,#34a159,#1d6b3c);color:#eafff1;border:0;border-radius:14px;
@@ -578,7 +583,12 @@
           radial-gradient(circle at 50% 11px,rgba(255,246,214,.95) 2.8px,transparent 3.8px) repeat-y left   /7px 30px,
           radial-gradient(circle at 50% 11px,rgba(255,246,214,.95) 2.8px,transparent 3.8px) repeat-y right  /7px 30px;
         animation:bulbs 2.2s linear infinite}
-  @keyframes bulbs{to{background-position:30px top,-30px bottom,left -30px,right 30px}}
+  /* 전구가 네 변을 따라 시계방향으로 한 바퀴 돕니다.
+     층 순서는 위·아래·왼쪽·오른쪽. 한 주기에 정확히 한 칸(30px)만 움직여야 끊기지 않습니다.
+     위→오른쪽, 오른쪽→아래, 아래→왼쪽, 왼쪽→위 */
+  @keyframes bulbs{
+    from{background-position:0 top, 0 bottom, left 0, right 0}
+    to  {background-position:30px top, -30px bottom, left -30px, right 30px}}
   #boot button span{position:relative;z-index:1;font:800 40px var(--sans);letter-spacing:-1px;
         text-shadow:0 1px 0 rgba(255,255,255,.5)}
   #boot button i{position:relative;z-index:1;font:400 16px var(--mono);font-style:normal;
@@ -628,7 +638,7 @@
 </head>
 <body>
 <div id="app">
-  <div id="hdr" class="abs"><span><b>조선혁신소</b> · AI 관상 판독기 · PERSONA_FACTOS</span><span id="rno">REPORT NO. —</span></div>
+  <div id="hdr" class="abs"><span><b>NAH</b> · AI 관상 판독기 · PERSONA_FACTOS</span><span id="rno">REPORT NO. —</span></div>
 
   <div id="hl" class="abs">준비 중</div>
   <div id="sub" class="abs">SYSTEM BOOTING</div>
@@ -782,8 +792,6 @@ const CFG = {
   // 비워두면 폰의 공유 시트(카카오톡 포함)가 뜨고, 그것도 안 되면 QR을 보여줍니다.
   kakaoKey: '',
 };
-// 조선혁신소 로고 (공유용 판독서 맨 위에 들어갑니다). 파일 하나 구조를 지키려고 그림을 코드 안에 넣었습니다
-const LOGO='data:image/png;base64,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';
 
 /* ===== 관상 기준값 [평균, 허용폭] — D 키로 디버그 켜고 여러 사람 측정해서 보정하세요 =====
    앞의 셋(forehead·nose·lower)은 전통 관상의 삼정(三停)에 해당하고, 셋을 더하면 얼굴 전체가 됩니다. */
@@ -1802,7 +1810,8 @@ function buildPages(R){
    <div class="type2">「 ${R.typeName} 」</div>
    <p class="big2">총평 · ${R.total}</p>
    <h3 class="ph">너를 위한 마지막 한마디</h3>
-   <p class="last">${R.last}</p>${D()}`,
+   <p class="last big">${R.last}</p>
+   <div class="lastrule"></div>${D()}`,
   // 7장 — 얼굴 기록 (영수증 맨 아래에 찍히는 것과 같은 그림입니다)
   `${(pi=6,TOP("얼굴 기록"))}
    <h3 class="ph">얼굴 기록 · FACE RECORD</h3>
@@ -1812,13 +1821,14 @@ function buildPages(R){
             catch(e){ console.error('얼굴 기록 실패:',e); return ''; } })()}${D()}`,
   // 8장 — 오늘의 추천으로 마무리하고, 여기서 공유까지
   `${(pi=NP-1,TOP("오늘의 추천"))}
-   <div class="rec"><img class="rpic" src="${foodPic(R.food,R.color)}"><div class="rtext">
+   <div class="rec"><img class="rpic ph" src="${foodURL(R.food)}"
+        onerror="this.onerror=null;this.classList.remove('ph');this.src='${foodPic(R.food,R.color)}'"><div class="rtext">
      <div class="rlabel">오늘의 음식</div><b>${R.food}</b>
      <p>${R.topOh.n} 기운에는 ${josa(R.taste,'이','가')} 맞습니다.</p></div></div>
    <div class="rec"><img class="rpic book" src="${bookPic(R.book.t,R.book.a,R.color,'#8a7a93')}"><div class="rtext">
      <div class="rlabel">오늘의 책</div><b>《${R.book.t}》</b> <em>${R.book.a}</em>
      <p>${R.bookWhy}</p></div></div>
-   <div class="reccap">추천은 측정값에서 뽑습니다. 다시 재면 또 다른 것이 나옵니다.</div>
+   <div class="reccap wide">추천은 측정값에서 뽑습니다. 다시 재면 또 다른 것이 나옵니다.</div>
    <button id="sharebtn">
      <svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1957,7 +1967,7 @@ function buildReceipt(R){
   let qrTag='';
   try{ if(window.qrcode){ const q=qrcode(0,'M'); q.addData(CFG.site); q.make(); qrTag=`<img class="qr" src="${q.createDataURL(6,2)}">`; } }
   catch(e){ console.error('QR 만들기 실패:',e); }
-  $('receipt').innerHTML=`<div class="c s">조선혁신소 · AI 관상 판독기</div><h1>AI 관상 판독서</h1>
+  $('receipt').innerHTML=`<div class="c s">NAH · AI 관상 판독기</div><h1>AI 관상 판독서</h1>
     <div class="c s">REPORT NO. ${S.rno}<br>${d.toLocaleString('ko-KR')}</div>
     ${bw?`<img src="${bw}">`:''}
     <hr><div class="c s">판독 유형</div><div class="type">「 ${R.typeName} 」</div>
@@ -2001,7 +2011,7 @@ function buildReceipt(R){
 
     <hr><p class="c s">AI 콘텐츠와 에이전트를 만드는 곳</p>
     ${qrTag}
-    <p class="c"><b>조선혁신소</b></p>
+    <p class="c"><b>NAH</b></p>
     <hr><p class="s c">※ 과학적 근거는 있을 수도 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.</p>`;
 }
 
@@ -2113,6 +2123,9 @@ if(CFG.kakaoKey){
 }
 
 /* ===== 공유용 판독서 그림 — 긴 영수증 한 장을 그대로 그립니다 ===== */
+/* 오늘의 음식 사진. food/<이름>.jpg 가 있으면 그걸 쓰고, 없거나 못 불러오면
+   아래 foodPic() 선 그림으로 돌아갑니다. 전시장이 오프라인이어도 빈칸이 뜨지 않습니다. */
+const foodURL=name=>'food/'+encodeURIComponent(name)+'.jpg';
 const loadImg=src=>new Promise(res=>{ if(!src)return res(null);
   const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=src; });
 
@@ -2122,12 +2135,11 @@ async function buildCardImage(R){
   const PAPER='#faf7f0', INK='#14101a', DIM='#6f6779', LINE='#c7c1ce', ACC='#1d6b3c';
   const MONO='"JetBrains Mono",monospace', SANS='Pretendard,sans-serif';
   // 그림은 미리 다 불러둡니다. 그래야 글 배치 중에 기다릴 일이 없습니다
-  const imgs={ photo:null, radar:null, life:null, logo:null, food:null, book:null, face:null };
+  const imgs={ photo:null, radar:null, life:null, food:null, book:null, face:null };
   if(S.snap) imgs.photo=await loadImg(photoURL(S.snap,PAL_BW,1.6,0.05));
   imgs.radar=await loadImg(chartRadar(R.oh,INK,null));
   imgs.life =await loadImg(chartLife(R.sam,INK,null));
-  imgs.logo =await loadImg(LOGO);
-  imgs.food =await loadImg(foodPic(R.food,INK));
+  imgs.food =await loadImg(foodURL(R.food)) || await loadImg(foodPic(R.food,INK));
   imgs.book =await loadImg(bookPic(R.book.t,R.book.a,INK,DIM));
   // 맨 아래 얼굴 기록 — 사진·눈·코·입·얼굴선·유형이 한 장에 들어갑니다
   try{ const fd=faceDossier(R,false); if(fd) imgs.face=await loadImg(fd); }
@@ -2165,8 +2177,8 @@ function layout(x){
     G(PG); x.drawImage(im,(CW-w)/2,y,w,h); y+=h; G(PG); };
 
   /* 머리말 */
-  if(imgs.logo){ const lw=400, lh2=lw*imgs.logo.height/imgs.logo.width;
-    x.drawImage(imgs.logo,(CW-lw)/2,y,lw,lh2); y+=lh2; G(BLK); }
+  T('NAH',{f:`800 ${H1}px ${SANS}`,a:'center'});
+  G(BLK);
   T('AI 관상 판독서',{f:`800 ${H1}px ${SANS}`,a:'center'});
   G(TIGHT);
   T('얼굴 여덟 곳을 재서 삼정(三停)과 오행(五行)으로 읽습니다',{f:`400 ${BD}px ${SANS}`,c:DIM,a:'center',lh:40});
@@ -2395,7 +2407,7 @@ function renderShared(m){
   doc.style.setProperty('--oh', R.topOh&&R.topOh.c ? R.topOh.c : '#39ff6a');
   doc.innerHTML=`
     <div class="shero">
-      <div class="sbrand"><span><b>조선혁신소</b> · AI 관상 판독기</span><span>SHARED RESULT</span></div>
+      <div class="sbrand"><span><b>NAH</b> · AI 관상 판독기</span><span>SHARED RESULT</span></div>
     </div>
     ${pages.map((h,i)=>`<section class="rdoc sdp">${h}</section>`+
       (i===0?`<div class="scroll">아래로 내리면 판독서 ${pages.length}장이 모두 나옵니다<i>▾</i></div>`:'')).join('')}
@@ -3044,7 +3056,7 @@ function statDrawPage(x,items,CW,pageNo,total,f){
   x.fillStyle=RP.paper; x.fillRect(0,0,RP.W,RP.H);
   // 머리말
   x.fillStyle=RP.deep; x.fillRect(RP.M,RP.M-pt(16),pt(22),3);
-  rpText(x,'조선혁신소',RP.M+pt(28),RP.M-pt(12),{font:F(700,9.5),color:RP.ink});
+  rpText(x,'NAH',RP.M+pt(28),RP.M-pt(12),{font:F(700,9.5),color:RP.ink});
   rpText(x,`발행 ${today().replace(/-/g,'.')}`,RP.W-RP.M,RP.M-pt(12),
     {font:FM(400,9),color:RP.faint,align:'right'});
   // 본문
@@ -3209,7 +3221,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-3bed9e';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-98f1b5';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
