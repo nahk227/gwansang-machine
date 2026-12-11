@@ -2006,9 +2006,9 @@ function bootLog(i=0){
   setTimeout(()=>bootLog(i+1), 260+Math.random()*220);
 }
 // 공유 링크(#r=…)로 들어왔으면 카메라 대신 그 사람의 결과를 보여줍니다
-const hashM = location.hash.startsWith('#r=') ? decodeR(location.hash.slice(3)) : null;
-if(hashM){ $('boot').style.display='none'; renderShared(hashM); }
-else bootLog();
+// 실제 실행은 이 파일 맨 아래에서 합니다.
+// (renderShared 가 makeReading 을 부르고, 그게 아래쪽에서 만들어지는 보정 기준값 B 를 씁니다.
+//  여기서 바로 부르면 아직 B 가 없어서 공유 링크가 깨집니다.)
 
 /* ===== 첫 화면 — 얼굴이 대사를 하고 웃습니다 =====
    소리를 미리 해독해 파형(얼마나 큰 소리인지)을 재두고, 재생 시계에 맞춰 입을 벌립니다.
@@ -2611,7 +2611,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-81bc76';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-48c5e7';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
@@ -2821,6 +2821,19 @@ $('start').onclick=async()=>{
     $('boot').style.display='none'; go('idle'); loop();
   }catch(err){msg.textContent='오류: '+err.message+' (localhost 또는 https에서 실행했는지 확인)';console.error(err);}
 };
+
+/* ===== 맨 마지막: 첫 화면을 정합니다 =====
+   공유 링크(#r=…)로 들어왔으면 카메라 대신 그 사람의 결과를 보여주고,
+   아니면 평소대로 시작 화면을 띄웁니다.
+   위에 있는 것들이 모두 만들어진 뒤에 불러야 해서 여기 둡니다. */
+try{
+  const hashM = location.hash.startsWith('#r=') ? decodeR(location.hash.slice(3)) : null;
+  if(hashM){ $('boot').style.display='none'; renderShared(hashM); }
+  else bootLog();
+}catch(e){
+  console.error('첫 화면 실패:',e);
+  try{ $('boot').style.display=''; bootLog(); }catch(e2){}   // 깨져도 시작 화면은 보이게
+}
 </script>
 </body>
 </html>
