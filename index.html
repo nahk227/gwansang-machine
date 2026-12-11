@@ -69,12 +69,14 @@
   .cap{font:400 11px/1.4 var(--mono);color:var(--dim);opacity:.6;
        transition:left .6s cubic-bezier(.4,0,.2,1),top .6s cubic-bezier(.4,0,.2,1),
                   width .6s cubic-bezier(.4,0,.2,1),opacity .4s}
-  #thumbA{left:24px;top:800px;width:138px;height:184px}
-  #thumbB{left:174px;top:800px;width:138px;height:184px}
-  #capA{left:24px;top:990px;width:138px} #capB{left:174px;top:990px;width:138px}
+  /* 미니 화면은 세로로 쌓습니다. 맨 아래 글자 끝(1260)이 큰 카메라 아래선과 같은 줄입니다. */
+  #thumbA{left:85px;top:726px;width:166px;height:222px}
+  #capA{left:85px;top:954px;width:166px}
+  #thumbB{left:85px;top:1001px;width:166px;height:222px}
+  #capB{left:85px;top:1229px;width:166px}
 
   /* 고개 돌리기 안내 — 왼쪽 기둥 위쪽에 자기 자리를 가집니다 (영상 위에 겹치지 않습니다) */
-  #guide{left:24px;top:300px;width:288px;height:470px;opacity:0;pointer-events:none;
+  #guide{left:24px;top:300px;width:288px;height:404px;opacity:0;pointer-events:none;
          transition:opacity .45s, transform .45s;transform:scale(.96)}
   #guide.on{opacity:1;transform:scale(1)}
   #guide .gflip,#guide .gturn{transform-box:view-box}
@@ -94,7 +96,7 @@
   @keyframes guideArrow{0%,100%{opacity:.45;transform:translateX(0)}
                         50%{opacity:1;transform:translateX(-10px)}}
   /* 안내 기둥 제목 */
-  #gtitle{left:24px;top:258px;width:288px;font:400 15px var(--mono);color:var(--green);
+  #gtitle{left:24px;top:262px;width:288px;font:400 15px var(--mono);color:var(--green);
           letter-spacing:3px;opacity:0;transition:opacity .45s}
   #gtitle.on{opacity:.9}
 
@@ -102,10 +104,12 @@
   #app.cam-big #stage{transform:scale(.9)}
   #app.cam-big #guide{opacity:0;transform:scale(.96)}
   #app.cam-big #gtitle{opacity:0}
-  #app.cam-big #thumbA{left:24px;top:300px;width:288px;height:384px}
-  #app.cam-big #capA{left:24px;top:692px;width:288px}
-  #app.cam-big #thumbB{left:24px;top:748px;width:288px;height:384px}
-  #app.cam-big #capB{left:24px;top:1140px;width:288px}
+  /* 큰 카메라가 0.9배로 줄면 실제로 보이는 테두리가 348~1212 입니다.
+     미니 둘의 위·아래를 그 선에 정확히 맞춥니다. */
+  #app.cam-big #thumbA{left:24px;top:348px;width:288px;height:384px}
+  #app.cam-big #capA{left:24px;top:738px;width:288px}
+  #app.cam-big #thumbB{left:24px;top:791px;width:288px;height:384px}
+  #app.cam-big #capB{left:24px;top:1181px;width:288px}
   #app.cam-big .thumb{border-color:var(--pink)}
   /* ---- 판독 중: 기계가 생각하는 장면 ----
      마지막 찍힌 얼굴을 화면 가득 키우고, 미니 화면은 맨 아래로 내립니다.
@@ -132,10 +136,10 @@
   #app.cam-res #pct{right:56px}
   #app.cam-res .thumb,#app.cam-res .cap,#app.cam-res #guide,#app.cam-res #gtitle{opacity:0}
   /* ---- 고개 돌리는 중: 미니 화면을 한 뼘 줄여 안내에 눈이 가게 ---- */
-  #app.cam-small #thumbA{left:34px;top:810px;width:118px;height:157px}
-  #app.cam-small #thumbB{left:184px;top:810px;width:118px;height:157px}
-  #app.cam-small #capA{left:24px;top:973px;width:138px}
-  #app.cam-small #capB{left:174px;top:973px;width:138px}
+  #app.cam-small #thumbA{left:97px;top:760px;width:141px;height:188px}
+  #app.cam-small #capA{left:97px;top:954px;width:141px}
+  #app.cam-small #thumbB{left:97px;top:1035px;width:141px;height:188px}
+  #app.cam-small #capB{left:97px;top:1229px;width:141px}
   #app.cam-small .cap{opacity:.35}
 
   #count{left:336px;width:720px;top:820px;text-align:center;font:800 230px/1 var(--sans);color:var(--ink)}
@@ -1783,7 +1787,7 @@ async function buildCardImage(R){
 function layout(x){
   /* 간격 규칙 — 이 네 값만 씁니다. 섞어 쓰지 않습니다.
      SEC 구분선 위아래 · BLK 블록 사이 · TIGHT 한 묶음 안 · PG 그림 위아래 */
-  const SEC=36, BLK=24, TIGHT=10, PG=20;
+  const SEC=58, BLK=40, TIGHT=16, PG=36;
   /* 글씨 크기 규칙 — 이 여섯 값만 씁니다
      H1 문서 제목 · H2 큰 구분 · H3 섹션 제목 · FT 돋보이는 값 · LB 작은 라벨 · BD 본문 · SM 보조 */
   const H1=68, H2=40, H3=36, FT=46, LB=32, BD=27, SM=23;
@@ -2845,7 +2849,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-5be790';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-33f3b6';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
