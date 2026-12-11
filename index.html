@@ -111,6 +111,10 @@
   #shareqr p{font-size:28px;color:var(--dim);line-height:1.5}
   #shareqr img{width:520px;background:#fff;padding:22px;border-radius:14px;image-rendering:pixelated}
   #shareqr code{font:400 20px var(--mono);color:var(--green);word-break:break-all;max-width:820px}
+  #shareqr .cardbox{width:520px;max-height:900px;overflow:auto;border:2px solid var(--line);border-radius:8px}
+  #shareqr .cardbox img{width:100%;display:block}
+  #shareqr .qrline{display:flex;align-items:center;gap:18px;font-size:22px;color:var(--dim)}
+  #shareqr .qrsm{width:130px;background:#fff;padding:8px;border-radius:8px;image-rendering:pixelated}
   #shareqr button{margin-top:10px;padding:20px 56px;font:800 32px var(--sans);border:0;border-radius:8px;
         background:var(--ink);color:#1a1020;cursor:pointer}
   #result .qrrow{display:flex;gap:26px;align-items:center;font-size:26px;line-height:1.5}
@@ -416,6 +420,7 @@ const CFG = {
   countMs: 1000,        // 카운트다운 숫자 간격
   analyzeMs: 4000,      // 촬영 후 '판독 중' 뜸 들이는 시간
   idleOutMs: 45000,     // 결과 화면에서 이만큼 아무도 안 누르면 대기 화면으로
+  confMs: 100,          // 정확도 그래프를 몇 ms 마다 한 칸씩 찍을지 (240칸 = 24초)
   lostMs: 2500,         // 얼굴이 사라지면 초기화
   // 프린터가 없으면 꺼둡니다. 프린터를 달면 주소 끝에 ?print 를 붙이세요
   print: new URLSearchParams(location.search).has('print'),
@@ -630,7 +635,7 @@ function shade(src,dst,pal,contrast,bias=0){
 
 /* ================= 상태 ================= */
 const S={state:'boot',t0:0,last:0,lastFace:0,hold:0,targetX:0,samples:[],frames:0,jitter:0,prev:null,
-         conf:new Array(240).fill(0),latency:0,debug:false,pts:null,reading:null,snap:null,rno:'',
+         conf:new Array(240).fill(0),confN:0,confT:0,latency:0,debug:false,pts:null,reading:null,snap:null,rno:'',
          sfxT:0,sfxOk:false,sfxN:0,shown:false,pages:[],page:0,lastTouch:0};  // pages=판독서 6장
 const ST_ORDER=['front','right','left','final','result'];
 const setHL=(h,sub,pct)=>{ if(h!=null)$('hl').innerHTML=h; if(sub!=null)$('sub').textContent=sub; if(pct!=null)$('pct').textContent=pct+'%'; };
@@ -651,8 +656,11 @@ function go(st){
   $('mode').textContent='CAPTURE MODE: '+({right:'ANGLE R',left:'ANGLE L'}[st]||'FRONTAL');
   // 사람이 바뀌면 추적 카운터를 초기화해, 정확도가 다시 낮은 데서 올라옵니다
   if(st==='idle'){setHL('카메라 앞에<br>서 주세요.','STAND IN FRONT OF THE CAMERA',0);
-    S.samples=[]; S.frames=0; S.jitter=0; S.prev=null; SND.idle();}
-  if(st==='front'){S.rno=nextReportNo(); $('rno').textContent='REPORT NO. '+S.rno; setHL('얼굴 측정 중.<br>정면을 봐줘.','MEASURING FACE — LOOK STRAIGHT',20); SND.wake();}
+    S.samples=[]; S.frames=0; S.jitter=0; S.prev=null;
+    S.conf.fill(0); S.confN=0; S.confT=0; SND.idle();}
+  if(st==='front'){S.rno=nextReportNo(); $('rno').textContent='REPORT NO. '+S.rno; setHL('얼굴 측정 중.<br>정면을 봐줘.','MEASURING FACE — LOOK STRAIGHT',20);
+    S.conf.fill(0); S.confN=0; S.confT=0;   // 측정이 시작되면 그래프를 왼쪽부터 다시 그립니다
+    SND.wake();}
   if(st==='right'){setHL('각도 값 필요해. 옆모습 보여줘.<br><span style="font-size:40px">오른쪽 점선으로 고개 살짝 돌려!</span>','MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); $('guide').setAttribute('class','abs on'); SND.cue();}
   if(st==='left'){setHL('각도 값 필요해. 옆모습 보여줘.<br><span style="font-size:40px">왼쪽 점선으로 고개 살짝 돌려!</span>','MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); $('guide').setAttribute('class','abs on flip');
     SND.pass(); setTimeout(()=>SND.cue(),600);}   // 오른쪽 통과음 → 잠시 뒤 왼쪽 안내음
@@ -769,6 +777,7 @@ function showResult(){
   for(const k in BASE)avg[k]=Math.round(ss.reduce((a,s)=>a+s[k],0)/ss.length*1000)/1000;
   const R=S.reading=makeReading(avg);
   S.photo=S.snap?photoURL(S.snap,PAL_GRAY,1.45,0.02):'';   // 결과 화면에 들어갈 증명사진
+  prepareCard(R);   // 공유용 판독서 그림을 미리 만들어 둡니다 (기다리지 않습니다)
   // 판독서를 화면 5장으로. 혹시 중간에 문제가 생겨도 빈 화면이 되지 않게 감싸둡니다
   try{ S.pages=buildPages(R); }
   catch(e){ console.error('판독서 만들기 실패:',e);
@@ -982,12 +991,22 @@ function render(p,now){
   }
 }
 function drawGraph(){
-  const g=grctx,w=720,h=180,c=S.conf; g.clearRect(0,0,w,h);
+  const g=grctx,w=720,h=180,N=S.conf.length,n=S.confN;
+  g.clearRect(0,0,w,h);
   g.strokeStyle='#eadcf1';g.lineWidth=1;g.beginPath();g.moveTo(40,10);g.lineTo(40,h-24);g.lineTo(w-10,h-24);g.stroke();
-  g.fillStyle='#8a7a93';g.font='12px JetBrains Mono';g.fillText('CONF',2,80);g.fillText('1',26,18);g.fillText('0',26,h-24);g.fillText('SEC.',w/2-12,h-6);g.fillText('4',w-18,h-6);
-  g.beginPath();g.moveTo(40,h-24);
-  c.forEach((v,i)=>g.lineTo(40+i*(w-50)/(c.length-1),h-24-v*(h-40)));
-  g.lineTo(w-10,h-24);g.closePath();g.fillStyle='#b89cc4';g.fill();
+  g.fillStyle='#8a7a93';g.font='12px JetBrains Mono';
+  g.fillText('CONF',2,80);g.fillText('1',26,18);g.fillText('0',26,h-24);
+  g.fillText('SEC.',w/2-12,h-6);g.fillText(String(Math.round(N*CFG.confMs/1000)),w-18,h-6);
+  if(n<2)return;
+  const X=i=>40+i*(w-50)/(N-1), Y=v=>h-24-v*(h-40);
+  g.beginPath(); g.moveTo(X(0),h-24);
+  for(let i=0;i<n;i++) g.lineTo(X(i),Y(S.conf[i]));
+  g.lineTo(X(n-1),h-24); g.closePath(); g.fillStyle='#b89cc4'; g.fill();
+  // 지금 찍히고 있는 자리 — 기록계 바늘처럼
+  const hx=X(n-1), hy=Y(S.conf[n-1]);
+  g.strokeStyle='#39ff6a'; g.lineWidth=2;
+  g.beginPath(); g.moveTo(hx,hy); g.lineTo(hx,h-24); g.stroke();
+  g.fillStyle='#39ff6a'; g.fillRect(hx-3,hy-3,6,6);
 }
 
 /* ================= 결과 공유 =================
@@ -1016,14 +1035,19 @@ const loadImg=src=>new Promise(res=>{ if(!src)return res(null);
 
 async function buildCardImage(R){
   try{ if(document.fonts&&document.fonts.ready) await document.fonts.ready; }catch(e){}
-  const CW=1080, PAD=84, IN=CW-PAD*2, MAXH=7000;
+  const CW=1080, PAD=84, IN=CW-PAD*2, K=0.8;   // 1080 기준으로 짜고 0.8배 크기로 저장 (폰 메모리 아끼려고)
   const PAPER='#faf7f0', INK='#14101a', DIM='#6f6779', LINE='#c7c1ce', ACC='#1d6b3c';
   const MONO='"JetBrains Mono",monospace', SANS='Pretendard,sans-serif';
-  const cv=Object.assign(document.createElement('canvas'),{width:CW,height:MAXH});
-  const x=cv.getContext('2d');
-  x.fillStyle=PAPER; x.fillRect(0,0,CW,MAXH);
-  let y=PAD;
+  // 그림은 미리 다 불러둡니다. 그래야 글 배치 중에 기다릴 일이 없습니다
+  const imgs={ photo:null, radar:null, life:null, qr:null };
+  if(S.snap) imgs.photo=await loadImg(photoURL(S.snap,PAL_BW,1.6,0.05));
+  imgs.radar=await loadImg(chartRadar(R.oh,INK,null));
+  imgs.life =await loadImg(chartLife(R.sam,INK,null));
+  try{ if(window.qrcode){ const q=qrcode(0,'M'); q.addData(location.origin+location.pathname); q.make();
+       imgs.qr=await loadImg(q.createDataURL(7,2)); } }catch(e){}
 
+function layout(x){
+  let y=PAD;
   const wrap=(t,maxW)=>{ const out=[];
     for(const para of String(t).split('\n')){ let cur='';
       for(const ch of para){ if(cur&&x.measureText(cur+ch).width>maxW){out.push(cur);cur=ch;} else cur+=ch; }
@@ -1037,7 +1061,7 @@ async function buildCardImage(R){
   const SEP=(solid=false)=>{ y+=30; x.strokeStyle=solid?INK:LINE; x.lineWidth=solid?3:2;
     x.setLineDash(solid?[]:[10,10]); x.beginPath(); x.moveTo(PAD,y); x.lineTo(CW-PAD,y); x.stroke();
     x.setLineDash([]); y+=34; };
-  const PIC=async(src,w)=>{ const im=await loadImg(src); if(!im)return;
+  const PIC=(im,w)=>{ if(!im)return;
     const h=w*im.height/im.width; y+=18; x.drawImage(im,(CW-w)/2,y,w,h); y+=h+10; };
 
   /* 머리말 — 이게 뭔지, 어디서 해볼 수 있는지 */
@@ -1054,7 +1078,7 @@ async function buildCardImage(R){
     {f:`400 22px ${MONO}`,c:DIM,a:'center',lh:46});
 
   /* 사진 */
-  if(S.snap) await PIC(photoURL(S.snap,PAL_BW,1.6,0.05),460);
+  PIC(imgs.photo,460);
 
   /* 판독 유형 */
   SEP();
@@ -1066,7 +1090,7 @@ async function buildCardImage(R){
   SEP();
   T('오 행   五 行',{f:`800 36px ${SANS}`,a:'center',lh:48});
   T(`${R.topOh.n} 기운이 주도하는 구조`,{f:`400 25px ${MONO}`,c:DIM,a:'center',lh:36});
-  await PIC(chartRadar(R.oh,INK,null),430);
+  PIC(imgs.radar,430);
   T(`주형 ${R.topOh.n}(${R.topOh.h}) ${R.topOh.v} · ${R.topOh.d}`,{f:`400 27px ${SANS}`,lh:42});
   const sub=R.oh.filter(o=>o!==R.topOh).sort((a,b)=>b.v-a.v)[0];
   if(sub) T(`보조 ${sub.n}(${sub.h}) ${sub.v} · ${sub.d}`,{f:`400 27px ${SANS}`,c:DIM,lh:42});
@@ -1083,7 +1107,7 @@ async function buildCardImage(R){
     x.font=`700 27px ${SANS}`; x.fillStyle=INK; x.fillText(s.n,cx,y+134);
   });
   y+=152;
-  await PIC(chartLife(R.sam,INK,null),IN);
+  PIC(imgs.life,IN);
   T(`삼정 가운데 ${R.topSam.n}이 가장 발달해, ${R.topSam.age}의 흐름이 전체를 끌고 갑니다.`,
     {f:`400 27px ${SANS}`,lh:42});
 
@@ -1125,58 +1149,83 @@ async function buildCardImage(R){
 
   /* 꼬리말 */
   SEP();
-  let qrSrc='';
-  try{ if(window.qrcode){const q=qrcode(0,'M'); q.addData(location.origin+location.pathname); q.make(); qrSrc=q.createDataURL(7,2);} }catch(e){}
-  if(qrSrc) await PIC(qrSrc,250);
+  PIC(imgs.qr,250);
   T('QR을 찍으면 나도 판독받을 수 있어요',{f:`400 25px ${SANS}`,c:DIM,a:'center',lh:40});
   T('조선혁신소 · joseonlab.co.kr',{f:`700 27px ${SANS}`,a:'center',lh:44});
   T('※ 본 판독은 재미를 위한 연출이며 과학적 근거가 없습니다.\n얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하지 않습니다.',
     {f:`400 22px ${SANS}`,c:DIM,a:'center',lh:34});
 
-  /* 필요한 높이만큼 잘라냅니다 */
-  const H=Math.min(MAXH,Math.ceil(y+PAD));
-  const out=Object.assign(document.createElement('canvas'),{width:CW,height:H});
-  const o=out.getContext('2d');
-  o.fillStyle=PAPER; o.fillRect(0,0,CW,H);
-  o.drawImage(cv,0,0,CW,H,0,0,CW,H);
-  o.strokeStyle=LINE; o.lineWidth=3; o.strokeRect(1.5,1.5,CW-3,H-3);
-  S.cardH=H;
-  return out.toDataURL('image/png');
+  return y+PAD;
+}
+  /* 1차: 작은 캔버스로 전체 높이만 재고, 2차: 딱 그만큼만 만들어 그립니다 */
+  const probe=Object.assign(document.createElement('canvas'),{width:8,height:8}).getContext('2d');
+  const H=Math.ceil(layout(probe));
+  const cv=Object.assign(document.createElement('canvas'),
+            {width:Math.round(CW*K),height:Math.round(H*K)});
+  const x=cv.getContext('2d');
+  if(!x) throw new Error('캔버스를 만들 수 없습니다');
+  x.scale(K,K);
+  x.fillStyle=PAPER; x.fillRect(0,0,CW,H);
+  layout(x);
+  x.strokeStyle=LINE; x.lineWidth=3; x.setLineDash([]); x.strokeRect(2,2,CW-4,H-4);
+  S.cardW=cv.width; S.cardH=cv.height;
+  return cv.toDataURL('image/png');
 }
 
-async function doShare(R){
+/* 결과가 뜨는 순간 판독서 그림을 미리 만들어 둡니다.
+   버튼을 누른 뒤에 만들면 '방금 누름' 자격이 풀려서 폰이 파일 전송을 거부합니다. */
+async function prepareCard(R){
+  S.card=''; S.cardFile=null;
+  try{
+    const url=await buildCardImage(R);
+    if(!url)return;
+    S.card=url;
+    const blob=await (await fetch(url)).blob();
+    S.cardFile=new File([blob],`AI관상판독서_${S.rno||'result'}.png`,{type:'image/png'});
+    console.log(`판독서 그림 준비 완료 ${S.cardW}x${S.cardH}px, ${Math.round(blob.size/1024)}KB`);
+  }catch(e){ console.error('판독서 그림 준비 실패:',e); }
+}
+
+function doShare(R){
   if(!R)return;
   SND.turn();
   const url=shareUrl(R);
   const title=`AI 관상 판독서 — ${R.typeName}`;
-  const text=`「${R.typeName}」\n${R.last}\n\n조선혁신소 AI 관상 판독기`;
+  const text=`「${R.typeName}」\n${R.last}\n\n조선혁신소 AI 관상 판독기\n${url}`;
 
-  // 1순위: 판독서를 그림으로 만들어 통째로 보냅니다 (카톡에 영수증 사진처럼 들어갑니다)
-  try{
-    const card=await buildCardImage(R);
-    if(card){
-      const blob=await (await fetch(card)).blob();
-      const file=new File([blob],`AI관상판독서_${S.rno||'result'}.png`,{type:'image/png'});
-      if(navigator.canShare&&navigator.canShare({files:[file]})){
-        await navigator.share({files:[file],title,text}); return;
-      }
-      S.card=card;   // 못 보내면 아래에서 화면에 띄워 저장하게 합니다
-    }
-  }catch(e){ if(e.name==='AbortError')return; console.error('판독서 그림 만들기 실패:',e); }
-
+  // 1순위: 미리 만들어 둔 판독서 그림을 통째로 보냅니다 (여기서 기다리면 안 됩니다)
+  if(S.cardFile && navigator.canShare && navigator.canShare({files:[S.cardFile]})){
+    navigator.share({files:[S.cardFile], title, text})
+      .catch(e=>{ if(e.name!=='AbortError'){ console.error('그림 공유 실패:',e); showCardSave(url); } });
+    return;
+  }
   // 2순위: 카카오톡 글 카드
   if(window.Kakao&&Kakao.isInitialized&&Kakao.isInitialized()){
     try{ Kakao.Share.sendDefault({objectType:'text', text:`${title}\n${text}`,
          link:{mobileWebUrl:url, webUrl:url}, buttonTitle:'결과 보기'}); return; }
     catch(e){ console.error('카카오 공유 실패:',e); }
   }
-  // 3순위: 폰 공유 시트
+  // 3순위: 그림이 있으면 화면에 띄워 저장하게 합니다 (꾹 눌러 저장 → 카톡으로)
+  if(S.card){ showCardSave(url); return; }
+  // 4순위: 글만이라도
   if(navigator.share){
-    try{ await navigator.share({title,text,url}); return; }
-    catch(e){ if(e.name==='AbortError')return; console.error('공유 실패:',e); }
+    navigator.share({title,text,url}).catch(e=>{ if(e.name!=='AbortError') showShareQR(url); });
+    return;
   }
-  // 4순위: 화면에 띄워 폰으로 가져가게 합니다
   showShareQR(url);
+}
+
+/* 파일 전송이 안 되는 기기용 — 판독서 그림을 띄워 저장하게 합니다 */
+function showCardSave(url){
+  let qr='';
+  try{ if(window.qrcode){const q=qrcode(0,'M'); q.addData(url); q.make(); qr=`<img class="qrsm" src="${q.createDataURL(5,2)}">`;} }catch(e){}
+  $('shareqr').innerHTML=`<h4>판독서 저장하기</h4>
+    <p>아래 판독서를 <b>꾹 눌러 사진으로 저장</b>한 뒤<br>카카오톡으로 보내주세요.</p>
+    <div class="cardbox"><img src="${S.card}"></div>
+    <div class="qrline">${qr}<span>QR을 찍으면 폰에서도 열립니다</span></div>
+    <button id="qrclose">닫기</button>`;
+  $('shareqr').classList.add('on');
+  $('qrclose').onclick=()=>$('shareqr').classList.remove('on');
 }
 function showShareQR(url){
   let img='';
@@ -1268,7 +1317,13 @@ function loop(){
     cf += (Math.random()-0.5)*0.035;                        // 계측기 특유의 미세한 떨림
     cf = Math.max(0.05, Math.min(1, cf));
   }
-  S.conf.shift(); S.conf.push(cf);
+  // 일정 간격으로 한 칸씩 찍습니다. 왼쪽부터 차오르고, 다 차면 그때부터 흘러갑니다
+  S.confT+=dt;
+  if(S.confT>=CFG.confMs){
+    S.confT=0;
+    if(S.confN<S.conf.length) S.conf[S.confN++]=cf;
+    else { S.conf.shift(); S.conf.push(cf); }
+  }
   update(now,dt,p,ps);
   render(p,now);
   drawGraph();
@@ -1321,7 +1376,7 @@ function ui(p,ps){
   let t=`DIR ${S.state==='left'?'left':'right'}  ROUND ${S.state==='left'?1:0}  T ${((performance.now()-S.t0)/1000).toFixed(2)}s
 MEASURE ${ps.r.toFixed(3)} / ${S.targetX?(S.targetX/MW).toFixed(3):'-'}
 YAW ${ps.yaw.toFixed(1)}°  PITCH ${ps.pitch.toFixed(1)}°  ROLL ${ps.roll.toFixed(1)}°
-CONFIDENCE ${S.conf.at(-1).toFixed(3)}  TRACKING FRAMES ${S.frames}
+CONFIDENCE ${(S.conf[Math.max(0,S.confN-1)]||0).toFixed(3)}  TRACKING FRAMES ${S.frames}
 JITTER ± ${S.jitter.toFixed(1)}px  LATENCY ${S.latency.toFixed(0)}ms  JS-HEAP ${heap}
 REPORT NO ${S.rno||'-'}`;
   if(S.debug) t+='\n\n[DEBUG] '+Object.keys(BASE).map(k=>`${k} ${m[k].toFixed(3)}`).join('  ');
