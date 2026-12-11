@@ -128,6 +128,17 @@
   #app.cam-scan #capB{left:222px;top:1782px;width:150px;opacity:.6}
   #app.cam-scan #hl{left:56px;width:640px}
   #app.cam-scan #pct{right:56px}
+  /* 그래프 왼쪽이 비어 보여서, 지금 재고 있는 값 8개를 여기에 띄웁니다.
+     기계가 무엇을 보고 있는지가 드러나고, 숫자가 계속 움직여 화면이 살아 있습니다. */
+  #mpanel{display:none;left:24px;top:1282px;width:288px}
+  #mpanel.on{display:block}
+  #mpanel h5{font:400 14px var(--mono);color:var(--green);letter-spacing:3px;margin-bottom:10px}
+  #mpanel .mrow{display:flex;align-items:center;gap:8px;height:23px}
+  #mpanel .mrow b{flex:none;width:92px;font:400 13px var(--mono);color:var(--dim);font-weight:400}
+  #mpanel .mrow u{flex:1;height:3px;background:#2a2333;text-decoration:none;position:relative}
+  #mpanel .mrow u i{position:absolute;top:-3px;width:3px;height:9px;background:var(--green)}
+  #mpanel .mrow s{flex:none;width:46px;text-align:right;font:400 13px var(--mono);
+        color:var(--ink);text-decoration:none}
   #scanlog{display:none;left:404px;top:1576px;width:620px;height:230px;
         font:400 21px/1.75 var(--mono);color:var(--green);white-space:pre-wrap}
   #app.cam-scan #scanlog{display:block}
@@ -690,6 +701,7 @@
   </svg>
   <div id="gtitle" class="abs mono"></div>
   <div id="scanlog" class="abs"></div>
+  <div id="mpanel" class="abs"></div>
   <div id="count" class="abs"></div>
 
   <div id="stage" class="abs"><canvas id="main" width="720" height="960"></canvas></div>
@@ -811,7 +823,7 @@ const CFG = {
   doneMs: 2500,         // '측정 종료' 화면 유지 시간
   finalDelayMs: 2800,   // 최종 촬영 준비 시간 (3·2·1 시작 전)
   countMs: 1000,        // 카운트다운 숫자 간격
-  analyzeMs: 4000,      // 촬영 후 '판독 중' 뜸 들이는 시간
+  analyzeMs: 6400,      // 촬영 후 '판독 중' 뜸 들이는 시간 (안내 음성 2.3초 + 로그가 다 찍힐 여유)
   idleOutMs: 45000,     // 결과 화면에서 이만큼 아무도 안 누르면 대기 화면으로
   confMs: 100,          // 정확도 그래프를 몇 ms 마다 한 칸씩 찍을지 (240칸 = 24초)
   voice: !new URLSearchParams(location.search).has('novoice'),  // 마지막 한마디를 읽어줌
@@ -2245,9 +2257,30 @@ function update(now,dt,p,ps){
       break;
   }
 }
+/* 그래프 옆 측정판 — 지금 재고 있는 값 8개를 그대로 보여줍니다.
+   기준(가운데 눈금) 대비 어디에 있는지 작은 막대로 같이 표시합니다. */
+let mpT=0;
+function mPanel(m){
+  const el=$('mpanel'); if(!el) return;
+  const show=['front','right','left','done','final'].includes(S.state);
+  el.classList.toggle('on', show);
+  if(!show || performance.now()-mpT<140) return;     // 1초에 7번이면 충분합니다
+  mpT=performance.now();
+  if(!el.firstChild){
+    el.innerHTML='<h5>측정 항목 8</h5>'+Object.keys(BASE).map(k=>
+      `<div class="mrow" data-k="${k}"><b>${LABEL[k]}</b><u><i></i></u><s></s></div>`).join('');
+  }
+  for(const k in BASE){
+    const row=el.querySelector(`[data-k="${k}"]`); if(!row) continue;
+    const b=B(k), z=Math.max(-2.4,Math.min(2.4,(m[k]-b[0])/b[1]));
+    row.querySelector('i').style.left=((z+2.4)/4.8*100).toFixed(1)+'%';
+    row.querySelector('s').textContent=m[k].toFixed(3);
+  }
+}
 function ui(p,ps){
-  if(!p){$('data').textContent='';return;}
+  if(!p){$('data').textContent=''; $('mpanel').classList.remove('on'); return;}
   const m=measure(p), heap=performance.memory?(performance.memory.usedJSHeapSize/1048576).toFixed(1)+'MB':'n/a';
+  mPanel(m);
   $('whr').textContent='FACE W/H RATIO '+m.ratio.toFixed(2);
   let t=`DIR ${S.state==='left'?'left':'right'}  ROUND ${S.state==='left'?1:0}  T ${((performance.now()-S.t0)/1000).toFixed(2)}s
 MEASURE ${ps.r.toFixed(3)} / ${S.targetX?(S.targetX/MW).toFixed(3):'-'}
@@ -2882,7 +2915,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-85f15d';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-3a705b';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
