@@ -41,41 +41,74 @@
   /* headline */
   /* 관람객은 3초 안에 '뭘 해야 하지'만 찾습니다.
      그래서 지시(act)를 가장 크고 밝게, 분위기용 대사(flav)는 한 단계 낮춥니다. */
-  #hl{left:180px;top:104px;width:600px;font-size:46px;font-weight:800;line-height:1.25;letter-spacing:-1px}
+  #hl{left:336px;top:104px;width:560px;font-size:46px;font-weight:800;line-height:1.25;letter-spacing:-1px}
   #hl .flav{display:block;font-size:30px;font-weight:700;color:#a99bb3;letter-spacing:-.5px;line-height:1.3}
   #hl .act{display:block;margin-top:8px;font-size:58px;font-weight:800;color:var(--green);
         letter-spacing:-2px;line-height:1.08;text-shadow:0 0 24px rgba(57,255,106,.3)}
   #hl.beat .act{animation:hlBeat .55s cubic-bezier(.2,1.5,.4,1)}
   @keyframes hlBeat{0%{transform:scale(1)}30%{transform:scale(1.06)}100%{transform:scale(1)}}
-  #sub{left:180px;top:252px;font:400 17px var(--mono);color:var(--dim);text-transform:uppercase;opacity:.7}
-  #pct{right:180px;top:110px;font:800 76px var(--sans);letter-spacing:-2px}
-  /* stage */
-  #stage{left:180px;top:300px;width:720px;height:960px;border:1px solid var(--line)}
+  #sub{left:336px;top:252px;font:400 17px var(--mono);color:var(--dim);text-transform:uppercase;opacity:.7}
+  #pct{right:24px;top:110px;font:800 76px var(--sans);letter-spacing:-2px}
+
+  /* ================= 측정 화면 배치 =================
+     왼쪽 288px 는 '안내 기둥'입니다. 단계에 따라 안에 든 것이 바뀝니다.
+       정면·좌우 돌리기 → 고개 돌리는 그림이 크게, 미니 화면은 작게
+       정면 응시·최종 촬영 → 그림이 사라지고 미니 화면이 커집니다 (가운데는 살짝 물러남)
+     오른쪽 720px 가 카메라입니다. 자리를 바꾸지 않고 크기만 바뀌어 눈이 따라가기 쉽습니다. */
+  #stage{left:336px;top:300px;width:720px;height:960px;border:1px solid var(--line);
+         transition:transform .6s cubic-bezier(.4,0,.2,1);transform-origin:50% 50%}
   #main{width:720px;height:960px;display:block}
-  #data{left:196px;top:316px;font:400 14px/1.45 var(--mono);color:var(--green);white-space:pre;pointer-events:none;
+  #data{left:352px;top:316px;font:400 14px/1.45 var(--mono);color:var(--green);white-space:pre;pointer-events:none;
         text-shadow:0 0 4px #000}
-  /* side */
-  .thumb{width:150px;height:200px;border:1px solid var(--line);image-rendering:pixelated}
-  #thumbA{left:15px;top:300px} #thumbB{left:915px;top:300px}
-  .cap{font:400 11px/1.4 var(--mono);color:var(--dim);width:150px;opacity:.6}   /* 장식이라 한 단계 낮춥니다 */
-  #capA{left:15px;top:506px} #capB{left:915px;top:506px}
-  /* 고개 돌리기 안내 — 돌려야 할 방향 쪽에 크게 띄웁니다 */
-  #guide{display:none;top:540px;width:330px;height:462px;opacity:0;transition:opacity .35s}
-  #guide.on{display:block;opacity:1}
-  #guide.dir-r{left:575px;transform:scaleX(-1)}
-  /* 오른쪽 안내는 그림을 좌우로 뒤집는데, 글자까지 뒤집혀 거울처럼 읽혔습니다.
-     글자만 한 번 더 뒤집어 바로 읽히게 합니다. */
-  #guide.dir-r .gtxt{transform:scaleX(-1);transform-origin:150px 0;transform-box:view-box}
-  #guide.dir-l{left:175px}
+
+  /* 왼쪽 기둥 — 미니 화면 두 개 */
+  .thumb{border:1px solid var(--line);image-rendering:pixelated;
+         transition:left .6s cubic-bezier(.4,0,.2,1),top .6s cubic-bezier(.4,0,.2,1),
+                    width .6s cubic-bezier(.4,0,.2,1),height .6s cubic-bezier(.4,0,.2,1),
+                    border-color .4s}
+  .cap{font:400 11px/1.4 var(--mono);color:var(--dim);opacity:.6;
+       transition:left .6s cubic-bezier(.4,0,.2,1),top .6s cubic-bezier(.4,0,.2,1),
+                  width .6s cubic-bezier(.4,0,.2,1),opacity .4s}
+  #thumbA{left:24px;top:800px;width:138px;height:184px}
+  #thumbB{left:174px;top:800px;width:138px;height:184px}
+  #capA{left:24px;top:990px;width:138px} #capB{left:174px;top:990px;width:138px}
+
+  /* 고개 돌리기 안내 — 왼쪽 기둥 위쪽에 자기 자리를 가집니다 (영상 위에 겹치지 않습니다) */
+  #guide{left:24px;top:300px;width:288px;height:470px;opacity:0;pointer-events:none;
+         transition:opacity .45s, transform .45s;transform:scale(.96)}
+  #guide.on{opacity:1;transform:scale(1)}
+  #guide.dir-r .gflip{transform:scaleX(-1);transform-origin:150px 0;transform-box:view-box}
+  #guide.dir-f .garrow{display:none}   /* 정면 안내에는 화살표가 없습니다 */
   #guide .garrow{animation:guideArrow 1.5s ease-in-out infinite}
   @keyframes guideArrow{0%,100%{opacity:.45;transform:translateX(0)}
                         50%{opacity:1;transform:translateX(-10px)}}
-  #count{left:0;width:180px;top:820px;text-align:center;font:800 230px/1 var(--sans);color:var(--ink)}
+  /* 안내 기둥 제목 */
+  #gtitle{left:24px;top:258px;width:288px;font:400 15px var(--mono);color:var(--green);
+          letter-spacing:3px;opacity:0;transition:opacity .45s}
+  #gtitle.on{opacity:.9}
+
+  /* ---- 정면 응시·최종 촬영: 가운데가 물러나고 미니 화면이 커집니다 ---- */
+  #app.cam-big #stage{transform:scale(.9)}
+  #app.cam-big #guide{opacity:0;transform:scale(.96)}
+  #app.cam-big #gtitle{opacity:0}
+  #app.cam-big #thumbA{left:24px;top:300px;width:288px;height:384px}
+  #app.cam-big #capA{left:24px;top:692px;width:288px}
+  #app.cam-big #thumbB{left:24px;top:748px;width:288px;height:384px}
+  #app.cam-big #capB{left:24px;top:1140px;width:288px}
+  #app.cam-big .thumb{border-color:var(--pink)}
+  /* ---- 고개 돌리는 중: 미니 화면을 한 뼘 줄여 안내에 눈이 가게 ---- */
+  #app.cam-small #thumbA{left:34px;top:810px;width:118px;height:157px}
+  #app.cam-small #thumbB{left:184px;top:810px;width:118px;height:157px}
+  #app.cam-small #capA{left:24px;top:973px;width:138px}
+  #app.cam-small #capB{left:174px;top:973px;width:138px}
+  #app.cam-small .cap{opacity:.35}
+
+  #count{left:336px;width:720px;top:820px;text-align:center;font:800 230px/1 var(--sans);color:var(--ink)}
   /* graph */
-  #glabel{left:180px;width:720px;top:1285px;text-align:center;font-size:24px;font-weight:700}
-  #graph{left:180px;top:1325px;width:720px;height:180px}
+  #glabel{left:336px;width:720px;top:1285px;text-align:center;font-size:24px;font-weight:700}
+  #graph{left:336px;top:1325px;width:720px;height:180px}
   /* steps + footer */
-  #steps{left:180px;width:720px;top:1540px;display:flex;gap:8px}
+  #steps{left:336px;width:720px;top:1540px;display:flex;gap:8px}
   #steps div{flex:1;border-top:3px solid var(--line);padding-top:10px;font:400 14px var(--mono);color:var(--dim)}
   #steps div.on{border-color:var(--pink);color:var(--ink)}
   #steps div.done{border-color:var(--ink)}
@@ -552,14 +585,15 @@
   <div id="pct" class="abs">0%</div>
 
   <canvas id="thumbA" class="abs thumb" width="180" height="240"></canvas>
-  <div id="capA" class="abs cap">얼굴 핵심 영역 판독 중<br>READING KEY REGIONS</div>
+  <div id="capA" class="abs cap">핵심 영역 판독<br>KEY REGIONS</div>
   <canvas id="thumbB" class="abs thumb" width="180" height="240"></canvas>
-  <div id="capB" class="abs cap">안색과 기색의 흐름 분석 중<br>COMPLEXION &amp; VITALITY</div>
+  <div id="capB" class="abs cap">안색·기색 분석<br>COMPLEXION</div>
 
   <svg id="guide" class="abs" viewBox="0 0 300 420">
     <defs><marker id="gah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto">
       <path d="M0 0 L10 5 L0 10 z" fill="#39ff6a"/></marker></defs>
     <rect x="6" y="6" width="288" height="408" rx="10" fill="rgba(20,16,24,.78)" stroke="#5b4d63"/>
+    <g class="gflip">
     <!-- 머리 격자 (안쪽 구조) -->
     <g fill="none" stroke="#8a7a93" stroke-width="1.2" opacity=".85">
       <path d="M152 52 C128 92 120 160 124 214 C127 256 136 286 146 302"/>
@@ -592,9 +626,11 @@
       <path d="M92 198 C120 186 160 184 196 196"/>
       <path d="M94 216 C122 204 162 202 198 214"/>
       <path d="M96 234 C124 222 164 220 200 232"/></g>
+    </g>
     <text class="gtxt" x="150" y="394" text-anchor="middle" font-family="JetBrains Mono, monospace"
           font-size="19" fill="#39ff6a">TURN YOUR HEAD</text>
   </svg>
+  <div id="gtitle" class="abs mono"></div>
   <div id="count" class="abs"></div>
 
   <div id="stage" class="abs"><canvas id="main" width="720" height="960"></canvas></div>
@@ -1036,10 +1072,25 @@ const setHL=(h,sub,pct)=>{
   if(pct!=null)$('pct').textContent=pct+'%';
 };
 
+/* 왼쪽 안내 기둥 — 지금 뭘 해야 하는지 그림으로 보여줍니다
+   '' 끄기 · 'f' 정면 · 'r' 오른쪽 · 'l' 왼쪽 */
+function guideMode(m){
+  const g=$('guide'), t=$('gtitle');
+  if(!g||!t) return;
+  if(!m){ g.setAttribute('class','abs'); t.setAttribute('class','abs mono'); return; }
+  g.setAttribute('class','abs on dir-'+m);
+  const tx=g.querySelector('.gtxt');
+  if(tx) tx.textContent = m==='f' ? 'LOOK STRAIGHT' : 'TURN YOUR HEAD';
+  t.setAttribute('class','abs mono on');
+  t.textContent = m==='f' ? '이렇게 서 주세요' : '이렇게 돌려 주세요';
+}
+/* 카메라 크기 연출
+   '' 보통 · 'small' 미니 화면을 줄여 안내에 눈이 가게 · 'big' 가운데가 물러나고 미니가 커짐 */
+function camMode(m){ $('app').className = m ? 'cam-'+m : ''; }
 function go(st){
   S.state=st; S.t0=performance.now(); S.hold=0; S.targetX=0; S.armed=false;
   S.sfxT=0; S.sfxOk=false; S.sfxN=0; S.shown=false; S.lastTouch=performance.now();
-  $('guide').setAttribute('class','abs'); $('count').textContent=''; $('result').classList.remove('on');
+  guideMode(''); camMode(''); $('count').textContent=''; $('result').classList.remove('on');
   $('next').classList.remove('on'); $('prev').classList.remove('on');
   // 결과를 읽는 동안에는 그래프와 단계 막대를 감춰 글에 집중하게 합니다
   const res = st==='result';
@@ -1058,16 +1109,18 @@ function go(st){
     try{ if(voiceAudio){voiceAudio.pause(); voiceAudio=null;} if(window.speechSynthesis)speechSynthesis.cancel(); }catch(e){}
     SND.idle();}
   if(st==='front'){S.rno=nextReportNo(); $('rno').textContent='REPORT NO. '+S.rno;
-    setHL(HL('얼굴을 재는 중이야','정면을 봐주세요'),'MEASURING FACE — LOOK STRAIGHT',20);
+    setHL(HL('얼굴을 재는 중이야','정면을 봐주세요'),'MEASURING FACE — LOOK STRAIGHT',20); guideMode('f');
     statHit('measure'); STAT.t0=Date.now();   // 측정 시작 — 여기서부터 걸린 시간을 잽니다
     adminLock();                              // 손님이 시작하면 관리자 화면은 닫습니다
     S.conf.fill(0); S.confN=0; S.confT=0;   // 측정이 시작되면 그래프를 왼쪽부터 다시 그립니다
     SND.wake();}
-  if(st==='right'){setHL(HL('옆모습 각도가 더 필요해','고개를 오른쪽으로'),'MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); $('guide').setAttribute('class','abs on dir-r'); SND.cue();}
-  if(st==='left'){setHL(HL('이번엔 반대쪽이야','고개를 왼쪽으로'),'MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); $('guide').setAttribute('class','abs on dir-l');
+  if(st==='right'){setHL(HL('옆모습 각도가 더 필요해','고개를 오른쪽으로'),'MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); guideMode('r'); camMode('small'); SND.cue();}
+  if(st==='left'){setHL(HL('이번엔 반대쪽이야','고개를 왼쪽으로'),'MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); guideMode('l'); camMode('small');
     SND.pass(); setTimeout(()=>SND.cue(),600);}   // 오른쪽 통과음 → 잠시 뒤 왼쪽 안내음
-  if(st==='done'){setHL(HL('각도 측정 끝','정면을 봐주세요'),'MEASUREMENT COMPLETE — FACE FORWARD',80); SND.done();}
-  if(st==='final'){S.samples=[]; setHL(HL('곧 마지막 촬영이야','그대로 있어 주세요'),'FINAL CAPTURE COMING UP — HOLD YOUR POSITION',89); SND.ready2();}
+  if(st==='done'){setHL(HL('각도 측정 끝','정면을 봐주세요'),'MEASUREMENT COMPLETE — FACE FORWARD',80);
+    camMode('big'); SND.done();}
+  if(st==='final'){S.samples=[]; setHL(HL('곧 마지막 촬영이야','그대로 있어 주세요'),'FINAL CAPTURE COMING UP — HOLD YOUR POSITION',89);
+    camMode('big'); SND.ready2();}
   // 결과 단계는 두 박자: 먼저 '판독 중'으로 뜸을 들이고(analyzeMs), 그다음 결과를 띄웁니다
   if(st==='result'){setHL(HL('촬영 완료','관상 판독 중…'),'ANALYZING YOUR FACE',95); SND.analyze();}
 }
@@ -2714,7 +2767,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-d54dcc';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-e646cd';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
