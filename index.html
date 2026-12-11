@@ -165,6 +165,8 @@
   .rdoc .sub{font:400 23px var(--mono);color:var(--dim);margin-top:-10px}
   .rdoc .chart{width:540px;align-self:center}
   .rdoc .lifechart{width:100%}
+  /* 얼굴 기록 — 영수증 맨 아래에 찍히는 것과 같은 그림 */
+  .rdoc .dossier{width:100%;max-width:760px;align-self:center;margin-top:10px;image-rendering:pixelated}
   .rdoc .big2{font-size:30px;line-height:1.5;color:#dccfe4}
   .rdoc .big2 b{color:var(--green)}
   /* 정밀 분석 한 꼭지 — 왼쪽에 큰 번호, 오른쪽에 내용 */
@@ -862,7 +864,7 @@ const SAM = [
 ];
 /* ===== 오늘의 추천 — 오행에 따라 음식과 책을 고릅니다 =====
    전통 오행 식이론: 목=신맛/푸른것, 화=쓴맛/붉은것, 토=단맛/노란것, 금=매운맛/흰것, 수=짠맛/검은것
-   음식 100가지 × 책 50권 = 5,000가지 조합. 날짜가 바뀌면 추천도 바뀝니다. */
+   측정값이 조금만 달라져도 다른 것이 걸리게 뽑습니다 (makeReading 의 pick). */
 /* ===== 오행 색 — 결과가 주도 기운의 색으로 물듭니다 ===== */
 const OHCOLOR={ 목:'#4dff7a', 화:'#ff6a52', 토:'#f2bb52', 금:'#dfe9f2', 수:'#7bb0ff' };
 /* ===== 희귀 등급 — 삼정이 두루 발달한 전통 귀격을 만나면 뜹니다 (왕 3.8% / 귀인 10.9%) ===== */
@@ -903,20 +905,40 @@ const BOOK={
   목:[['코스모스','칼 세이건'],['사피엔스','유발 하라리'],['총, 균, 쇠','재레드 다이아몬드'],
       ['이기적 유전자','리처드 도킨스'],['월든','헨리 데이비드 소로'],['연금술사','파울로 코엘료'],
       ['어린 왕자','생텍쥐페리'],['데미안','헤르만 헤세'],['모모','미하엘 엔데'],
-      ['아주 작은 습관의 힘','제임스 클리어']],
+      ['아주 작은 습관의 힘','제임스 클리어'],
+      ['침묵의 봄','레이첼 카슨'],['나무를 심은 사람','장 지오노'],['갈매기의 꿈','리처드 바크'],
+      ['시간의 역사','스티븐 호킹'],['랩 걸','호프 자런'],['여행의 기술','알랭 드 보통'],
+      ['하늘과 바람과 별과 시','윤동주'],['자기 앞의 생','에밀 아자르'],['어떻게 살 것인가','유시민'],
+      ['나는 왜 이 일을 하는가','사이먼 시넥']],
   화:[['설득의 심리학','로버트 치알디니'],['비폭력대화','마셜 로젠버그'],['말그릇','김윤나'],
       ['미움받을 용기','기시미 이치로'],['인간관계론','데일 카네기'],['그릿','앤절라 더크워스'],
-      ['오베라는 남자','프레드릭 배크만'],['아몬드','손원평'],['채식주의자','한강'],['파친코','이민진']],
+      ['오베라는 남자','프레드릭 배크만'],['아몬드','손원평'],['채식주의자','한강'],['파친코','이민진'],
+      ['카네기 자기관리론','데일 카네기'],['자존감 수업','윤홍균'],['불안','알랭 드 보통'],
+      ['위대한 개츠비','스콧 피츠제럴드'],['호밀밭의 파수꾼','J.D. 샐린저'],['나는 나로 살기로 했다','김수현'],
+      ['빨강 머리 앤','루시 모드 몽고메리'],['달러구트 꿈 백화점','이미예'],['불편한 편의점','김호연'],
+      ['죽고 싶지만 떡볶이는 먹고 싶어','백세희']],
   토:[['돈의 심리학','모건 하우절'],['부의 추월차선','엠제이 드마코'],['아웃라이어','말콤 글래드웰'],
       ['원씽','게리 켈러'],['습관의 힘','찰스 두히그'],['마지막 강의','랜디 포시'],['토지','박경리'],
       ['우리가 빛의 속도로 갈 수 없다면','김초엽'],['나미야 잡화점의 기적','히가시노 게이고'],
-      ['죽은 시인의 사회','N.H. 클라인바움']],
+      ['죽은 시인의 사회','N.H. 클라인바움'],
+      ['넛지','리처드 탈러'],['제로 투 원','피터 틸'],['린 스타트업','에릭 리스'],
+      ['타이탄의 도구들','팀 페리스'],['초격차','권오현'],['세이노의 가르침','세이노'],
+      ['엄마를 부탁해','신경숙'],['칼의 노래','김훈'],['아리랑','조정래'],
+      ['미드나잇 라이브러리','매트 헤이그']],
   금:[['정의란 무엇인가','마이클 샌델'],['팩트풀니스','한스 로슬링'],['생각에 관한 생각','대니얼 카너먼'],
       ['1984','조지 오웰'],['동물농장','조지 오웰'],['군주론','마키아벨리'],['명상록','마르쿠스 아우렐리우스'],
-      ['논어','공자'],['에센셜리즘','그렉 맥커운'],['딥 워크','칼 뉴포트']],
+      ['논어','공자'],['에센셜리즘','그렉 맥커운'],['딥 워크','칼 뉴포트'],
+      ['국가','플라톤'],['니코마코스 윤리학','아리스토텔레스'],['사회계약론','장 자크 루소'],
+      ['자유론','존 스튜어트 밀'],['멋진 신세계','올더스 헉슬리'],['파리대왕','윌리엄 골딩'],
+      ['죄와 벌','도스토옙스키'],['변신','프란츠 카프카'],['수레바퀴 아래서','헤르만 헤세'],
+      ['월가의 영웅','피터 린치']],
   수:[['죽음의 수용소에서','빅터 프랭클'],['이방인','알베르 카뮈'],['노인과 바다','헤밍웨이'],
       ['백년의 고독','가브리엘 가르시아 마르케스'],['소년이 온다','한강'],['노르웨이의 숲','무라카미 하루키'],
-      ['싯다르타','헤르만 헤세'],['장자','장자'],['도덕경','노자'],['여행의 이유','김영하']],
+      ['싯다르타','헤르만 헤세'],['장자','장자'],['도덕경','노자'],['여행의 이유','김영하'],
+      ['인간 실격','다자이 오사무'],['설국','가와바타 야스나리'],['82년생 김지영','조남주'],
+      ['해변의 카프카','무라카미 하루키'],['안나 카레니나','톨스토이'],['그리스인 조르바','니코스 카잔차키스'],
+      ['폭풍의 언덕','에밀리 브론테'],['이것이 인간인가','프리모 레비'],['마음','나쓰메 소세키'],
+      ['자기 신뢰','랄프 왈도 에머슨']],
 };
 const TOTAL = [
   '올해는 미뤄둔 일을 시작하기 좋은 흐름.','곁에 있는 사람이 곧 복이 되는 시기.',
@@ -1391,9 +1413,12 @@ function makeReading(m){
   let rare=null;
   if(sv.every(v=>v>=60)&&srt[0]>=75) rare=RARE.king;
   else if(srt[0]>=80&&srt[1]>=65)    rare=RARE.noble;
-  // 오늘의 추천 — 주도 기운으로 고르고, 날짜를 섞어 매일 달라지게 합니다
-  const dd=new Date(), dayN=dd.getFullYear()*10000+(dd.getMonth()+1)*100+dd.getDate();
-  const pick=(arr,salt)=>arr[(hb*31+dayN+salt)%arr.length];
+  /* 오늘의 추천 — 주도 기운 안에서 고릅니다.
+     예전에는 밴드(작은·보통·큰 3단계)만 보고 골라서, 얼굴이 같으면 몇 번을 다시 재도
+     늘 같은 음식·같은 책이 나왔습니다. 지금은 측정값을 소수 셋째 자리까지 섞습니다.
+     공유 링크도 똑같이 셋째 자리까지 보내므로, 폰으로 열어도 영수증과 같은 추천이 나옵니다. */
+  let fine=0; for(const k in BASE) fine=(fine*131+Math.round(m[k]*1000))%1000003;
+  const pick=(arr,salt)=>arr[(fine+salt*7919)%arr.length];
   const food=pick(FOOD[topOh.n],7), bk=pick(BOOK[topOh.n],13);
   return { m, bands, z, score, kw, sam, oh, topOh, topSam,
            typeName:`${topOh.adj} ${noun}`, samLine, rare, color:OHCOLOR[topOh.n],
@@ -1619,7 +1644,7 @@ function buildPages(R){
   // 앞사람이 방금 보고 갔으면 궁합 장이 하나 더 붙습니다
   const prev=S.prev && (Date.now()-S.prev.t<CFG.ghMs) ? S.prev : null;
   const gh=prev ? gunghap(prev.oh, R.topOh.n) : null;
-  const NP=gh?8:7;                       // 전체 장수
+  const NP=gh?9:8;                       // 전체 장수
   let pi=0, pn=0;
   const D=()=>`<div class="dots">${[...Array(NP).keys()].map(i=>`<i class="${i===pi?'on':''}"></i>`).join('')}</div>`;
   const TOP=s=>`<div class="rtop">판독서 ${++pn+1} / ${NP} · ${s}</div>`;   // 표지가 1장이므로 +1
@@ -1676,7 +1701,14 @@ function buildPages(R){
    <p class="big2">총평 · ${R.total}</p>
    <h3 class="ph">너를 위한 마지막 한마디</h3>
    <p class="last">${R.last}</p>${D()}`,
-  // 7장 — 오늘의 추천으로 마무리하고, 여기서 공유까지
+  // 7장 — 얼굴 기록 (영수증 맨 아래에 찍히는 것과 같은 그림입니다)
+  `${(pi=6,TOP("얼굴 기록"))}
+   <h3 class="ph">얼굴 기록 · FACE RECORD</h3>
+   <div class="sub">측정에 쓴 사진과 부위별 확대, 그리고 얼굴 선</div>
+   ${(()=>{ try{ const u=faceDossier(R,true); return u?`<img class="dossier" src="${u}">`:
+            '<p class="big2">사진이 없어 얼굴 기록을 만들지 못했습니다.</p>'; }
+            catch(e){ console.error('얼굴 기록 실패:',e); return ''; } })()}${D()}`,
+  // 8장 — 오늘의 추천으로 마무리하고, 여기서 공유까지
   `${(pi=NP-1,TOP("오늘의 추천"))}
    <div class="rec"><img class="rpic" src="${foodPic(R.food,R.color)}"><div class="rtext">
      <div class="rlabel">오늘의 음식</div><b>${R.food}</b>
@@ -1684,7 +1716,7 @@ function buildPages(R){
    <div class="rec"><img class="rpic book" src="${bookPic(R.book.t,R.book.a,R.color,'#8a7a93')}"><div class="rtext">
      <div class="rlabel">오늘의 책</div><b>《${R.book.t}》</b> <em>${R.book.a}</em>
      <p>${R.bookWhy}</p></div></div>
-   <div class="reccap">추천은 날마다 바뀝니다. 내일 오면 다른 걸 알려드립니다.</div>
+   <div class="reccap">추천은 측정값에서 뽑습니다. 다시 재면 또 다른 것이 나옵니다.</div>
    <button id="sharebtn">
      <svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1739,24 +1771,26 @@ function showPage(n){
 /* ===== 영수증 맨 아래 얼굴 기록 =====
    전시장에서 본 영수증처럼, 메인 사진 옆에 눈·코·입을 따로 확대해 붙이고
    얼굴 선화와 판독 유형을 같이 찍습니다. 감열 프린터라 전부 흑백 점으로 나갑니다. */
-function faceDossier(R){
+function faceDossier(R,dark){
   const p=S.snapPts||S.pts;           // 셔터를 누른 그 순간의 얼굴 점이어야 사진과 딱 맞습니다
   if(!S.snap||!p) return '';
-  CW=560, CH=710, k=W/MW;        // k · 화면 좌표(720×960) → 사진 좌표(180×240)
+  const CW=560, CH=710, k=W/MW;       // k · 화면 좌표(720×960) → 사진 좌표(180×240)
+  // 인쇄용은 흰 종이에 검은 점, 화면용은 어두운 배경에 밝은 선입니다
+  const INK=dark?'#eadcf1':'#000', LN=dark?'#6b5c75':'#000';
   const c=Object.assign(document.createElement('canvas'),{width:CW,height:CH});
   const x=c.getContext('2d');
-  x.fillStyle='#fff'; x.fillRect(0,0,CW,CH);
-  // 흑백 디더 사진을 한 장 만들어 두고 필요한 자리를 잘라 씁니다
+  if(!dark){ x.fillStyle='#fff'; x.fillRect(0,0,CW,CH); }
+  // 디더 사진을 한 장 만들어 두고 필요한 자리를 잘라 씁니다
   const src=Object.assign(document.createElement('canvas'),{width:W,height:H});
   const sc=src.getContext('2d'), im=sc.createImageData(W,H);
-  shade(S.snap,im,PAL_BW,1.6,0.05); sc.putImageData(im,0,0);
+  shade(S.snap,im,dark?PAL_GRAY:PAL_BW,dark?1.45:1.6,dark?0.02:0.05); sc.putImageData(im,0,0);
   x.imageSmoothingEnabled=false;
-  const mono=(t,px,py,sz)=>{ x.fillStyle='#000'; x.textAlign='left';
+  const mono=(t,px,py,sz)=>{ x.fillStyle=INK; x.textAlign='left';
     x.font=(sz||12)+'px "JetBrains Mono", ui-monospace, monospace'; x.fillText(t,px,py); };
   const crop=(ids,pad,dx,dy,dw,dh,label)=>{
     const b=bbox(p,ids,pad);
     x.drawImage(src,b.x*k,b.y*k,b.w*k,b.h*k,dx,dy,dw,dh);
-    x.strokeStyle='#000'; x.lineWidth=1; x.strokeRect(dx+.5,dy+.5,dw-1,dh-1);
+    x.strokeStyle=LN; x.lineWidth=1; x.strokeRect(dx+.5,dy+.5,dw-1,dh-1);
     if(label) mono(label,dx,dy+dh+13,11);
   };
   const val=key=>{ const l=(R.lines||[]).find(v=>v.k===key); return l?l.v.toFixed(3):'—'; };
@@ -1769,8 +1803,8 @@ function faceDossier(R){
   // 가운데 — 얼굴 전체
   const fb=bbox(p,[10,152,234,454],26);
   x.drawImage(src,fb.x*k,fb.y*k,fb.w*k,fb.h*k,165,152,230,298);
-  x.strokeStyle='#000'; x.lineWidth=1; x.strokeRect(165.5,152.5,229,297);
-  x.setLineDash([3,4]);
+  x.strokeStyle=LN; x.lineWidth=1; x.strokeRect(165.5,152.5,229,297);
+  x.strokeStyle=LN; x.setLineDash([3,4]);
   x.beginPath(); x.moveTo(280,146); x.lineTo(280,456); x.stroke();   // 정중선
   x.beginPath(); x.moveTo(158,301); x.lineTo(402,301); x.stroke();
   x.setLineDash([]);
@@ -1787,12 +1821,12 @@ function faceDossier(R){
   crop([6,98,327,2,1],12,        10,486,150,146,'NOSE  코');
   crop([61,291,0,17],12,        175,486,150,146,'MOUTH 입');
   const dx=340,dy=486,dw=210,dh=146;
-  x.strokeStyle='#000'; x.lineWidth=1; x.strokeRect(dx+.5,dy+.5,dw-1,dh-1);
+  x.strokeStyle=LN; x.lineWidth=1; x.strokeRect(dx+.5,dy+.5,dw-1,dh-1);
   try{
     const b=bbox(p,[...Array(468).keys()],0), sl=Math.min((dw-18)/b.w,(dh-18)/b.h),
           ox=dx+(dw-b.w*sl)/2, oy=dy+(dh-b.h*sl)/2,
           P=(i)=>[ox+(p[i].x-b.x)*sl, oy+(p[i].y-b.y)*sl];
-    x.beginPath(); x.lineWidth=1.1;
+    x.beginPath(); x.lineWidth=1.1; x.strokeStyle=INK;
     for(const set of [FaceLandmarker.FACE_LANDMARKS_FACE_OVAL,FaceLandmarker.FACE_LANDMARKS_LEFT_EYE,
                       FaceLandmarker.FACE_LANDMARKS_RIGHT_EYE,FaceLandmarker.FACE_LANDMARKS_LEFT_EYEBROW,
                       FaceLandmarker.FACE_LANDMARKS_RIGHT_EYEBROW,FaceLandmarker.FACE_LANDMARKS_LIPS])
@@ -1804,10 +1838,10 @@ function faceDossier(R){
   }catch(e){ console.error('얼굴 선화 실패:',e); }
   mono('FACE LINE  얼굴선',dx,dy+dh+13,11);
   // 맨 아래 — 판독 유형
-  x.strokeStyle='#000'; x.lineWidth=1; x.setLineDash([3,4]);
+  x.strokeStyle=LN; x.lineWidth=1; x.setLineDash([3,4]);
   x.beginPath(); x.moveTo(10,660); x.lineTo(CW-10,660); x.stroke(); x.setLineDash([]);
   mono('TYPE',10,700,17);
-  x.textAlign='right'; x.fillStyle='#000';
+  x.textAlign='right'; x.fillStyle=dark?(R.color||INK):'#000';
   let fs=38;                                   // 유형 이름이 길면 알아서 줄입니다
   do{ x.font='800 '+fs+'px Pretendard, sans-serif'; fs-=2; }
   while(fs>18 && x.measureText(R.typeName).width>CW-100);
@@ -3081,7 +3115,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-55b825';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-1a9bd0';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
