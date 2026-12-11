@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<!-- 카톡·메신저에 링크를 붙였을 때 뜨는 미리보기 카드 문구 -->
+<meta name="description" content="얼굴 여덟 곳을 재서 삼정(三停)과 오행(五行)으로 읽습니다. 설치 없이 폰 브라우저에서 바로.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI 관상 판독기 · 조선혁신소">
+<meta property="og:description" content="얼굴 여덟 곳을 재서 삼정과 오행으로 읽습니다. 설치 없이 폰에서 바로 해보세요.">
+<meta property="og:url" content="https://nahk227.github.io/gwansang-machine/">
+<meta property="og:site_name" content="조선혁신소">
 <title>AI 관상 판독기 · 조선혁신소</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
@@ -1197,7 +1204,10 @@ function doShare(R){
   SND.turn();
   const url=shareUrl(R);
   const title=`조선혁신소 AI 관상 판독 — ${R.typeName}`;
-  const text=`조선혁신소 AI 관상 판독\n「${R.typeName}」\n${R.last}\n\n나도 해보기 ▶ ${url}`;
+  // 링크는 결과 주소(#r=…) 대신 깔끔한 기본 주소를 씁니다.
+  // 결과는 이미 그림에 다 들어 있고, 이 링크의 역할은 '너도 해봐' 하나입니다.
+  const home=location.origin+location.pathname;
+  const text=`조선혁신소 AI 관상 판독\n「${R.typeName}」\n${R.last}\n\n나도 해보기 ▶ ${home}`;
 
   // 1순위: 미리 만들어 둔 판독서 그림을 통째로 보냅니다 (여기서 기다리면 안 됩니다)
   if(S.cardFile && navigator.canShare && navigator.canShare({files:[S.cardFile]})){
