@@ -155,6 +155,25 @@
   #calbox td:nth-child(2){color:var(--green)}
   #calbox pre{font:400 19px var(--mono);color:var(--green);background:#0f0b14;padding:16px;
               border-radius:6px;overflow:auto;max-height:260px}
+  /* 이용 통계 창 (S 키) — 몇 명이 해봤고 어디서 그만뒀는지 봅니다 */
+  #statbox{display:none;left:60px;top:160px;width:960px;max-height:1600px;overflow:auto;
+          background:#17121d;border:1px solid var(--line);padding:36px 40px;z-index:19;color:var(--ink)}
+  #statbox.on{display:block}
+  #statbox h4{font-size:38px;font-weight:800;margin-bottom:6px}
+  #statbox h5{font:800 24px var(--sans);color:var(--green);margin:24px 0 10px}
+  #statbox p{font-size:21px;color:#dccfe4;margin:6px 0}
+  #statbox p.s{font-size:18px;color:var(--dim);line-height:1.55}
+  #statbox .kpi{display:flex;gap:14px;margin:18px 0}
+  #statbox .kpi div{flex:1;border-top:3px solid var(--line);padding-top:10px}
+  #statbox .kpi b{display:block;font:800 40px var(--sans);line-height:1.1;color:var(--green)}
+  #statbox .kpi span{font:400 15px var(--mono);color:var(--dim)}
+  #statbox table{width:100%;border-collapse:collapse;font:400 20px var(--mono)}
+  #statbox th{text-align:left;color:var(--dim);font-weight:400;padding:6px 0;border-bottom:1px solid var(--line)}
+  #statbox td{padding:5px 0;border-bottom:1px solid #2a2333}
+  #statbox td.n{text-align:right;color:var(--green)}
+  #statbox .bar{display:inline-block;height:9px;background:var(--green);vertical-align:1px;border-radius:5px}
+  #statbox a.dl{display:inline-block;margin-top:20px;padding:12px 22px;border:1px solid var(--green);
+          border-radius:4px;color:var(--green);font:700 20px var(--sans);text-decoration:none}
   /* 오류·복구 안내 막대 */
   #errbar{display:none;left:0;right:0;top:0;padding:18px 40px;background:#8b2230;color:#fff;
           font:700 26px var(--sans);text-align:center;z-index:20}
@@ -422,8 +441,15 @@
   #boot button i{position:relative;z-index:1;font:400 16px var(--mono);font-style:normal;
         letter-spacing:7px;color:rgba(42,28,5,.68)}
   #boot #bootmsg{margin-top:16px;font-size:18px;color:var(--dim);min-height:24px;text-align:center}
+  /* 개인정보 안내 — 시작 버튼 바로 아래. 누르기 전에 읽히는 자리입니다 */
+  #boot .bpriv{margin-top:26px;align-self:stretch;padding:20px 24px;border:1px solid var(--line);
+        border-left:4px solid var(--green);background:rgba(57,255,106,.045);border-radius:4px;
+        font:400 20px/1.6 var(--sans);color:#cfc3d8;word-break:keep-all}
+  #boot .bpriv b{display:block;margin-bottom:6px;font-weight:800;font-size:23px;color:var(--ink)}
+  #boot .bpriv em{font-style:normal;color:var(--green)}
   #boot .bftr{margin-top:auto;align-self:stretch;display:flex;justify-content:space-between;
         font:400 16px var(--mono);color:var(--dim);border-top:1px solid var(--line);padding-top:14px}
+  #boot .bftr b{font:800 19px var(--sans);color:var(--ink);letter-spacing:-.5px}
   #receipt{display:none}
 
   /* ---------- 영수증 인쇄 (80mm 감열 프린터) ---------- */
@@ -521,6 +547,7 @@
   <canvas id="rain" class="abs" width="1000" height="230"></canvas>
   <div id="errbar" class="abs"></div>
   <div id="calbox" class="abs"></div>
+  <div id="statbox" class="abs"></div>
   <div id="shareqr" class="abs"></div>
   <div id="shareview" class="abs"></div>
 
@@ -530,7 +557,7 @@
   <div id="ftr" class="abs"><span id="mode">CAPTURE MODE: FRONTAL</span><span id="sfx">SOUND ON</span><span id="whr">FACE W/H RATIO —</span></div>
 
   <div id="boot" class="abs">
-    <div class="bhdr"><span><b>조선혁신소</b> · AI 관상 판독기 · PERSONA_FACTOS</span><span>VER 1.0</span></div>
+    <div class="bhdr"><span>AI 관상 판독기 · PERSONA_FACTOS</span><span>VER 1.0</span></div>
 
     <div class="beyebrow">AI 관상 판독기 · 三停 五行 판독</div>
     <h1 class="bttl">AI야, 어찌 내가<br>왕이 될 상인가?</h1>
@@ -595,7 +622,14 @@
     <button id="start"><span>카메라 켜고 시작</span><i>PRESS TO BEGIN</i></button>
     <div id="bootmsg" class="mono"></div>
 
-    <div class="bftr"><span>joseonlab.co.kr</span><span>※ 과학적 근거는 있을 수도 없을 수도</span></div>
+    <div class="bpriv">
+      <b>사진은 이 기계를 벗어나지 않습니다</b>
+      얼굴 인식과 판독이 <em>이 컴퓨터 안에서만</em> 돌아갑니다. 사진은 인터넷으로 보내지도, 파일로 남기지도 않고
+      다음 사람이 서면 지워집니다. 결과를 직접 공유 버튼으로 보낼 때만 본인 휴대폰으로 넘어갑니다.
+      판독을 더 맞게 맞추려고 얼굴 비율 숫자 8개만 이름 없이 이 컴퓨터에 쌓습니다.
+    </div>
+
+    <div class="bftr"><span><b>조선혁신소</b></span><span>※ 과학적 근거는 있을 수도 없을 수도</span></div>
   </div>
 </div>
 
@@ -942,10 +976,12 @@ function go(st){
   // 사람이 바뀌면 추적 카운터를 초기화해, 정확도가 다시 낮은 데서 올라옵니다
   if(st==='idle'){setHL('AI야, 어찌<br>내가 왕이 될 상인가?','STAND IN FRONT OF THE CAMERA — 서면 바로 시작합니다',0);
     S.samples=[]; S.frames=0; S.jitter=0; S.prev=null;
+    S.snap=null; S.photo='';   // 앞사람 사진을 여기서 버립니다 (기계에 남기지 않습니다)
     S.conf.fill(0); S.confN=0; S.confT=0;
     try{ if(voiceAudio){voiceAudio.pause(); voiceAudio=null;} if(window.speechSynthesis)speechSynthesis.cancel(); }catch(e){}
     SND.idle();}
-  if(st==='front'){S.rno=nextReportNo(); $('rno').textContent='REPORT NO. '+S.rno; setHL('얼굴 측정 중.<br>정면을 봐줘.','MEASURING FACE — LOOK STRAIGHT',20);
+  if(st==='front'){S.rno=nextReportNo(); $('rno').textContent='REPORT NO. '+S.rno;
+    statHit('measure'); STAT.t0=Date.now();   // 측정 시작 — 여기서부터 걸린 시간을 잽니다 setHL('얼굴 측정 중.<br>정면을 봐줘.','MEASURING FACE — LOOK STRAIGHT',20);
     S.conf.fill(0); S.confN=0; S.confT=0;   // 측정이 시작되면 그래프를 왼쪽부터 다시 그립니다
     SND.wake();}
   if(st==='right'){setHL('각도 값 필요해. 옆모습 보여줘.<br><span style="font-size:40px">오른쪽 점선으로 고개 살짝 돌려!</span>','MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); $('guide').setAttribute('class','abs on dir-r'); SND.cue();}
@@ -1171,6 +1207,7 @@ function showResult(){
   for(const k in BASE)avg[k]=Math.round(ss.reduce((a,s)=>a+s[k],0)/ss.length*1000)/1000;
   const R=S.reading=makeReading(avg);
   try{ calAdd(avg); }catch(e){}   // 다음 사람을 더 정확히 보기 위해 이 측정값을 쌓아둡니다
+  try{ statDone(R, STAT.t0?(Date.now()-STAT.t0)/1000:0); }catch(e){}   // 이용 통계에 한 명 더
   S.photo=S.snap?photoURL(S.snap,PAL_GRAY,1.45,0.02):'';   // 결과 화면에 들어갈 증명사진
   prepareCard(R);   // 공유용 판독서 그림을 미리 만들어 둡니다 (기다리지 않습니다)
   // 판독서를 화면 5장으로. 혹시 중간에 문제가 생겨도 빈 화면이 되지 않게 감싸둡니다
@@ -1329,7 +1366,8 @@ function buildPages(R){
    <div class="qrline2">${qr}<span><b>조선혁신소</b> · 행사·전시 AI 체험 콘텐츠 제작<br>
      <a href="tel:07047365018" class="lk">070-4736-5018</a> ·
      <a href="https://www.joseonlab.co.kr" target="_blank" rel="noopener" class="lk">joseonlab.co.kr</a></span></div>
-   <div class="note s">※ 과학적 근거는 있을 수도 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.</div>${D()}`,
+   <div class="note s">※ 과학적 근거는 있을 수도 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.<br>
+     사진은 이 기계 안에서만 처리되고 어디에도 전송·저장되지 않습니다. 위 버튼을 누를 때만 본인 휴대폰으로 넘어갑니다.</div>${D()}`,
   ];
 }
 function prevPage(){   // 이전 장으로 (다시 읽고 싶을 때)
@@ -1736,6 +1774,7 @@ async function prepareCard(R){
 
 function doShare(R){
   if(!R)return;
+  statHit('share');
   SND.turn();
   const url=shareUrl(R);
   const title=`AI야, 어찌 내가 왕이 될 상인가? — ${R.typeName}`;
@@ -1886,7 +1925,8 @@ function loop(){
 }
 function update(now,dt,p,ps){
   const el=now-S.t0;
-  if(!['idle','boot','result'].includes(S.state)&&now-S.lastFace>CFG.lostMs)return go('idle');
+  // 측정 중에 얼굴이 사라지면 중도 포기로 셉니다 (어느 단계에서 그만두는지 보려고)
+  if(!['idle','boot','result'].includes(S.state)&&now-S.lastFace>CFG.lostMs){ statHit('quit'); return go('idle'); }
   switch(S.state){
     case 'idle': S.hold=p?S.hold+dt:0; if(S.hold>CFG.idleHoldMs)go('front'); break;
     case 'front': $('pct').textContent=Math.round(20+40*Math.min(1,el/CFG.frontMs))+'%';
@@ -2103,6 +2143,93 @@ function calReport(){
        C 키로 닫기 · Shift+C 로 모은 표본 지우기</p>`;
   $('calbox').classList.add('on');
 }
+
+/* ================= 이용 통계 (S 키) =================
+   몇 명이 해봤고, 어디서 그만뒀고, 어떤 유형이 많이 나왔는지를 날짜별로 셉니다.
+   얼굴 사진이나 누구인지 알 수 있는 것은 하나도 담지 않습니다. 숫자만 이 컴퓨터에 쌓입니다.
+   화면에서 S 키 · 지우기는 Shift+S. CSV 로 내려받아 엑셀에서 볼 수 있습니다. */
+const STAT={key:'gs_stat', d:null, t0:0};
+const today=()=>{const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function statLoad(){
+  try{ STAT.d=JSON.parse(localStorage.getItem(STAT.key)||'null'); }catch(e){}
+  if(!STAT.d||typeof STAT.d!=='object') STAT.d={days:{},types:{},grades:{}};
+  STAT.d.days=STAT.d.days||{}; STAT.d.types=STAT.d.types||{}; STAT.d.grades=STAT.d.grades||{};
+}
+function statSave(){
+  // 90일치만 남깁니다 (오래된 날짜는 버려서 저장 공간을 아낍니다)
+  const ks=Object.keys(STAT.d.days).sort();
+  while(ks.length>90) delete STAT.d.days[ks.shift()];
+  try{ localStorage.setItem(STAT.key, JSON.stringify(STAT.d)); }catch(e){}
+}
+function statDay(){ const k=today();
+  return STAT.d.days[k] || (STAT.d.days[k]={start:0,measure:0,done:0,quit:0,share:0,err:0,secSum:0,secN:0}); }
+function statHit(what,n){ try{ const d=statDay();
+  d[what]=(d[what]||0)+(n||1); statSave(); }catch(e){} }
+function statDone(R,sec){ try{ const d=statDay();
+  d.done++; if(sec>0&&sec<600){ d.secSum+=sec; d.secN++; }
+  STAT.d.types[R.typeName]=(STAT.d.types[R.typeName]||0)+1;
+  const g=R.rare?R.rare.name:'일반';
+  STAT.d.grades[g]=(STAT.d.grades[g]||0)+1;
+  statSave(); }catch(e){} }
+function statSum(){
+  const all={start:0,measure:0,done:0,quit:0,share:0,err:0,secSum:0,secN:0};
+  for(const k in STAT.d.days) for(const f in all) all[f]+=STAT.d.days[k][f]||0;
+  return all;
+}
+function statCSV(){
+  const h='날짜,시작버튼,측정시작,판독완료,중도포기,공유,오류,평균초';
+  const rows=Object.keys(STAT.d.days).sort().map(k=>{const d=STAT.d.days[k];
+    return [k,d.start||0,d.measure||0,d.done||0,d.quit||0,d.share||0,d.err||0,
+            d.secN?(d.secSum/d.secN).toFixed(1):''].join(',');});
+  const t='\n\n유형,횟수\n'+Object.entries(STAT.d.types).sort((a,b)=>b[1]-a[1]).map(r=>r.join(',')).join('\n');
+  const g='\n\n등급,횟수\n'+Object.entries(STAT.d.grades).sort((a,b)=>b[1]-a[1]).map(r=>r.join(',')).join('\n');
+  return '﻿'+h+'\n'+rows.join('\n')+t+g;   // 맨 앞 표식은 엑셀에서 한글이 깨지지 않게 하는 것입니다
+}
+function statReport(){
+  const d=statDay(), a=statSum();
+  const pct=(x,y)=>y?Math.round(x/y*100)+'%':'—';
+  const avg=n=>n.secN?(n.secSum/n.secN).toFixed(0)+'초':'—';
+  const tp=Object.entries(STAT.d.types).sort((x,y)=>y[1]-x[1]);
+  const mx=tp.length?tp[0][1]:1;
+  const rows=tp.slice(0,12).map(([n,c])=>
+    `<tr><td>${n}</td><td class="n">${c}</td><td style="width:40%"><i class="bar" style="width:${Math.round(c/mx*100)}%"></i></td></tr>`).join('');
+  const gr=Object.entries(STAT.d.grades).sort((x,y)=>y[1]-x[1]).map(([n,c])=>
+    `<tr><td>${n}</td><td class="n">${c}</td><td class="n">${pct(c,a.done)}</td></tr>`).join('');
+  const days=Object.keys(STAT.d.days).sort().slice(-10).reverse().map(k=>{const r=STAT.d.days[k];
+    return `<tr><td>${k}</td><td class="n">${r.done||0}</td><td class="n">${r.quit||0}</td>
+            <td class="n">${r.share||0}</td><td class="n">${r.secN?(r.secSum/r.secN).toFixed(0)+'초':'—'}</td></tr>`;}).join('');
+  $('statbox').innerHTML=`<h4>이용 통계</h4>
+    <p class="s">얼굴 사진이나 누구인지 알 수 있는 것은 담지 않습니다. 이 컴퓨터에만 쌓입니다.</p>
+    <h5>오늘 (${today()})</h5>
+    <div class="kpi">
+      <div><b>${d.done||0}</b><span>판독 완료</span></div>
+      <div><b>${pct(d.done,d.measure)}</b><span>완주율</span></div>
+      <div><b>${avg(d)}</b><span>평균 소요</span></div>
+      <div><b>${pct(d.share,d.done)}</b><span>공유율</span></div>
+    </div>
+    <h5>전체 누적</h5>
+    <div class="kpi">
+      <div><b>${a.done}</b><span>판독 완료</span></div>
+      <div><b>${pct(a.done,a.measure)}</b><span>완주율</span></div>
+      <div><b>${avg(a)}</b><span>평균 소요</span></div>
+      <div><b>${a.err}</b><span>오류</span></div>
+    </div>
+    <p class="s">시작 버튼 ${a.start}번 · 측정 시작 ${a.measure}명 · 중도 포기 ${a.quit}명 · 공유 ${a.share}번</p>
+    <h5>많이 나온 유형</h5>
+    <table>${rows||'<tr><td>아직 없습니다</td></tr>'}</table>
+    <h5>등급 분포</h5>
+    <table><tr><th>등급</th><th class="n">횟수</th><th class="n">비율</th></tr>${gr||'<tr><td>아직 없습니다</td></tr>'}</table>
+    <h5>최근 10일</h5>
+    <table><tr><th>날짜</th><th class="n">완료</th><th class="n">포기</th><th class="n">공유</th><th class="n">평균</th></tr>${days}</table>
+    <a class="dl" id="statdl" download="관상판독기-통계.csv">엑셀로 내려받기 (CSV)</a>
+    <p class="s">S 키로 닫기 · Shift+S 로 통계 지우기</p>`;
+  const dl=$('statdl');
+  if(dl){ dl.href=URL.createObjectURL(new Blob([statCSV()],{type:'text/csv;charset=utf-8'}));
+          dl.onclick=ev=>ev.stopPropagation(); }
+  $('statbox').classList.add('on');
+}
+statLoad();
 calLoad();
 
 /* ================= 현장 운영 장치 =================
@@ -2110,12 +2237,35 @@ calLoad();
    ① 오프라인 대응  ② 화면 꺼짐 방지  ③ 오류 자동 복구
    ④ 카메라 재연결  ⑤ 관람객이 못 건드리게 잠금  ⑥ 새벽 자동 새로고침 */
 
-/* ① 한 번 받은 파일을 기계에 저장 — 인터넷이 끊겨도 돌아갑니다 */
+/* ① 한 번 받은 파일을 기계에 저장 — 인터넷이 끊겨도 돌아갑니다
+   ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
+   원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
+   읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
+const BUILD='261211-1d0627';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다
+let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-  addEventListener('load',()=>navigator.serviceWorker.register('sw.js')
-    .then(()=>console.log('오프라인 대응 준비됨'))
-    .catch(e=>console.error('오프라인 대응 실패:',e)));
+  addEventListener('load',async()=>{
+    try{
+      swReg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
+      console.log('오프라인 대응 준비됨 · 버전',BUILD);
+      swReg.addEventListener('updatefound',()=>{
+        const n=swReg.installing; if(!n) return;
+        n.addEventListener('statechange',()=>{
+          if(n.state==='installed'&&navigator.serviceWorker.controller){
+            swNew=true; console.log('새 버전을 받아뒀습니다 — 대기 화면에서 적용합니다');
+          }});
+      });
+      setInterval(()=>{ try{ swReg.update(); }catch(e){} }, 30*60e3);   // 30분마다 확인
+      setInterval(()=>{                                                 // 적용은 조용한 때만
+        if(!swNew||swSwapping) return;
+        if(S.state!=='idle'&&S.state!=='boot') return;
+        swSwapping=true; location.reload();
+      }, 10000);
+    }catch(e){ console.error('오프라인 대응 실패:',e); }
+  });
 }
+const vt=document.querySelector('#boot .bhdr span:last-child');
+if(vt) vt.textContent='VER '+BUILD;
 
 /* ② 화면이 꺼지지 않게 */
 let wakeLock=null;
@@ -2136,6 +2286,7 @@ function noteError(what,where){
     localStorage.setItem(k, JSON.stringify(log.slice(-20)));
   }catch(e){}
   console.error('오류:',what,where);
+  try{ statHit('err'); }catch(e){}
   if(now-errAt<8000) return;            // 같은 오류가 쏟아질 때 한 번만
   errAt=now;
   const bar=$('errbar'); if(bar){ bar.textContent='일시적인 문제가 생겨 처음으로 돌아갑니다';
@@ -2201,12 +2352,16 @@ addEventListener('keydown',e=>{
   if(e.key==='C'){ if(confirm('모아둔 보정 표본을 모두 지울까요?')){ CAL.data=[];
     try{localStorage.removeItem(CAL.key);}catch(err){} calCompute(); calReport(); } }
   else if(e.key==='c'){ $('calbox').classList.contains('on') ? $('calbox').classList.remove('on') : calReport(); }
+  if(e.key==='S'){ if(confirm('모아둔 이용 통계를 모두 지울까요?')){
+    STAT.d={days:{},types:{},grades:{}}; statSave(); statReport(); } }
+  else if(e.key==='s'){ $('statbox').classList.contains('on') ? $('statbox').classList.remove('on') : statReport(); }
 });
 $('next').onclick=nextPage;        // 버튼
 $('prev').onclick=ev=>{ ev.stopPropagation(); prevPage(); };
 $('result').onclick=nextPage;      // 판독서 아무 데나 눌러도 넘어감
 $('start').onclick=async()=>{
   const msg=$('bootmsg');
+  statHit('start');
   try{
     stopAttract();   // 대사를 멈춥니다
     SND.init();   // 버튼을 누른 이 시점에 소리를 켭니다 (브라우저 정책)
