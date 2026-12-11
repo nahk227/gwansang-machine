@@ -769,7 +769,7 @@ const CFG = {
   idleHoldMs: 1500,     // 얼굴이 이만큼 보이면 측정 시작
   frontMs: 5500,        // 정면 측정 시간 (7초는 가만히 서 있기에 길었습니다)
   turnTimeoutMs: 13000, // 고개 돌리기 제한 시간 (넘으면 자동 통과). 느린 분에게 2초 더 줍니다
-  turnHoldMs: 900,      // 목표선 넘은 상태 유지 시간
+  turnHoldMs: 2900,     // 목표선 넘은 뒤 그대로 유지하는 시간 (0.9초는 '찰칵'이 너무 빨랐습니다)
   turnOffset: 0.16,     // 목표선 위치 (얼굴 폭 대비)
   doneMs: 2500,         // '측정 종료' 화면 유지 시간
   finalDelayMs: 2800,   // 최종 촬영 준비 시간 (3·2·1 시작 전)
@@ -2074,6 +2074,19 @@ function render(p,now){
     vline(S.targetX,true,'#39ff6a',2,true); vline(S.targetX+sgn*26,true,'#39ff6a',2,true);
     vline(p[1].x,false,'#39ff6a',3);
     vline(face.x+face.w/2,false,'rgba(234,220,241,.5)',1);
+    /* 선을 넘은 뒤 '그대로 유지' 막대. 2.9초를 아무 표시 없이 기다리게 하면
+       멈춘 줄 알고 고개를 돌려버려서 유지가 처음부터 다시 시작됩니다. */
+    if(S.hold>0){
+      const r=Math.min(1,S.hold/CFG.turnHoldMs), bw=340, bx=(MW-bw)/2;
+      const by=Math.min(face.y+face.h+72, MH-96);
+      mctx.save();
+      mctx.fillStyle='rgba(10,7,13,.62)'; mctx.fillRect(bx-14,by-44,bw+28,76);
+      mctx.fillStyle='#39ff6a'; mctx.font='700 26px Pretendard, sans-serif'; mctx.textAlign='center';
+      mctx.fillText('그대로 유지', MW/2, by-14);
+      mctx.strokeStyle='#39ff6a'; mctx.lineWidth=2; mctx.strokeRect(bx,by,bw,16);
+      mctx.fillRect(bx+3,by+3,(bw-6)*r,10);
+      mctx.restore();
+    }
   }
   if(thermal&&(S.state==='final'||(S.state==='result'&&!S.shown))){   // 촬영 + 판독 중
     cropZoom(thermCv,bbox(p,[33,133,159,145,263,362,386,374,70,300],8),150,30,420,120);
@@ -3222,7 +3235,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-736751';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-f9d7af';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
