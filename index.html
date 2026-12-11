@@ -59,6 +59,7 @@
          transition:transform .6s cubic-bezier(.4,0,.2,1);transform-origin:50% 50%}
   #main{width:720px;height:960px;display:block}
   #data{left:352px;top:316px;font:400 14px/1.45 var(--mono);color:var(--green);white-space:pre;pointer-events:none;
+        transition:left .6s cubic-bezier(.4,0,.2,1),top .6s cubic-bezier(.4,0,.2,1);
         text-shadow:0 0 4px #000}
 
   /* 왼쪽 기둥 — 미니 화면 두 개 */
@@ -106,6 +107,9 @@
   #app.cam-big #gtitle{opacity:0}
   /* 큰 카메라가 0.9배로 줄면 실제로 보이는 테두리가 348~1212 입니다.
      미니 둘의 위·아래를 그 선에 정확히 맞춥니다. */
+  /* 카메라가 0.9배로 줄면 테두리가 372~1020 / 348~1212 로 들어옵니다.
+     초록 수치는 고정 좌표라 그대로 두면 테두리 밖으로 삐져나옵니다. 안쪽으로 같이 옮깁니다. */
+  #app.cam-big #data{left:388px;top:364px}
   #app.cam-big #thumbA{left:24px;top:348px;width:288px;height:384px}
   #app.cam-big #capA{left:24px;top:738px;width:288px}
   #app.cam-big #thumbB{left:24px;top:791px;width:288px;height:384px}
@@ -548,7 +552,7 @@
         vertical-align:-3px;animation:blink 1s steps(1) infinite}
   @keyframes blink{50%{opacity:0}}
   /* 시작 버튼 — 황동판에 전구를 박은 느낌. 네온이 아니라 금속이라 싸 보이지 않습니다 */
-  #boot button{position:relative;overflow:hidden;margin-top:20px;width:660px;padding:24px 0 22px;
+  #boot button{position:relative;overflow:hidden;margin-top:auto;width:660px;padding:24px 0 22px;
         border:0;border-radius:6px;cursor:pointer;color:#2a1c05;
         display:flex;flex-direction:column;align-items:center;gap:8px;
         background:linear-gradient(180deg,#fdf3cf 0%,#f3e0a4 10%,#e9c96e 26%,#c99a2f 54%,#8f6a1b 84%,#6b4e11 100%);
@@ -577,7 +581,10 @@
         text-shadow:0 1px 0 rgba(255,255,255,.5)}
   #boot button i{position:relative;z-index:1;font:400 16px var(--mono);font-style:normal;
         letter-spacing:7px;color:rgba(42,28,5,.68)}
-  #boot #bootmsg{margin-top:16px;font-size:18px;color:var(--dim);min-height:24px;text-align:center}
+  /* 로딩 상태줄. height:0 이라 레이아웃 자리를 먹지 않습니다.
+     자리를 먹으면 그만큼 버튼이 위로 밀려 가운데가 어긋납니다. */
+  #boot #bootmsg{margin:0;height:0;overflow:visible;position:relative;top:12px;
+        font-size:18px;color:var(--dim);text-align:center}
   /* 개인정보 안내 — 시작 버튼 바로 아래. 누르기 전에 읽히는 자리입니다 */
   /* 남는 세로 공간을 안내문 '위'로 몰아, 안내문이 아래로 내려오게 합니다.
      아래 여백 14px 는 꼬리말이 선에서 떨어진 간격과 같은 값입니다. */
@@ -1132,7 +1139,8 @@ const setHL=(h,sub,pct)=>{
    소리를 끄면(M 키 / ?nosound) 같이 꺼집니다. */
 const STEPV={}, STEPSRC={front:'정면을 봐주세요', right:'고개를 오른쪽으로 돌려주세요',
                         left:'이번엔 왼쪽으로 돌려주세요', done:'좋아요. 다시 정면을 봐주세요',
-                        final:'곧 마지막 촬영이에요. 그대로 있어 주세요'};
+                        final:'곧 마지막 촬영이에요. 그대로 있어 주세요',
+                        scan:'촬영 완료. 지금부터 관상을 판독합니다'};
 let stepCur=null;
 for(const k in STEPSRC){
   const a=new Audio(`voice/step-${k}.mp3`);
@@ -1214,7 +1222,7 @@ function go(st){
     camMode('big'); SND.ready2(); sayStep('final');}
   // 결과 단계는 두 박자: 먼저 '판독 중'으로 뜸을 들이고(analyzeMs), 그다음 결과를 띄웁니다
   if(st==='result'){setHL(HL('촬영 완료','관상 판독 중…'),'ANALYZING YOUR FACE',95);
-    camMode('scan'); scanLog(true); SND.analyze();}
+    camMode('scan'); scanLog(true); SND.analyze(); sayStep('scan');}
 }
 function nextReportNo(){const d=new Date();const ymd=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
   let n=1; try{const k='gs_'+ymd; n=(+localStorage.getItem(k)||0)+1; localStorage.setItem(k,n);}catch(e){}
@@ -2874,7 +2882,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-5b688b';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-85f15d';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
