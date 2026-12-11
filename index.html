@@ -103,8 +103,9 @@
   #result .minicap{font:400 19px var(--mono);color:var(--dim);margin-top:-8px}
   /* 오늘의 추천 */
   #result .rec{border-top:3px solid var(--line);padding-top:22px;display:flex;gap:26px;align-items:center}
-  #result .rpic{flex:none;width:186px;height:186px}
-  #result .rpic.book{width:150px;height:205px}
+  /* 그림 칸 폭을 같게 맞춰야 오른쪽 글 시작선이 일치합니다 */
+  #result .rpic{flex:none;width:180px;height:180px;object-fit:contain}
+  #result .rpic.book{width:180px;height:246px}
   #result .rtext{flex:1;min-width:0}
   #result .rlabel{font:700 32px var(--sans);color:var(--oh);letter-spacing:1px}
   #result .rec b{display:block;font-size:50px;font-weight:800;letter-spacing:-2px;line-height:1.2;margin:8px 0 4px}
@@ -1085,8 +1086,12 @@ function browserSpeak(text){
   if(!window.speechSynthesis) return;
   try{
     const u=new SpeechSynthesisUtterance(text);
-    u.lang='ko-KR'; u.rate=0.9; u.pitch=0.75; u.volume=1;   // 낮게 깔아 남성에 가깝게
-    const v=pickVoice(); if(v) u.voice=v;
+    // 아이폰·윈도우 기본 한국어 음성은 여성뿐입니다. 남성 음성이 없으면 최대한 낮게 깔아 씁니다.
+    // 제대로 된 남성 목소리는 voice/last-NN.mp3 를 넣어야 납니다.
+    const v=pickVoice();
+    const male=v && /injoon|인준|안국|male|남/i.test(v.name);
+    u.lang='ko-KR'; u.rate=0.88; u.pitch=male?0.95:0.5; u.volume=1;
+    if(v) u.voice=v;
     speechSynthesis.speak(u);
   }catch(e){ console.error('음성 재생 실패:',e); }
 }
