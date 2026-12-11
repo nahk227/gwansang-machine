@@ -377,6 +377,8 @@
                    font-weight:700;border-radius:40px}
   .rdoc .note{font-size:28px;font-weight:700;text-align:center;color:var(--dim)}
   .rdoc .note.s{font-size:19px;font-weight:400;color:var(--dim);line-height:1.5}
+  /* 연락처와 아래 점 사이 한가운데로 내립니다 (위 18 / 아래 117 로 치우쳐 있었습니다) */
+  .rdoc .note.s{margin-top:62px}
   /* ---------- 공유 링크로 들어온 사람이 보는 화면 ---------- */
   /* 공유받은 사람은 폰으로 봅니다. 키오스크의 1080×1920 고정 화면 대신
      폭에 맞춰 줄이고 세로로 스크롤하는 '긴 문서'로 보여줍니다.
@@ -1827,7 +1829,7 @@ function buildPages(R){
    <div class="rec"><img class="rpic book" src="${bookPic(R.book.t,R.book.a,R.color,'#8a7a93')}"><div class="rtext">
      <div class="rlabel">오늘의 책</div><b>《${R.book.t}》</b> <em>${R.book.a}</em>
      <p>${R.bookWhy}</p></div></div>
-   <div class="reccap wide">추천은 측정값에서 뽑습니다. 다시 재면 또 다른 것이 나옵니다.</div>
+   <div class="reccap wide">오늘의 음식과 책 추천은 측정값에서 뽑습니다.</div>
    <button id="sharebtn">
      <svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2304,7 +2306,7 @@ function layout(x){
   G(TIGHT);
   T(R.bookWhy,{f:`400 ${SM}px ${SANS}`,c:DIM,a:'center',lh:40});
   G(BLK);
-  T('추천은 측정값에서 뽑습니다. 다시 재면 또 다른 것이 나옵니다.',{f:`400 ${SM}px ${SANS}`,c:DIM,a:'center'});
+  T('오늘의 음식과 책 추천은 측정값에서 뽑습니다.',{f:`400 ${SM}px ${SANS}`,c:DIM,a:'center'});
 
   /* 꼬리말 */
   SEP();
@@ -3235,7 +3237,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-f9d7af';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-53cf77';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
