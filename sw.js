@@ -6,7 +6,7 @@
 
 /* 이 줄은 올릴 때 deploy.py 가 바꿔 씁니다. 값이 바뀌면 저장소가 새로 만들어지고
    예전에 저장해둔 낡은 파일은 통째로 지워집니다 — 사람이 캐시를 비울 일이 없습니다. */
-const V = 'gwansang-261211-775bc3';
+const V = 'gwansang-261211-4efd27';
 const CORE = [
   './', './index.html', './og.png',
   './voice/attract-line.mp3', './voice/attract-laugh.mp3',
