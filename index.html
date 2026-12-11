@@ -80,22 +80,7 @@
   #guide{left:24px;top:300px;width:288px;height:404px;opacity:0;pointer-events:none;
          transition:opacity .45s, transform .45s;transform:scale(.96)}
   #guide.on{opacity:1;transform:scale(1)}
-  #guide .gflip,#guide .gturn{transform-box:view-box}
-  #guide.dir-r .gflip{transform:scaleX(-1);transform-origin:150px 0}
-  /* 3/4 옆모습 그림은 돌리기 안내에만 씁니다. 정면 안내에는 정면 얼굴을 따로 그립니다. */
-  #guide .ghead-front{display:none}
-  #guide.dir-f .ghead-front{display:block}
-  #guide.dir-f .gturn{display:none}
-  /* 고개가 실제로 돌아가는 것처럼 — 가로로 눌리면서 돌아갔다 돌아옵니다 */
-  #guide.dir-r .gturn,#guide.dir-l .gturn{transform-origin:150px 200px;
-        animation:gTurn 2.8s cubic-bezier(.45,0,.3,1) infinite}
-  @keyframes gTurn{0%,10%{transform:translateX(0) scaleX(1)}
-                   45%,72%{transform:translateX(-16px) scaleX(.8)}
-                   100%{transform:translateX(0) scaleX(1)}}
-  #guide.dir-f .garrow{display:none}   /* 정면 안내에는 화살표가 없습니다 */
-  #guide .garrow{animation:guideArrow 1.5s ease-in-out infinite}
-  @keyframes guideArrow{0%,100%{opacity:.45;transform:translateX(0)}
-                        50%{opacity:1;transform:translateX(-10px)}}
+  /* 그림은 전부 캔버스에 그립니다 (아래 GHEAD). 돌아가는 것도 CSS 가 아니라 진짜 3차원 회전입니다 */
   /* 안내 기둥 제목 */
   #gtitle{left:24px;top:262px;width:288px;font:400 15px var(--mono);color:var(--green);
           letter-spacing:3px;opacity:0;transition:opacity .45s}
@@ -275,13 +260,14 @@
   #statbox button.dl.alt{background:transparent;color:var(--green)}
   #statbox button.dl:active{opacity:.7}
   /* 관리자 막대 — 네 모서리를 순서대로 눌러야 나옵니다 (관람객은 열 수 없습니다) */
-  #adminbar{display:none;left:0;right:0;bottom:0;padding:16px 28px;background:#1b1424;
-        border-top:2px solid var(--green);z-index:21;align-items:center;gap:12px}
+  #adminbar{display:none;left:0;right:0;bottom:0;padding:14px 24px;background:#1b1424;
+        border-top:2px solid var(--green);z-index:21;align-items:center;gap:10px;
+        flex-wrap:nowrap;white-space:nowrap}
   #adminbar.on{display:flex}
-  #adminbar b{font:800 22px var(--sans);color:var(--green);margin-right:6px}
-  #adminbar span{font:400 17px var(--mono);color:var(--dim);margin-right:auto}
-  #adminbar button{padding:12px 20px;border:1px solid var(--line);background:#241c2e;color:var(--ink);
-        border-radius:4px;font:700 20px var(--sans);cursor:pointer}
+  #adminbar b{font:800 21px var(--sans);color:var(--green);margin-right:4px;white-space:nowrap}
+  #adminbar span{font:400 16px var(--mono);color:var(--dim);margin-right:auto;white-space:nowrap}
+  #adminbar button{padding:11px 15px;border:1px solid var(--line);background:#241c2e;color:var(--ink);
+        border-radius:4px;font:700 19px var(--sans);cursor:pointer;white-space:nowrap;flex:0 0 auto}
   #adminbar button.lock{border-color:var(--green);color:var(--green)}
   /* 오류·복구 안내 막대 */
   #errbar{display:none;left:0;right:0;top:0;padding:18px 40px;background:#8b2230;color:#fff;
@@ -648,57 +634,8 @@
   <canvas id="thumbB" class="abs thumb" width="180" height="240"></canvas>
   <div id="capB" class="abs cap">안색·기색 분석<br>COMPLEXION</div>
 
-  <svg id="guide" class="abs" viewBox="0 0 300 420">
-    <defs><marker id="gah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto">
-      <path d="M0 0 L10 5 L0 10 z" fill="#39ff6a"/></marker></defs>
-    <rect x="6" y="6" width="288" height="408" rx="10" fill="rgba(20,16,24,.78)" stroke="#5b4d63"/>
-    <g class="gflip"><g class="gturn">
-    <!-- 머리 격자 (안쪽 구조) -->
-    <g fill="none" stroke="#8a7a93" stroke-width="1.2" opacity=".85">
-      <path d="M152 52 C128 92 120 160 124 214 C127 256 136 286 146 302"/>
-      <path d="M152 52 C162 96 166 170 168 220 C170 258 172 282 176 294"/>
-      <path d="M152 52 C196 92 212 150 214 206 C215 240 214 258 210 272"/>
-      <path d="M88 126 C120 112 176 110 222 128"/>
-      <path d="M86 170 C118 156 180 158 232 176"/>
-      <path d="M90 214 C120 206 180 212 228 222"/>
-      <path d="M100 256 C126 254 176 262 212 262"/></g>
-    <!-- 머리 바깥선과 이목구비 -->
-    <g fill="none" stroke="#eadcf1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M152 52 C112 54 86 86 84 130 C83 152 88 160 86 170 C84 182 74 196 72 206
-               C70 216 84 220 88 226 C92 232 88 240 90 246 C92 254 100 254 104 258
-               C108 262 104 272 108 280 C113 290 128 300 146 302 C172 305 196 292 210 272
-               C226 249 236 214 236 176 C236 104 200 50 152 52 Z"/>
-      <path d="M96 158 C106 150 122 148 134 152"/><path d="M168 152 C180 150 194 152 202 158"/>
-      <path d="M100 172 C110 164 128 164 136 174 C126 182 108 182 100 172 Z"/>
-      <path d="M172 174 C180 166 196 166 204 174 C196 182 180 182 172 174 Z"/>
-      <path d="M136 156 C132 176 128 192 122 202 C118 208 124 212 130 212"/>
-      <path d="M112 214 C120 220 136 220 144 212"/>
-      <path d="M96 242 C112 236 140 238 152 244 C140 252 112 252 96 242 Z"/>
-      <path d="M96 196 C116 206 140 208 160 200" opacity=".7"/>
-      <path d="M110 280 C140 292 176 288 200 272" opacity=".7"/>
-      <path d="M214 170 C226 166 232 180 228 192 C224 204 214 206 210 200"/>
-      <path d="M118 292 L116 342 M186 282 L190 342"/>
-      <path d="M60 404 C72 356 100 342 116 342 L190 342 C208 344 234 358 246 404"/>
-      <path d="M116 342 C136 362 170 362 190 342" opacity=".7"/></g>
-    <!-- 고개 돌리는 방향 -->
-    <g class="garrow" fill="none" stroke="#39ff6a" stroke-width="4" stroke-linecap="round" marker-end="url(#gah)">
-      <path d="M92 198 C120 186 160 184 196 196"/>
-      <path d="M94 216 C122 204 162 202 198 214"/>
-      <path d="M96 234 C124 222 164 220 200 232"/></g>
-    </g></g>
-    <g class="ghead-front" fill="none" stroke="#eadcf1" stroke-width="2.2"
-       stroke-linecap="round" transform="translate(-4,10) scale(0.70)">
-      <path d="M220 62c-70 0-98 58-98 138 0 120 36 242 98 292 62-50 98-172 98-292 0-80-28-138-98-138Z"/>
-      <path d="M150 198h52M238 198h52" stroke-width="2.6"/>
-      <path d="M150 232q22-17 44 0-22 15-44 0ZM246 232q22-17 44 0-22 15-44 0Z"/>
-      <path d="M220 214v96M220 310q-20 16-38 10M220 310q20 16 38 10"/>
-      <path d="M182 392q38-18 76 0-38 20-76 0Z"/>
-      <path d="M122 200v100M318 200v100" opacity=".4"/>
-      <path d="M220 62v430" opacity=".25" stroke-dasharray="6 7"/>
-    </g>
-    <text class="gtxt" x="150" y="394" text-anchor="middle" font-family="JetBrains Mono, monospace"
-          font-size="19" fill="#39ff6a">TURN YOUR HEAD</text>
-  </svg>
+  <!-- 고개 안내 두상 — 진짜 3차원 좌표를 돌려 그립니다 (아래 GHEAD) -->
+  <canvas id="guide" class="abs" width="576" height="808"></canvas>
   <div id="gtitle" class="abs mono"></div>
   <div id="scanlog" class="abs"></div>
   <div id="mpanel" class="abs"></div>
@@ -1128,7 +1065,7 @@ function shade(src,dst,pal,contrast,bias=0){
 
 /* ================= 상태 ================= */
 const S={state:'boot',t0:0,last:0,lastFace:0,hold:0,targetX:0,samples:[],frames:0,jitter:0,prev:null,
-         conf:new Array(240).fill(0),confN:0,confT:0,latency:0,debug:false,pts:null,reading:null,snap:null,rno:'',
+         conf:new Array(240).fill(0),confN:0,confT:0,latency:0,debug:false,pts:null,snapPts:null,reading:null,snap:null,rno:'',
          sfxT:0,sfxOk:false,sfxN:0,shown:false,pages:[],page:0,lastTouch:0,prev:null};
 const ST_ORDER=['front','right','left','final','result'];
 /* 분위기용 한마디(flav) 위에, 지금 해야 할 일(act)을 크게 얹습니다 */
@@ -1167,15 +1104,161 @@ function sayStep(k){
   try{ a.currentTime=0; a.play().catch(()=>{}); }catch(e){}
 }
 function stopStep(){ try{ if(stepCur){stepCur.pause(); stepCur.currentTime=0; stepCur=null;} }catch(e){} }
+/* 결과 도장이 찍히는 순간의 한마디 — 등급마다 다릅니다.
+   같은 말을 200번 들으면 운영하는 사람이 먼저 지칩니다. */
+const RESV={}, RESSRC={plain:'판독 끝났습니다. 이거 제법인데요?',
+                       noble:'오. 이건 흔치 않은데요. 귀인의 상입니다',
+                       king:'어찌 왕이 될 상인가. 오늘 진짜 나왔습니다'};
+for(const k in RESSRC){
+  const a=new Audio(`voice/res-${k}.mp3`);
+  a.preload='auto'; a.volume=Math.min(1,CFG.volume*1.7);
+  RESV[k]=a;
+}
+function sayRes(R){
+  if(!CFG.voice||!SND.on) return;
+  const k = R.rare ? (R.rare.mark==='王'?'king':'noble') : 'plain';
+  const a=RESV[k]; if(!a) return;
+  try{ if(stepCur){ stepCur.pause(); stepCur.currentTime=0; } }catch(e){}
+  stepCur=a;
+  try{ a.currentTime=0; a.play().catch(()=>{}); }catch(e){}
+}
+/* ===== 안내 두상 — 저폴리 와이어프레임 =====
+   평면 그림을 좌우로 뒤집던 방식은 버렸습니다. 점마다 앞뒤(z) 값을 주고 Y축으로 실제로 돌립니다.
+   그래서 정면이면 정면을, 오른쪽이면 진짜 오른쪽을 봅니다. 좌표는 x 오른쪽 · y 위 · z 앞. */
+const GHEAD=(()=>{
+  const P=[], I={};
+  const put=(n,x,y,z)=>{ I[n]=P.length; P.push([x,y,z]); };
+  const sym=(n,x,y,z)=>{ put(n,x,y,z); put('-'+n,-x,y,z); };   // 오른쪽만 적고 왼쪽은 거울처럼
+  // 얼굴 한복판 (좌우가 없는 점)
+  put('crown',0,.645,-.01);put('topF',0,.605,.17);  put('topB',0,.595,-.19);
+  put('fhT',0,.52,.22);    put('fhB',0,.31,.33);
+  put('glab',0,.20,.33);   put('brdg',0,.10,.35);   put('ntip',0,-.02,.47);
+  put('nbase',0,-.09,.34); put('lipT',0,-.17,.34);  put('lipB',0,-.24,.33);
+  put('chinT',0,-.33,.33); put('chin',0,-.48,.27);
+  put('backT',0,.52,-.26); put('back',0,.18,-.45);  put('nape',0,-.18,-.36);
+  put('nkF',0,-.58,.17);   put('nkB',0,-.58,-.25);
+  put('shF',0,-.74,.31);   put('shB',0,-.74,-.35);
+  put('bsF',0,-.95,.31);   put('bsB',0,-.95,-.35);
+  // 오른쪽 절반 (왼쪽은 자동으로 생깁니다)
+  sym('topS',.19,.585,-.01);sym('crwS',.27,.545,-.02);sym('fhS',.25,.455,.21);
+  sym('tmpT',.30,.40,.18);
+  sym('sdT',.33,.44,-.20);  sym('bkS',.26,.40,-.34);  sym('bkM',.30,.12,-.41);
+  sym('brwI',.10,.23,.32);  sym('brwM',.21,.25,.26);  sym('brwO',.30,.22,.10);
+  sym('tmp',.35,.26,-.06);
+  sym('eyI',.085,.145,.305);sym('eyT',.175,.175,.285);
+  sym('eyO',.255,.135,.215);sym('eyB',.17,.105,.29);
+  sym('nsd',.065,.02,.33);  sym('nwg',.095,-.075,.355);
+  sym('chkT',.325,.06,.10); sym('chkM',.25,-.06,.245);
+  sym('earT',.325,.16,-.14);sym('earF',.33,.02,-.10);
+  sym('earB',.355,.06,-.22);sym('earL',.315,-.06,-.16);
+  sym('sdB',.335,-.04,-.26);
+  sym('jawA',.30,-.22,-.16);sym('jawM',.235,-.33,.10);
+  sym('mthC',.105,-.21,.305);sym('chnS',.125,-.44,.265);
+  sym('npS',.165,-.20,-.30);
+  sym('nkFs',.135,-.56,.12);sym('nkBs',.165,-.56,-.20);
+  sym('shO',.60,-.84,-.04); sym('shFs',.26,-.76,.26);  sym('shBs',.26,-.76,-.30);
+  sym('bsO',.62,-.95,-.04); sym('bsFs',.28,-.95,.26);  sym('bsBs',.28,-.95,-.30);
+  // 선 잇기 — 오른쪽 점이 끼어 있으면 왼쪽 짝도 같이 이어집니다
+  const E=[];
+  const link=(...n)=>{ for(let i=0;i<n.length-1;i++){
+    const a=n[i], b=n[i+1]; E.push([I[a],I[b]]);
+    const ma=('-'+a in I)?'-'+a:a, mb=('-'+b in I)?'-'+b:b;
+    if(ma!==a||mb!==b) E.push([I[ma],I[mb]]);
+  }};
+  link('crown','topF','topS','topB','crown');                     // 정수리는 뾰족한 점이 아니라 각진 뚜껑
+  link('crown','topS');
+  link('topF','fhT','fhB','glab','brdg','ntip','nbase','lipT','lipB','chinT','chin');  // 옆에서 본 정중선
+  link('topB','backT','back','nape');                                                  // 뒤통수
+  link('topS','crwS','sdT','bkS','backT');  link('topS','fhS','tmpT','tmp','sdT');
+  link('fhT','fhS'); link('fhB','tmpT'); link('fhB','brwM');
+  link('glab','brwI','brwM','brwO','tmp','earT');  link('brwO','tmpT');
+  link('brwI','eyI','eyT','eyO','eyB','eyI');  link('brwM','eyT'); link('brwO','eyO');
+  link('nsd','nwg'); link('brdg','nsd'); link('ntip','nwg'); link('nbase','nwg');
+  link('eyB','chkM'); link('eyO','chkT'); link('chkT','chkM','jawM');
+  link('chkT','earF'); link('chkT','brwO'); link('nwg','chkM');
+  link('lipT','mthC','lipB'); link('nbase','mthC'); link('chkM','mthC');
+  link('mthC','chnS','chin'); link('chinT','chnS'); link('chnS','jawM');
+  link('earT','earB','earL','earF','earT'); link('tmp','earT');
+  link('earL','jawA'); link('earB','sdB','jawA'); link('bkM','sdB');
+  link('bkS','bkM'); link('back','bkM'); link('jawA','npS','nape'); link('npS','bkM');
+  link('jawA','jawM');
+  link('jawM','nkFs'); link('jawA','nkBs'); link('chin','nkF'); link('nape','nkB');
+  link('nkF','nkFs','nkBs','nkB');                                   // 목
+  link('nkFs','shFs'); link('nkBs','shBs'); link('nkF','shF'); link('nkB','shB');
+  link('shF','shFs','shO','shBs','shB');                             // 어깨
+  link('shF','bsF'); link('shFs','bsFs'); link('shO','bsO'); link('shBs','bsBs'); link('shB','bsB');
+  link('bsF','bsFs','bsO','bsBs','bsB');
+  return {P,E};
+})();
+const GD={mode:'',yaw:0,want:0,raf:0};
+function grr(g,x,y,w,h,r){
+  if(g.roundRect){ g.roundRect(x,y,w,h,r); return; }
+  g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r);
+  g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath();
+}
+function gDraw(){
+  const cv=$('guide'); if(!cv||!cv.getContext) return;
+  const g=cv.getContext('2d'), W=288, H=404, t=performance.now();
+  GD.yaw += (GD.want-GD.yaw)*0.11;                        // 목표 각도까지 스르륵 돌아갑니다
+  const yaw=GD.yaw+Math.sin(t/1500)*0.028,                // 가만히 있어도 미세하게 숨을 쉽니다
+        pitch=-0.07+Math.sin(t/2100)*0.012;
+  g.setTransform(2,0,0,2,0,0);
+  g.clearRect(0,0,W,H);
+  g.beginPath(); grr(g,1,1,W-2,H-2,10);
+  g.fillStyle='rgba(20,16,24,.78)'; g.fill();
+  g.strokeStyle='#5b4d63'; g.lineWidth=1; g.stroke();
+  // 3차원 점을 화면 좌표로 (가까울수록 커지게 살짝 원근)
+  const cx=144, cy=170, S=162, cw=Math.cos(yaw), sw=Math.sin(yaw),
+        cp=Math.cos(pitch), sp=Math.sin(pitch), pt=[];
+  let zmin=1e9, zmax=-1e9;
+  for(const p of GHEAD.P){
+    const x=p[0]*cw+p[2]*sw, z0=-p[0]*sw+p[2]*cw;
+    const y=p[1]*cp-z0*sp,   z=p[1]*sp+z0*cp;
+    const k=2.8/(2.8-z);
+    pt.push([cx+x*S*k, cy-y*S*k, z]);
+    if(z<zmin)zmin=z; if(z>zmax)zmax=z;
+  }
+  // 뒤쪽 선부터 그려야 앞쪽 면이 위로 올라옵니다
+  const es=GHEAD.E.map(e=>[e,(pt[e[0]][2]+pt[e[1]][2])/2]).sort((a,b)=>a[1]-b[1]);
+  const span=(zmax-zmin)||1;
+  g.lineCap='round';
+  for(const [e,z] of es){
+    const u=(z-zmin)/span;                                // 0 뒤쪽 … 1 앞쪽
+    g.strokeStyle='rgba(234,220,241,'+(0.2+0.8*u).toFixed(3)+')';
+    g.lineWidth=1+1.4*u;
+    g.beginPath(); g.moveTo(pt[e[0]][0],pt[e[0]][1]); g.lineTo(pt[e[1]][0],pt[e[1]][1]); g.stroke();
+  }
+  // 돌리라는 화살표 — 돌릴 방향으로 흘러갑니다
+  if(GD.mode==='r'||GD.mode==='l'){
+    const d=GD.mode==='r'?1:-1, pulse=0.62+0.38*(0.5+0.5*Math.sin(t/620));
+    g.save(); g.strokeStyle='#39ff6a'; g.fillStyle='#39ff6a';
+    g.shadowColor='#39ff6a'; g.shadowBlur=10; g.globalAlpha=pulse; g.lineWidth=3.4;
+    [158,180,201].forEach((y,i)=>{
+      const x0=cx-d*92, x1=cx+d*70;
+      g.setLineDash([15,11]); g.lineDashOffset=-((t/22)+i*9)%26;
+      g.beginPath(); g.moveTo(x0,y); g.quadraticCurveTo(cx-d*6,y-9,x1,y); g.stroke();
+      g.setLineDash([]);
+      g.beginPath(); g.moveTo(x1+d*11,y-1.5); g.lineTo(x1-d*5,y-9); g.lineTo(x1-d*5,y+6); g.closePath(); g.fill();
+    });
+    g.restore();
+  }
+  g.fillStyle='#39ff6a'; g.textAlign='center';
+  g.font="19px 'JetBrains Mono', ui-monospace, monospace";
+  g.fillText(GD.mode==='f'?'LOOK STRAIGHT':'TURN YOUR HEAD',144,376);
+}
+function gStart(){ if(GD.raf) return;
+  const tick=()=>{ GD.raf=requestAnimationFrame(tick); gDraw(); }; tick(); }
+function gStop(){ if(GD.raf){ cancelAnimationFrame(GD.raf); GD.raf=0; } }
 function guideMode(m){
   const g=$('guide'), t=$('gtitle');
   if(!g||!t) return;
-  if(!m){ g.setAttribute('class','abs'); t.setAttribute('class','abs mono'); return; }
+  GD.mode=m||'';
+  GD.want = m==='r' ? 0.72 : m==='l' ? -0.72 : 0;         // 약 41도
+  if(!m){ g.setAttribute('class','abs'); t.setAttribute('class','abs mono'); gStop(); return; }
   g.setAttribute('class','abs on dir-'+m);
-  const tx=g.querySelector('.gtxt');
-  if(tx) tx.textContent = m==='f' ? 'LOOK STRAIGHT' : 'TURN YOUR HEAD';
   t.setAttribute('class','abs mono on');
   t.textContent = m==='f' ? '이렇게 서 주세요' : '이렇게 돌려 주세요';
+  gStart();
 }
 /* 카메라 크기 연출
    '' 보통 · 'small' 미니 화면을 줄여 안내에 눈이 가게 · 'big' 가운데가 물러나고 미니가 커짐 */
@@ -1470,6 +1553,7 @@ function showResult(){
     SND.stamp();
     if(R.rare) SND.fanfareRare();   // 왕·귀인이면 징이 울립니다
     $('result').classList.add('shake'); setTimeout(()=>$('result').classList.remove('shake'),280);
+    setTimeout(()=>sayRes(R),620);  // 도장 소리가 가라앉은 뒤 한마디
   },200);
   buildReceipt(R);                                 // 프린터를 달면 그대로 인쇄됩니다
   if(CFG.print){ setTimeout(()=>SND.printer(),950); setTimeout(()=>window.print(),1500); }
@@ -1652,6 +1736,84 @@ function showPage(n){
   setHL(n===0?'판독 완료.':'판독서를 읽어주세요.',
         n===0?'READING COMPLETE':`YOUR REPORT — ${n} / ${S.pages.length-1}`, 100);
 }
+/* ===== 영수증 맨 아래 얼굴 기록 =====
+   전시장에서 본 영수증처럼, 메인 사진 옆에 눈·코·입을 따로 확대해 붙이고
+   얼굴 선화와 판독 유형을 같이 찍습니다. 감열 프린터라 전부 흑백 점으로 나갑니다. */
+function faceDossier(R){
+  const p=S.snapPts||S.pts;           // 셔터를 누른 그 순간의 얼굴 점이어야 사진과 딱 맞습니다
+  if(!S.snap||!p) return '';
+  CW=560, CH=710, k=W/MW;        // k · 화면 좌표(720×960) → 사진 좌표(180×240)
+  const c=Object.assign(document.createElement('canvas'),{width:CW,height:CH});
+  const x=c.getContext('2d');
+  x.fillStyle='#fff'; x.fillRect(0,0,CW,CH);
+  // 흑백 디더 사진을 한 장 만들어 두고 필요한 자리를 잘라 씁니다
+  const src=Object.assign(document.createElement('canvas'),{width:W,height:H});
+  const sc=src.getContext('2d'), im=sc.createImageData(W,H);
+  shade(S.snap,im,PAL_BW,1.6,0.05); sc.putImageData(im,0,0);
+  x.imageSmoothingEnabled=false;
+  const mono=(t,px,py,sz)=>{ x.fillStyle='#000'; x.textAlign='left';
+    x.font=(sz||12)+'px "JetBrains Mono", ui-monospace, monospace'; x.fillText(t,px,py); };
+  const crop=(ids,pad,dx,dy,dw,dh,label)=>{
+    const b=bbox(p,ids,pad);
+    x.drawImage(src,b.x*k,b.y*k,b.w*k,b.h*k,dx,dy,dw,dh);
+    x.strokeStyle='#000'; x.lineWidth=1; x.strokeRect(dx+.5,dy+.5,dw-1,dh-1);
+    if(label) mono(label,dx,dy+dh+13,11);
+  };
+  const val=key=>{ const l=(R.lines||[]).find(v=>v.k===key); return l?l.v.toFixed(3):'—'; };
+  // 윗줄 — 눈 확대와 판독 기록
+  crop([33,133,159,145,263,362,386,374,70,300],8, 10,24,258,92,'EYES  눈');
+  mono('REPORT NO '+(S.rno||'—'),286,42,13);
+  mono('FRAMES    '+(S.samples?S.samples.length:0),286,64,13);
+  mono('SCORE     '+R.score,286,86,13);
+  mono('OHAENG    '+R.topOh.n+' / '+R.topSam.n,286,108,13);
+  // 가운데 — 얼굴 전체
+  const fb=bbox(p,[10,152,234,454],26);
+  x.drawImage(src,fb.x*k,fb.y*k,fb.w*k,fb.h*k,165,152,230,298);
+  x.strokeStyle='#000'; x.lineWidth=1; x.strokeRect(165.5,152.5,229,297);
+  x.setLineDash([3,4]);
+  x.beginPath(); x.moveTo(280,146); x.lineTo(280,456); x.stroke();   // 정중선
+  x.beginPath(); x.moveTo(158,301); x.lineTo(402,301); x.stroke();
+  x.setLineDash([]);
+  // 양옆 실측값 (위 표와 같은 숫자입니다)
+  mono('얼굴형  '+val('ratio'),10,176,12);
+  mono('이마    '+val('forehead'),10,200,12);
+  mono('턱      '+val('lower'),10,224,12);
+  mono('미간    '+val('eyeGap'),10,248,12);
+  mono('코  '+val('nose'),410,176,12);
+  mono('입  '+val('mouth'),410,200,12);
+  mono('턱폭 '+val('jaw'),410,224,12);
+  mono('눈  '+val('eye'),410,248,12);
+  // 아랫줄 — 코 · 입 · 얼굴 선화
+  crop([6,98,327,2,1],12,        10,486,150,146,'NOSE  코');
+  crop([61,291,0,17],12,        175,486,150,146,'MOUTH 입');
+  const dx=340,dy=486,dw=210,dh=146;
+  x.strokeStyle='#000'; x.lineWidth=1; x.strokeRect(dx+.5,dy+.5,dw-1,dh-1);
+  try{
+    const b=bbox(p,[...Array(468).keys()],0), sl=Math.min((dw-18)/b.w,(dh-18)/b.h),
+          ox=dx+(dw-b.w*sl)/2, oy=dy+(dh-b.h*sl)/2,
+          P=(i)=>[ox+(p[i].x-b.x)*sl, oy+(p[i].y-b.y)*sl];
+    x.beginPath(); x.lineWidth=1.1;
+    for(const set of [FaceLandmarker.FACE_LANDMARKS_FACE_OVAL,FaceLandmarker.FACE_LANDMARKS_LEFT_EYE,
+                      FaceLandmarker.FACE_LANDMARKS_RIGHT_EYE,FaceLandmarker.FACE_LANDMARKS_LEFT_EYEBROW,
+                      FaceLandmarker.FACE_LANDMARKS_RIGHT_EYEBROW,FaceLandmarker.FACE_LANDMARKS_LIPS])
+      for(const {start,end} of set){ const a=P(start), e=P(end); x.moveTo(a[0],a[1]); x.lineTo(e[0],e[1]); }
+    for(const run of [[6,197,195,5,4,1],[98,97,2,326,327]]){     // 코는 따로 그려 줍니다
+      run.forEach((i,n)=>{ const q=P(i); n?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); });
+    }
+    x.stroke();
+  }catch(e){ console.error('얼굴 선화 실패:',e); }
+  mono('FACE LINE  얼굴선',dx,dy+dh+13,11);
+  // 맨 아래 — 판독 유형
+  x.strokeStyle='#000'; x.lineWidth=1; x.setLineDash([3,4]);
+  x.beginPath(); x.moveTo(10,660); x.lineTo(CW-10,660); x.stroke(); x.setLineDash([]);
+  mono('TYPE',10,700,17);
+  x.textAlign='right'; x.fillStyle='#000';
+  let fs=38;                                   // 유형 이름이 길면 알아서 줄입니다
+  do{ x.font='800 '+fs+'px Pretendard, sans-serif'; fs-=2; }
+  while(fs>18 && x.measureText(R.typeName).width>CW-100);
+  x.fillText(R.typeName,CW-10,702);
+  return c.toDataURL();
+}
 function buildReceipt(R){
   const bw=S.snap?photoURL(S.snap,PAL_BW,1.6,0.05):'';   // 감열 프린터용 흑백 디더 사진 (없으면 생략)
   const d=new Date();
@@ -1693,6 +1855,10 @@ function buildReceipt(R){
 
     <hr><h2>종합</h2>
     <p>${R.total}</p>
+
+    <hr><div class="c s">얼굴 기록 · FACE RECORD</div>
+    ${(()=>{ try{ const u=faceDossier(R); return u?`<img src="${u}">`:''; }
+             catch(e){ console.error('얼굴 기록 실패:',e); return ''; } })()}
 
     <hr><div class="c" style="font-size:13px;font-weight:800;margin:2mm 0">너를 위한 마지막 한마디</div>
     <p class="c">${R.last}</p>
@@ -2240,7 +2406,7 @@ function update(now,dt,p,ps){
       if(el>CFG.finalDelayMs){const n=3-Math.floor((el-CFG.finalDelayMs)/CFG.countMs);
         if(n>0){$('count').textContent=n; if(S.sfxN!==n){S.sfxN=n; SND.tick(n);}   // 3·2·1 소리
           setHL('마지막 촬영 시작','FINAL CAPTURE, STARTING NOW',99);}
-        else{stopStep(); SND.shutter(); doFlash(); S.snap=sctx.getImageData(0,0,W,H); $('count').textContent=''; go('result');}}
+        else{stopStep(); SND.shutter(); doFlash(); S.snap=sctx.getImageData(0,0,W,H); S.snapPts=p.map(q=>({x:q.x,y:q.y})); $('count').textContent=''; go('result');}}
       break;}
     case 'result':
       if(!S.shown){   // 판독 중 — 숫자가 올라가고 톡톡 소리가 납니다
@@ -2915,7 +3081,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-3a705b';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-55b825';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
@@ -3052,10 +3218,10 @@ addEventListener('pointerdown',e=>{
 ['pointerup','pointercancel','pointermove'].forEach(ev=>
   addEventListener(ev,e=>{ if(ev!=='pointermove'||cornerOf(e.clientX,e.clientY)!=='TL') clearTimeout(ADMIN.hold); },true));
 function adminBar(){
-  $('adminbar').innerHTML=`<b>관리자</b><span>${CFG.print?'인쇄 켜짐':'화면 전용'} · VER ${BUILD}</span>
+  $('adminbar').innerHTML=`<b>관리자</b><span>VER ${BUILD.split('-')[0]}-${TAG}</span>
     <button data-a="stat">이용 통계</button><button data-a="cal">기준값 보정</button>
-    <button data-a="debug">실측값</button><button data-a="sound">소리</button>
-    <button data-a="reset">처음으로</button><button class="lock" data-a="lock">잠그기</button>`;
+    <button data-a="sound">소리</button>
+    <button class="lock" data-a="lock">잠그기</button>`;
   $('adminbar').querySelectorAll('button').forEach(b=>b.onclick=ev=>{
     ev.stopPropagation();
     const a=b.dataset.a;
