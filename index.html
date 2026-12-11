@@ -39,8 +39,15 @@
        color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:14px}
   #hdr b{color:var(--ink);font-family:var(--sans);font-weight:700}
   /* headline */
-  #hl{left:180px;top:110px;width:560px;font-size:46px;font-weight:800;line-height:1.25;letter-spacing:-1px}
-  #sub{left:180px;top:250px;font:400 17px var(--mono);color:var(--dim);text-transform:uppercase}
+  /* 관람객은 3초 안에 '뭘 해야 하지'만 찾습니다.
+     그래서 지시(act)를 가장 크고 밝게, 분위기용 대사(flav)는 한 단계 낮춥니다. */
+  #hl{left:180px;top:104px;width:600px;font-size:46px;font-weight:800;line-height:1.25;letter-spacing:-1px}
+  #hl .flav{display:block;font-size:30px;font-weight:700;color:#a99bb3;letter-spacing:-.5px;line-height:1.3}
+  #hl .act{display:block;margin-top:8px;font-size:58px;font-weight:800;color:var(--green);
+        letter-spacing:-2px;line-height:1.08;text-shadow:0 0 24px rgba(57,255,106,.3)}
+  #hl.beat .act{animation:hlBeat .55s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes hlBeat{0%{transform:scale(1)}30%{transform:scale(1.06)}100%{transform:scale(1)}}
+  #sub{left:180px;top:252px;font:400 17px var(--mono);color:var(--dim);text-transform:uppercase;opacity:.7}
   #pct{right:180px;top:110px;font:800 76px var(--sans);letter-spacing:-2px}
   /* stage */
   #stage{left:180px;top:300px;width:720px;height:960px;border:1px solid var(--line)}
@@ -50,12 +57,15 @@
   /* side */
   .thumb{width:150px;height:200px;border:1px solid var(--line);image-rendering:pixelated}
   #thumbA{left:15px;top:300px} #thumbB{left:915px;top:300px}
-  .cap{font:400 11px/1.4 var(--mono);color:var(--dim);width:150px}
+  .cap{font:400 11px/1.4 var(--mono);color:var(--dim);width:150px;opacity:.6}   /* 장식이라 한 단계 낮춥니다 */
   #capA{left:15px;top:506px} #capB{left:915px;top:506px}
   /* 고개 돌리기 안내 — 돌려야 할 방향 쪽에 크게 띄웁니다 */
   #guide{display:none;top:540px;width:330px;height:462px;opacity:0;transition:opacity .35s}
   #guide.on{display:block;opacity:1}
   #guide.dir-r{left:575px;transform:scaleX(-1)}
+  /* 오른쪽 안내는 그림을 좌우로 뒤집는데, 글자까지 뒤집혀 거울처럼 읽혔습니다.
+     글자만 한 번 더 뒤집어 바로 읽히게 합니다. */
+  #guide.dir-r .gtxt{transform:scaleX(-1);transform-origin:150px 0;transform-box:view-box}
   #guide.dir-l{left:175px}
   #guide .garrow{animation:guideArrow 1.5s ease-in-out infinite}
   @keyframes guideArrow{0%,100%{opacity:.45;transform:translateX(0)}
@@ -70,7 +80,7 @@
   #steps div.on{border-color:var(--pink);color:var(--ink)}
   #steps div.done{border-color:var(--ink)}
   #ftr{left:40px;right:40px;bottom:40px;display:flex;justify-content:space-between;font:400 16px var(--mono);
-       color:var(--dim);border-top:1px solid var(--line);padding-top:14px}
+       color:var(--dim);border-top:1px solid var(--line);padding-top:14px;opacity:.55}
   /* result */
   /* 결과 — 프린터가 없어 판독서를 화면 5장으로 보여줍니다 */
   #result{left:56px;top:250px;width:968px;height:1280px;background:#17121d;padding:44px 48px 76px;
@@ -79,49 +89,49 @@
   #result.on{display:flex}
   @keyframes turnIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
   #result.turn{animation:turnIn .32s ease-out}
-  #result h3.ph{font-size:34px;font-weight:800;letter-spacing:3px;border-top:3px solid var(--line);padding-top:18px}
-  #result .sub{font:400 23px var(--mono);color:var(--dim);margin-top:-10px}
-  #result .chart{width:540px;align-self:center}
-  #result .lifechart{width:100%}
-  #result .big2{font-size:30px;line-height:1.5;color:#dccfe4}
-  #result .big2 b{color:var(--green)}
+  .rdoc h3.ph{font-size:34px;font-weight:800;letter-spacing:3px;border-top:3px solid var(--line);padding-top:18px}
+  .rdoc .sub{font:400 23px var(--mono);color:var(--dim);margin-top:-10px}
+  .rdoc .chart{width:540px;align-self:center}
+  .rdoc .lifechart{width:100%}
+  .rdoc .big2{font-size:30px;line-height:1.5;color:#dccfe4}
+  .rdoc .big2 b{color:var(--green)}
   /* 정밀 분석 한 꼭지 — 왼쪽에 큰 번호, 오른쪽에 내용 */
-  #result .sec{display:flex;gap:28px;border-top:3px solid var(--line);padding-top:24px}
-  #result .snum{font:800 72px var(--mono);color:#372f40;line-height:.85;min-width:108px}
-  #result .sbody{flex:1;min-width:0}
-  #result .slabel{font:700 30px var(--sans);color:var(--oh);letter-spacing:1px}
-  #result .sec b{display:block;font-size:46px;font-weight:800;letter-spacing:-1.5px;line-height:1.2;margin:10px 0 14px}
-  #result .sec p{font-size:31px;line-height:1.5;color:#dccfe4}
-  #result .sec p.adv{margin-top:18px;padding:4px 0 4px 22px;border-left:6px solid var(--pink);
+  .rdoc .sec{display:flex;gap:28px;border-top:3px solid var(--line);padding-top:24px}
+  .rdoc .snum{font:800 72px var(--mono);color:#372f40;line-height:.85;min-width:108px}
+  .rdoc .sbody{flex:1;min-width:0}
+  .rdoc .slabel{font:700 30px var(--sans);color:var(--oh);letter-spacing:1px}
+  .rdoc .sec b{display:block;font-size:46px;font-weight:800;letter-spacing:-1.5px;line-height:1.2;margin:10px 0 14px}
+  .rdoc .sec p{font-size:31px;line-height:1.5;color:#dccfe4}
+  .rdoc .sec p.adv{margin-top:18px;padding:4px 0 4px 22px;border-left:6px solid var(--pink);
                      font-size:32px;font-weight:700;color:var(--ink);line-height:1.4}
-  #result .sec p.adv em{display:block;font:400 19px var(--mono);font-style:normal;color:var(--pink);
+  .rdoc .sec p.adv em{display:block;font:400 19px var(--mono);font-style:normal;color:var(--pink);
                         letter-spacing:5px;margin-bottom:8px}
   /* 측정 위치 막대 — 이 사람이 기준 대비 어디에 있는지 */
-  #result .meter{display:flex;align-items:center;gap:18px;margin-top:20px}
-  #result .meter span{font:400 20px var(--mono);color:var(--dim);white-space:nowrap}
-  #result .mbar{position:relative;flex:1;height:10px;background:#372f40;border-radius:5px}
-  #result .mbar::before{content:'';position:absolute;left:50%;top:-7px;width:2px;height:24px;background:var(--line)}
-  #result .mbar i{position:absolute;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;
+  .rdoc .meter{display:flex;align-items:center;gap:18px;margin-top:20px}
+  .rdoc .meter span{font:400 20px var(--mono);color:var(--dim);white-space:nowrap}
+  .rdoc .mbar{position:relative;flex:1;height:10px;background:#372f40;border-radius:5px}
+  .rdoc .mbar::before{content:'';position:absolute;left:50%;top:-7px;width:2px;height:24px;background:var(--line)}
+  .rdoc .mbar i{position:absolute;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;
                   background:var(--green);box-shadow:0 0 0 6px rgba(57,255,106,.2),0 0 20px rgba(57,255,106,.5)}
-  #result .mval{font-size:26px;color:#dccfe4;margin-top:12px}
-  #result .mval b{color:var(--green);font-weight:700}
-  #result .mini{display:flex;flex-wrap:wrap;gap:10px 26px;font:400 21px var(--mono);color:var(--dim)}
-  #result .mini span{display:flex;gap:8px}
-  #result .mini b{color:var(--green);font-weight:400}
-  #result .minicap{font:400 19px var(--mono);color:var(--dim);margin-top:-8px}
+  .rdoc .mval{font-size:26px;color:#dccfe4;margin-top:12px}
+  .rdoc .mval b{color:var(--green);font-weight:700}
+  .rdoc .mini{display:flex;flex-wrap:wrap;gap:10px 26px;font:400 21px var(--mono);color:var(--dim)}
+  .rdoc .mini span{display:flex;gap:8px}
+  .rdoc .mini b{color:var(--green);font-weight:400}
+  .rdoc .minicap{font:400 19px var(--mono);color:var(--dim);margin-top:-8px}
   /* 오늘의 추천 */
-  #result .rec{border-top:3px solid var(--line);padding-top:22px;display:flex;gap:26px;align-items:center}
+  .rdoc .rec{border-top:3px solid var(--line);padding-top:22px;display:flex;gap:26px;align-items:center}
   /* 그림 칸 폭을 같게 맞춰야 오른쪽 글 시작선이 일치합니다 */
-  #result .rpic{flex:none;width:180px;height:180px;object-fit:contain}
-  #result .rpic.book{width:180px;height:246px}
-  #result .rtext{flex:1;min-width:0}
-  #result .rlabel{font:700 32px var(--sans);color:var(--oh);letter-spacing:1px}
-  #result .rec b{display:block;font-size:50px;font-weight:800;letter-spacing:-2px;line-height:1.2;margin:8px 0 4px}
-  #result .rec em{font-style:normal;font-size:28px;color:var(--pink)}
-  #result .rec p{font-size:28px;line-height:1.45;color:#cdbdd6;margin-top:10px}
-  #result .reccap{font:400 21px var(--mono);color:var(--dim);text-align:center}
-  #result .type2{font-size:44px;font-weight:800;letter-spacing:-1.5px}
-  #result .last{font-size:50px;font-weight:800;line-height:1.35;color:var(--green);letter-spacing:-1.5px}
+  .rdoc .rpic{flex:none;width:180px;height:180px;object-fit:contain}
+  .rdoc .rpic.book{width:180px;height:246px}
+  .rdoc .rtext{flex:1;min-width:0}
+  .rdoc .rlabel{font:700 32px var(--sans);color:var(--oh);letter-spacing:1px}
+  .rdoc .rec b{display:block;font-size:50px;font-weight:800;letter-spacing:-2px;line-height:1.2;margin:8px 0 4px}
+  .rdoc .rec em{font-style:normal;font-size:28px;color:var(--pink)}
+  .rdoc .rec p{font-size:28px;line-height:1.45;color:#cdbdd6;margin-top:10px}
+  .rdoc .reccap{font:400 21px var(--mono);color:var(--dim);text-align:center}
+  .rdoc .type2{font-size:44px;font-weight:800;letter-spacing:-1.5px}
+  .rdoc .last{font-size:50px;font-weight:800;line-height:1.35;color:var(--green);letter-spacing:-1.5px}
   #result,#shareview,#boot{word-break:keep-all;overflow-wrap:break-word}   /* 한글이 단어 중간에서 안 끊기게 */
   /* 공유 버튼 + 조선혁신소 QR 을 한 줄에 */
   /* 결과 공유 — 마지막 장의 주인공이라 크게, 그리고 숨 쉬듯 빛나게 */
@@ -138,9 +148,9 @@
   #sharebtn i{display:block;font-size:22px;font-style:normal;color:rgba(234,255,241,.8);margin-top:6px}
   .lk{color:var(--green);text-decoration:none;border-bottom:2px solid rgba(57,255,106,.45);
       padding-bottom:2px;font-weight:700}
-  #result .qrline2{display:flex;gap:18px;align-items:center;font-size:23px;line-height:1.5;color:var(--dim)}
-  #result .qrline2 b{color:var(--ink)}
-  #result .qrline2 .sqr{width:96px;padding:6px}
+  .rdoc .qrline2{display:flex;gap:18px;align-items:center;font-size:23px;line-height:1.5;color:var(--dim)}
+  .rdoc .qrline2 b{color:var(--ink)}
+  .rdoc .qrline2 .sqr{width:96px;padding:6px}
   /* 공유 주소 QR 덮개 (폰 공유 시트를 못 쓰는 기기에서) */
   /* 기준값 보정 상태 창 (C 키) */
   #calbox{display:none;left:60px;top:260px;width:960px;background:#17121d;border:1px solid var(--line);
@@ -203,21 +213,21 @@
   #shareqr .qrsm{width:130px;background:#fff;padding:8px;border-radius:8px;image-rendering:pixelated}
   #shareqr button{margin-top:10px;padding:20px 56px;font:800 32px var(--sans);border:0;border-radius:8px;
         background:var(--ink);color:#1a1020;cursor:pointer}
-  #result .qrrow{display:flex;gap:26px;align-items:center;font-size:26px;line-height:1.5}
-  #result .qrrow .s{font-size:19px;color:var(--dim)}
-  #result .sqr{width:160px;image-rendering:pixelated;background:#fff;padding:8px;border-radius:8px}
+  .rdoc .qrrow{display:flex;gap:26px;align-items:center;font-size:26px;line-height:1.5}
+  .rdoc .qrrow .s{font-size:19px;color:var(--dim)}
+  .rdoc .sqr{width:160px;image-rendering:pixelated;background:#fff;padding:8px;border-radius:8px}
   /* 카메라 플래시 — 셔터가 터지는 순간 화면 전체가 하얘집니다 */
   #flash{left:0;top:0;width:1080px;height:1920px;background:#fff;opacity:0;pointer-events:none;z-index:8}
   #flash.on{animation:flashIn .55s ease-out}
   @keyframes flashIn{0%{opacity:0}5%{opacity:1}22%{opacity:.85}100%{opacity:0}}
   /* 결과 1장의 증명사진 */
-  #result .phrow{display:flex;gap:30px;align-items:flex-start}
-  #result .photo{flex:none;width:372px}
-  #result .photo img{width:372px;height:496px;object-fit:cover;image-rendering:pixelated;
+  .rdoc .phrow{display:flex;gap:30px;align-items:flex-start}
+  .rdoc .photo{flex:none;width:372px}
+  .rdoc .photo img{width:372px;height:496px;object-fit:cover;image-rendering:pixelated;
         border:3px solid var(--line);background:#000;display:block}
-  #result .photo span{display:block;margin-top:10px;font:400 18px var(--mono);color:var(--dim)}
-  #result .pinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:22px;padding-top:4px}
-  #result .samcap{font:400 19px var(--mono);color:var(--dim);margin-top:-14px}
+  .rdoc .photo span{display:block;margin-top:10px;font:400 18px var(--mono);color:var(--dim)}
+  .rdoc .pinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:22px;padding-top:4px}
+  .rdoc .samcap{font:400 19px var(--mono);color:var(--dim);margin-top:-14px}
   /* 하단 코드 레인 — 관상 한자와 16진수가 세로로 내립니다 */
   #rain{left:40px;top:1596px;width:1000px;height:230px;pointer-events:none;
         -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 72%,transparent 100%);
@@ -238,36 +248,36 @@
   #next i{font:400 18px var(--mono);font-style:normal;letter-spacing:6px;color:rgba(42,16,48,.66)}
   @keyframes nextPulse{50%{box-shadow:0 0 0 10px rgba(243,166,255,.16),0 14px 40px rgba(0,0,0,.6),
                            0 0 60px rgba(243,166,255,.45),inset 0 3px 0 rgba(255,255,255,.55)}}
-  #result .dots{position:absolute;left:0;right:0;bottom:30px;display:flex;gap:12px;justify-content:center}
-  #result .dots i{width:52px;height:6px;background:var(--line);border-radius:3px}
-  #result .dots i.on{background:var(--pink);box-shadow:0 0 14px rgba(243,166,255,.6)}
+  .rdoc .dots{position:absolute;left:0;right:0;bottom:30px;display:flex;gap:12px;justify-content:center}
+  .rdoc .dots i{width:52px;height:6px;background:var(--line);border-radius:3px}
+  .rdoc .dots i.on{background:var(--pink);box-shadow:0 0 14px rgba(243,166,255,.6)}
   #result{--oh:#39ff6a}                     /* 주도 오행 색이 여기에 들어옵니다 */
-  #result .rtop{font:400 22px var(--mono);color:var(--dim);letter-spacing:2px}
-  #result .type{color:var(--oh)}
-  #result .dots i.on{background:var(--oh);box-shadow:0 0 14px var(--oh)}
+  .rdoc .rtop{font:400 22px var(--mono);color:var(--dim);letter-spacing:2px}
+  .rdoc .type{color:var(--oh)}
+  .rdoc .dots i.on{background:var(--oh);box-shadow:0 0 14px var(--oh)}
   #result.on{border-color:var(--oh)}
   /* 희귀 등급 — 왕이 될 상 / 귀인의 상 */
-  #result .rare{display:flex;align-items:center;gap:22px;padding:18px 24px;border-radius:12px;
+  .rdoc .rare{display:flex;align-items:center;gap:22px;padding:18px 24px;border-radius:12px;
         background:rgba(255,215,102,.1);border:2px solid var(--rare,#ffd766)}
-  #result .rare i{font-style:normal;font-size:62px;font-weight:800;color:var(--rare,#ffd766);line-height:1}
-  #result .rare b{display:block;font-size:38px;font-weight:800;color:var(--rare,#ffd766);letter-spacing:-1px}
-  #result .rare span{font-size:24px;line-height:1.4;color:#dccfe4}
+  .rdoc .rare i{font-style:normal;font-size:62px;font-weight:800;color:var(--rare,#ffd766);line-height:1}
+  .rdoc .rare b{display:block;font-size:38px;font-weight:800;color:var(--rare,#ffd766);letter-spacing:-1px}
+  .rdoc .rare span{font-size:24px;line-height:1.4;color:#dccfe4}
   #result.king{box-shadow:0 0 0 2px #ffd766,0 0 90px rgba(255,215,102,.3),0 26px 80px rgba(0,0,0,.65)}
   #result.king #stamp{border-color:#ffd766;color:#ffd766}
-  #result .tlabel{font:700 30px var(--sans);color:var(--oh);letter-spacing:1px}
-  #result .type{font-size:78px;font-weight:800;letter-spacing:-3px;line-height:1.15}
-  #result .scorerow{display:flex;align-items:flex-end;gap:24px}
-  #result .unit{font-size:34px;font-weight:700;padding-bottom:20px;line-height:1.2}
-  #result .unit span{font-size:22px;font-weight:400;color:var(--dim)}
-  #result .score{font:800 190px var(--sans);color:var(--pink);line-height:.9;letter-spacing:-8px}
-  #result .sam{display:flex;gap:14px}
-  #result .sam div{flex:1;border-top:3px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:2px}
-  #result .sam b{font-size:26px;font-weight:700}
-  #result .sam i{font:800 62px var(--sans);font-style:normal;color:var(--green);line-height:1}
-  #result .sam u{font:400 19px var(--mono);color:var(--dim);text-decoration:none}
-  #result .ohline{font-size:30px;line-height:1.45;color:#dccfe4}
-  #result .ohline b{color:var(--green)}
-  #result .tot{font-size:34px;color:var(--pink);line-height:1.4}
+  .rdoc .tlabel{font:700 30px var(--sans);color:var(--oh);letter-spacing:1px}
+  .rdoc .type{font-size:78px;font-weight:800;letter-spacing:-3px;line-height:1.15}
+  .rdoc .scorerow{display:flex;align-items:flex-end;gap:24px}
+  .rdoc .unit{font-size:34px;font-weight:700;padding-bottom:20px;line-height:1.2}
+  .rdoc .unit span{font-size:22px;font-weight:400;color:var(--dim)}
+  .rdoc .score{font:800 190px var(--sans);color:var(--pink);line-height:.9;letter-spacing:-8px}
+  .rdoc .sam{display:flex;gap:14px}
+  .rdoc .sam div{flex:1;border-top:3px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:2px}
+  .rdoc .sam b{font-size:26px;font-weight:700}
+  .rdoc .sam i{font:800 62px var(--sans);font-style:normal;color:var(--green);line-height:1}
+  .rdoc .sam u{font:400 19px var(--mono);color:var(--dim);text-decoration:none}
+  .rdoc .ohline{font-size:30px;line-height:1.45;color:#dccfe4}
+  .rdoc .ohline b{color:var(--green)}
+  .rdoc .tot{font-size:34px;color:var(--pink);line-height:1.4}
   /* 도장 — 결과가 확정되는 순간 쾅 */
   #stamp{position:absolute;right:40px;top:120px;width:160px;height:160px;border:6px solid #e2483f;
          color:#e2483f;border-radius:14px;display:flex;flex-direction:column;align-items:center;
@@ -280,12 +290,54 @@
   @keyframes shakeIt{0%,100%{margin-left:0;margin-top:0}25%{margin-left:-5px;margin-top:4px}
                      60%{margin-left:5px;margin-top:-3px}}
   #result.shake{animation:shakeIt .26s}
-  #result .kw{display:flex;gap:12px;flex-wrap:wrap}
-  #result .kw span{border:2px solid var(--pink);color:var(--pink);padding:9px 22px;font-size:30px;
+  .rdoc .kw{display:flex;gap:12px;flex-wrap:wrap}
+  .rdoc .kw span{border:2px solid var(--pink);color:var(--pink);padding:9px 22px;font-size:30px;
                    font-weight:700;border-radius:40px}
-  #result .note{font-size:28px;font-weight:700;text-align:center;color:var(--dim)}
-  #result .note.s{font-size:19px;font-weight:400;color:var(--dim);line-height:1.5}
+  .rdoc .note{font-size:28px;font-weight:700;text-align:center;color:var(--dim)}
+  .rdoc .note.s{font-size:19px;font-weight:400;color:var(--dim);line-height:1.5}
   /* ---------- 공유 링크로 들어온 사람이 보는 화면 ---------- */
+  /* 공유받은 사람은 폰으로 봅니다. 키오스크의 1080×1920 고정 화면 대신
+     폭에 맞춰 줄이고 세로로 스크롤하는 '긴 문서'로 보여줍니다.
+     판독서 7장을 한 장짜리 요약으로 줄이면 받은 사람이 볼 게 없어서,
+     키오스크에서 넘겨 보는 내용을 그대로 이어 붙입니다. */
+  body.shared{overflow-x:hidden;overflow-y:auto;background:var(--bg)}
+  body.shared #app{display:none}
+  #sharedoc{display:none;position:absolute;left:0;top:0;width:1080px;transform-origin:0 0;--oh:#39ff6a}
+  body.shared #sharedoc{display:block}
+  #sharedoc .shero{padding:40px 56px 26px;text-align:center}
+  #sharedoc .shero .sbrand{display:flex;justify-content:space-between;font:400 19px var(--mono);
+        color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:40px}
+  #sharedoc .shero .sbrand b{color:var(--ink);font-family:var(--sans);font-weight:700}
+  #sharedoc .shero .slab{font:400 21px var(--mono);color:var(--green);letter-spacing:7px}
+  #sharedoc .shero h2{font-size:76px;font-weight:800;letter-spacing:-3px;line-height:1.14;margin-top:14px}
+  #sharedoc .shero .skw{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  #sharedoc .shero .skw span{border:2px solid var(--pink);color:var(--pink);padding:8px 20px;
+        font-size:28px;border-radius:40px}
+  #sharedoc .scroll{margin:2px auto 30px;text-align:center;font:400 21px var(--mono);color:var(--dim)}
+  #sharedoc .scroll i{display:block;font-style:normal;font-size:34px;color:var(--green);
+        animation:sdn 1.6s ease-in-out infinite}
+  @keyframes sdn{50%{transform:translateY(10px);opacity:.5}}
+  /* 판독서 한 장 = 문서 한 토막 */
+  #sharedoc .sdp{position:relative;display:flex;flex-direction:column;gap:18px;width:968px;
+        margin:0 auto 26px;background:#17121d;border:1px solid var(--line);
+        padding:44px 48px 56px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  #sharedoc .sdp .dots{display:none}
+  #sharedoc .sdp #stamp{opacity:1;transform:rotate(-13deg) scale(1)}
+  #sharedoc .sftr2{padding:30px 56px 40px;text-align:center;font:400 20px var(--mono);
+        color:var(--dim);line-height:1.7}
+  #sharedoc .sftr2 .lk{color:var(--green);text-decoration:none}
+  /* 아래에 늘 붙어 있는 행동 버튼 — 엄지가 닿는 자리입니다 */
+  #sharebar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:40;
+        padding:14px 16px calc(14px + env(safe-area-inset-bottom));gap:10px;
+        background:linear-gradient(180deg,rgba(20,16,24,0),rgba(20,16,24,.96) 32%)}
+  body.shared #sharebar{display:flex}
+  #sharebar button,#sharebar a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;
+        align-items:center;justify-content:center;gap:3px;white-space:nowrap;
+        padding:13px 6px 11px;border-radius:10px;border:0;cursor:pointer;text-decoration:none;
+        font:800 clamp(15px,4.2vw,20px) var(--sans)}
+  #sharebar .kk{background:#fae100;color:#1a1200}
+  #sharebar .try{background:transparent;border:2px solid var(--line);color:var(--ink)}
+  #sharebar em{font:400 clamp(10px,2.6vw,12px) var(--mono);font-style:normal;letter-spacing:2px;opacity:.6}
   #shareview{display:none;left:0;top:0;width:1080px;height:1920px;background:var(--bg);z-index:12;
         flex-direction:column;align-items:center;padding:44px 56px 50px;gap:18px;text-align:center}
   #shareview.on{display:flex}
@@ -540,14 +592,14 @@
       <path d="M92 198 C120 186 160 184 196 196"/>
       <path d="M94 216 C122 204 162 202 198 214"/>
       <path d="M96 234 C124 222 164 220 200 232"/></g>
-    <text x="150" y="394" text-anchor="middle" font-family="JetBrains Mono, monospace"
+    <text class="gtxt" x="150" y="394" text-anchor="middle" font-family="JetBrains Mono, monospace"
           font-size="19" fill="#39ff6a">TURN YOUR HEAD</text>
   </svg>
   <div id="count" class="abs"></div>
 
   <div id="stage" class="abs"><canvas id="main" width="720" height="960"></canvas></div>
   <div id="data" class="abs"></div>
-  <div id="result" class="abs"></div>
+  <div id="result" class="abs rdoc"></div>
 
   <div id="glabel" class="abs">정확도</div>
   <canvas id="graph" class="abs" width="720" height="180"></canvas>
@@ -644,6 +696,9 @@
     <div class="bftr"><span><b>조선혁신소</b></span><span>※ 과학적 근거는 있을 수도 없을 수도</span></div>
   </div>
 </div>
+
+<div id="sharedoc"></div>
+<div id="sharebar"></div>
 
 <video id="cam" playsinline muted style="display:none"></video>
 <div id="receipt"></div>
@@ -969,7 +1024,17 @@ const S={state:'boot',t0:0,last:0,lastFace:0,hold:0,targetX:0,samples:[],frames:
          conf:new Array(240).fill(0),confN:0,confT:0,latency:0,debug:false,pts:null,reading:null,snap:null,rno:'',
          sfxT:0,sfxOk:false,sfxN:0,shown:false,pages:[],page:0,lastTouch:0,prev:null};
 const ST_ORDER=['front','right','left','final','result'];
-const setHL=(h,sub,pct)=>{ if(h!=null)$('hl').innerHTML=h; if(sub!=null)$('sub').textContent=sub; if(pct!=null)$('pct').textContent=pct+'%'; };
+/* 분위기용 한마디(flav) 위에, 지금 해야 할 일(act)을 크게 얹습니다 */
+const HL=(flav,act)=>`<span class="flav">${flav}</span><b class="act">${act}</b>`;
+const setHL=(h,sub,pct)=>{
+  const el=$('hl');
+  if(h!=null && el.innerHTML!==h){
+    el.innerHTML=h;
+    el.classList.remove('beat'); void el.offsetWidth; el.classList.add('beat');  // 지시가 바뀌면 한 번 튑니다
+  }
+  if(sub!=null)$('sub').textContent=sub;
+  if(pct!=null)$('pct').textContent=pct+'%';
+};
 
 function go(st){
   S.state=st; S.t0=performance.now(); S.hold=0;
@@ -993,18 +1058,18 @@ function go(st){
     try{ if(voiceAudio){voiceAudio.pause(); voiceAudio=null;} if(window.speechSynthesis)speechSynthesis.cancel(); }catch(e){}
     SND.idle();}
   if(st==='front'){S.rno=nextReportNo(); $('rno').textContent='REPORT NO. '+S.rno;
-    setHL('얼굴 측정 중.<br>정면을 봐줘.','MEASURING FACE — LOOK STRAIGHT',20);
+    setHL(HL('얼굴을 재는 중이야','정면을 봐주세요'),'MEASURING FACE — LOOK STRAIGHT',20);
     statHit('measure'); STAT.t0=Date.now();   // 측정 시작 — 여기서부터 걸린 시간을 잽니다
     adminLock();                              // 손님이 시작하면 관리자 화면은 닫습니다
     S.conf.fill(0); S.confN=0; S.confT=0;   // 측정이 시작되면 그래프를 왼쪽부터 다시 그립니다
     SND.wake();}
-  if(st==='right'){setHL('각도 값 필요해. 옆모습 보여줘.<br><span style="font-size:40px">오른쪽 점선으로 고개 살짝 돌려!</span>','MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); $('guide').setAttribute('class','abs on dir-r'); SND.cue();}
-  if(st==='left'){setHL('각도 값 필요해. 옆모습 보여줘.<br><span style="font-size:40px">왼쪽 점선으로 고개 살짝 돌려!</span>','MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); $('guide').setAttribute('class','abs on dir-l');
+  if(st==='right'){setHL(HL('옆모습 각도가 더 필요해','고개를 오른쪽으로'),'MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); $('guide').setAttribute('class','abs on dir-r'); SND.cue();}
+  if(st==='left'){setHL(HL('이번엔 반대쪽이야','고개를 왼쪽으로'),'MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); $('guide').setAttribute('class','abs on dir-l');
     SND.pass(); setTimeout(()=>SND.cue(),600);}   // 오른쪽 통과음 → 잠시 뒤 왼쪽 안내음
-  if(st==='done'){setHL('측정 종료.<br>정면 응시.','MEASUREMENT COMPLETE — FACE FORWARD',80); SND.done();}
-  if(st==='final'){S.samples=[]; setHL('곧 마지막 촬영이야.<br>자세 유지해.','FINAL CAPTURE COMING UP — HOLD YOUR POSITION',89); SND.ready2();}
+  if(st==='done'){setHL(HL('각도 측정 끝','정면을 봐주세요'),'MEASUREMENT COMPLETE — FACE FORWARD',80); SND.done();}
+  if(st==='final'){S.samples=[]; setHL(HL('곧 마지막 촬영이야','그대로 있어 주세요'),'FINAL CAPTURE COMING UP — HOLD YOUR POSITION',89); SND.ready2();}
   // 결과 단계는 두 박자: 먼저 '판독 중'으로 뜸을 들이고(analyzeMs), 그다음 결과를 띄웁니다
-  if(st==='result'){setHL('촬영 완료.<br>관상 판독 중…','ANALYZING YOUR FACE',95); SND.analyze();}
+  if(st==='result'){setHL(HL('촬영 완료','관상 판독 중…'),'ANALYZING YOUR FACE',95); SND.analyze();}
 }
 function nextReportNo(){const d=new Date();const ymd=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
   let n=1; try{const k='gs_'+ymd; n=(+localStorage.getItem(k)||0)+1; localStorage.setItem(k,n);}catch(e){}
@@ -1845,24 +1910,49 @@ function showShareQR(url){
 /* 공유 링크로 들어왔을 때 보여줄 화면 */
 function renderShared(m){
   const R=makeReading(m);
-  const sv=$('shareview');
-  sv.innerHTML=`<div class="shdr"><span><b>조선혁신소</b> · AI야, 어찌 내가 왕이 될 상인가?</span><span>SHARED RESULT</span></div>
-    <div class="slab">판독 유형</div>
-    <div class="styp">「 ${R.typeName} 」</div>
-    <div class="skw">${R.kw.map(k=>`<span>${k}</span>`).join('')}</div>
-    <img class="schart" src="${chartRadar(R.oh,'#eadcf1',null)}">
-    <div class="stot">${R.topOh.n} 기운이 주도하는 구조 · 삼정은 ${R.topSam.n}이 가장 발달<br>총평 · ${R.total}</div>
-    <div class="slast">${R.last}</div>
-    <div class="sbtns">
-      <button id="skshare">카카오톡으로 공유<em>SHARE</em></button>
-      <a href="${location.pathname}">나도 판독 받기<em>TRY IT</em></a>
+  // 공유 링크에는 측정값만 담깁니다. 사진은 담지 않으므로 사진 자리는 비웁니다.
+  S.photo=''; S.rno=S.rno||'SHARED'; S.prev=null;
+  document.body.classList.add('shared');
+
+  let pages=[];
+  try{ pages=buildPages(R); }catch(e){ console.error('공유 판독서 만들기 실패:',e); }
+
+  const doc=$('sharedoc');
+  doc.style.setProperty('--oh', R.topOh&&R.topOh.c ? R.topOh.c : '#39ff6a');
+  doc.innerHTML=`
+    <div class="shero">
+      <div class="sbrand"><span><b>조선혁신소</b> · AI 관상 판독기</span><span>SHARED RESULT</span></div>
     </div>
-    <div class="sftr">이 프로그램은 조선혁신소가 만들었습니다<br>
+    ${pages.map((h,i)=>`<section class="rdoc sdp">${h}</section>`+
+      (i===0?`<div class="scroll">아래로 내리면 판독서 ${pages.length}장이 모두 나옵니다<i>▾</i></div>`:'')).join('')}
+    <div class="sftr2">이 프로그램은 조선혁신소가 만들었습니다<br>
       제작 문의 · <a href="tel:07047365018" class="lk">070-4736-5018</a>
       · <a href="https://www.joseonlab.co.kr" target="_blank" rel="noopener" class="lk">www.joseonlab.co.kr</a><br>
-      ※ 과학적 근거는 있을 수도 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.</div>`;
-  sv.classList.add('on');
+      ※ 과학적 근거는 있을 수도 없을 수도 있습니다. 아마 없을 겁니다.<br>
+      그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.</div>`;
+
+  // 사진이 없으므로 사진 칸은 지우고 옆 정보가 폭을 다 쓰게 합니다
+  doc.querySelectorAll('.photo').forEach(el=>el.remove());
+  // 마지막 장의 공유 버튼은 아래 고정 막대가 대신합니다
+  doc.querySelectorAll('#sharebtn').forEach(el=>el.remove());
+
+  $('sharebar').innerHTML=`
+    <button class="kk" id="skshare">카카오톡으로 공유<em>SHARE</em></button>
+    <a class="try" href="${location.pathname}">나도 판독 받기<em>TRY IT</em></a>`;
   $('skshare').onclick=()=>doShare(R);
+
+  fitShared(); addEventListener('resize',fitShared);
+  // 글꼴·그림이 늦게 와서 높이가 바뀌면 다시 맞춥니다
+  try{ document.fonts.ready.then(fitShared); }catch(e){}
+  setTimeout(fitShared,400); setTimeout(fitShared,1500);
+}
+/* 폭에 맞춰 줄이고, 줄인 높이만큼 스크롤이 생기게 합니다.
+   1080px 로 짜둔 판독서 디자인을 그대로 쓰면서 폰에서 읽히게 하는 가장 간단한 방법입니다. */
+function fitShared(){
+  const doc=$('sharedoc'); if(!doc||!document.body.classList.contains('shared'))return;
+  const s=Math.min(1, innerWidth/1080);
+  doc.style.transform=`translateX(${(innerWidth-1080*s)/2}px) scale(${s})`;
+  document.body.style.height=Math.ceil(doc.scrollHeight*s+110)+'px';
 }
 
 /* ================= 하단 코드 레인 ================= */
@@ -1945,7 +2035,7 @@ function update(now,dt,p,ps){
     case 'idle': S.hold=p?S.hold+dt:0; if(S.hold>CFG.idleHoldMs)go('front'); break;
     case 'front': $('pct').textContent=Math.round(20+40*Math.min(1,el/CFG.frontMs))+'%';
       if(now-S.sfxT>CFG.blipMs){S.sfxT=now; SND.blip();}   // 측정 중 톡톡
-      if(el>CFG.frontMs*0.6&&!S.hold){S.hold=1;setHL('얼굴 측정 거의 완료.<br>정밀 판독 진입.','MEASUREMENT — NEARLY COMPLETE. FULL ANALYSIS NEXT.');}
+      if(el>CFG.frontMs*0.6&&!S.hold){S.hold=1;setHL(HL('거의 다 쟀어','정면을 유지해 주세요'),'MEASUREMENT — NEARLY COMPLETE. FULL ANALYSIS NEXT.');}
       if(el>CFG.frontMs)go('right'); break;
     case 'right': case 'left': {
       if(!p)break;
@@ -2611,7 +2701,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-6ad432';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-4d29f6';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
