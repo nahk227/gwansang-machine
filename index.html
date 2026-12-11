@@ -62,10 +62,10 @@
         text-shadow:0 0 4px #000}
 
   /* 왼쪽 기둥 — 미니 화면 두 개 */
-  .thumb{border:1px solid var(--line);image-rendering:pixelated;
+  .thumb{border:1px solid var(--line);image-rendering:pixelated;opacity:1;
          transition:left .6s cubic-bezier(.4,0,.2,1),top .6s cubic-bezier(.4,0,.2,1),
                     width .6s cubic-bezier(.4,0,.2,1),height .6s cubic-bezier(.4,0,.2,1),
-                    border-color .4s}
+                    border-color .4s, opacity .4s}
   .cap{font:400 11px/1.4 var(--mono);color:var(--dim);opacity:.6;
        transition:left .6s cubic-bezier(.4,0,.2,1),top .6s cubic-bezier(.4,0,.2,1),
                   width .6s cubic-bezier(.4,0,.2,1),opacity .4s}
@@ -77,7 +77,18 @@
   #guide{left:24px;top:300px;width:288px;height:470px;opacity:0;pointer-events:none;
          transition:opacity .45s, transform .45s;transform:scale(.96)}
   #guide.on{opacity:1;transform:scale(1)}
-  #guide.dir-r .gflip{transform:scaleX(-1);transform-origin:150px 0;transform-box:view-box}
+  #guide .gflip,#guide .gturn{transform-box:view-box}
+  #guide.dir-r .gflip{transform:scaleX(-1);transform-origin:150px 0}
+  /* 3/4 옆모습 그림은 돌리기 안내에만 씁니다. 정면 안내에는 정면 얼굴을 따로 그립니다. */
+  #guide .ghead-front{display:none}
+  #guide.dir-f .ghead-front{display:block}
+  #guide.dir-f .gturn{display:none}
+  /* 고개가 실제로 돌아가는 것처럼 — 가로로 눌리면서 돌아갔다 돌아옵니다 */
+  #guide.dir-r .gturn,#guide.dir-l .gturn{transform-origin:150px 200px;
+        animation:gTurn 2.8s cubic-bezier(.45,0,.3,1) infinite}
+  @keyframes gTurn{0%,10%{transform:translateX(0) scaleX(1)}
+                   45%,72%{transform:translateX(-16px) scaleX(.8)}
+                   100%{transform:translateX(0) scaleX(1)}}
   #guide.dir-f .garrow{display:none}   /* 정면 안내에는 화살표가 없습니다 */
   #guide .garrow{animation:guideArrow 1.5s ease-in-out infinite}
   @keyframes guideArrow{0%,100%{opacity:.45;transform:translateX(0)}
@@ -96,6 +107,30 @@
   #app.cam-big #thumbB{left:24px;top:748px;width:288px;height:384px}
   #app.cam-big #capB{left:24px;top:1140px;width:288px}
   #app.cam-big .thumb{border-color:var(--pink)}
+  /* ---- 판독 중: 기계가 생각하는 장면 ----
+     마지막 찍힌 얼굴을 화면 가득 키우고, 미니 화면은 맨 아래로 내립니다.
+     비는 오른쪽 아래에는 판독 로그가 한 줄씩 찍힙니다. 4초가 기다림이 아니라 구경거리가 되도록. */
+  #app.cam-scan #stage{left:56px;top:250px;width:968px;height:1291px;transform:none}
+  #app.cam-scan #main{width:968px;height:1291px}
+  #app.cam-scan #data{left:72px;top:266px}
+  #app.cam-scan #guide,#app.cam-scan #gtitle{opacity:0}
+  #app.cam-scan #thumbA{left:56px;top:1576px;width:150px;height:200px}
+  #app.cam-scan #thumbB{left:222px;top:1576px;width:150px;height:200px}
+  #app.cam-scan #capA{left:56px;top:1782px;width:150px;opacity:.6}
+  #app.cam-scan #capB{left:222px;top:1782px;width:150px;opacity:.6}
+  #app.cam-scan #hl{left:56px;width:640px}
+  #app.cam-scan #pct{right:56px}
+  #scanlog{display:none;left:404px;top:1576px;width:620px;height:230px;
+        font:400 21px/1.75 var(--mono);color:var(--green);white-space:pre-wrap}
+  #app.cam-scan #scanlog{display:block}
+  #scanlog i{font-style:normal;color:var(--dim)}
+  #scanlog u{text-decoration:none;color:var(--ink)}
+  /* ---- 판독서를 읽는 동안: 측정용 장치는 모두 물러나고 글에 집중시킵니다 ----
+     헤드라인과 퍼센트도 판독서 폭(56~1024)에 맞춰 옮깁니다.
+     카메라 기준(336)에 그대로 두면 판독서와 어긋나 보입니다. */
+  #app.cam-res #hl{left:56px;width:640px}
+  #app.cam-res #pct{right:56px}
+  #app.cam-res .thumb,#app.cam-res .cap,#app.cam-res #guide,#app.cam-res #gtitle{opacity:0}
   /* ---- 고개 돌리는 중: 미니 화면을 한 뼘 줄여 안내에 눈이 가게 ---- */
   #app.cam-small #thumbA{left:34px;top:810px;width:118px;height:157px}
   #app.cam-small #thumbB{left:184px;top:810px;width:118px;height:157px}
@@ -593,7 +628,7 @@
     <defs><marker id="gah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto">
       <path d="M0 0 L10 5 L0 10 z" fill="#39ff6a"/></marker></defs>
     <rect x="6" y="6" width="288" height="408" rx="10" fill="rgba(20,16,24,.78)" stroke="#5b4d63"/>
-    <g class="gflip">
+    <g class="gflip"><g class="gturn">
     <!-- 머리 격자 (안쪽 구조) -->
     <g fill="none" stroke="#8a7a93" stroke-width="1.2" opacity=".85">
       <path d="M152 52 C128 92 120 160 124 214 C127 256 136 286 146 302"/>
@@ -626,11 +661,22 @@
       <path d="M92 198 C120 186 160 184 196 196"/>
       <path d="M94 216 C122 204 162 202 198 214"/>
       <path d="M96 234 C124 222 164 220 200 232"/></g>
+    </g></g>
+    <g class="ghead-front" fill="none" stroke="#eadcf1" stroke-width="2.2"
+       stroke-linecap="round" transform="translate(-4,10) scale(0.70)">
+      <path d="M220 62c-70 0-98 58-98 138 0 120 36 242 98 292 62-50 98-172 98-292 0-80-28-138-98-138Z"/>
+      <path d="M150 198h52M238 198h52" stroke-width="2.6"/>
+      <path d="M150 232q22-17 44 0-22 15-44 0ZM246 232q22-17 44 0-22 15-44 0Z"/>
+      <path d="M220 214v96M220 310q-20 16-38 10M220 310q20 16 38 10"/>
+      <path d="M182 392q38-18 76 0-38 20-76 0Z"/>
+      <path d="M122 200v100M318 200v100" opacity=".4"/>
+      <path d="M220 62v430" opacity=".25" stroke-dasharray="6 7"/>
     </g>
     <text class="gtxt" x="150" y="394" text-anchor="middle" font-family="JetBrains Mono, monospace"
           font-size="19" fill="#39ff6a">TURN YOUR HEAD</text>
   </svg>
   <div id="gtitle" class="abs mono"></div>
+  <div id="scanlog" class="abs"></div>
   <div id="count" class="abs"></div>
 
   <div id="stage" class="abs"><canvas id="main" width="720" height="960"></canvas></div>
@@ -1086,6 +1132,22 @@ function guideMode(m){
 }
 /* 카메라 크기 연출
    '' 보통 · 'small' 미니 화면을 줄여 안내에 눈이 가게 · 'big' 가운데가 물러나고 미니가 커짐 */
+/* 판독 중에 한 줄씩 찍히는 로그 — 기계가 일하고 있다는 걸 보여줍니다 */
+const SCAN=[['삼정 비율 측정','상·중·하정 3구간'],
+            ['오행 분포 계산','목화토금수 5기운'],
+            ['부위별 지표 대조','8개 측정값'],
+            ['25개 유형 대조','유형 결정'],
+            ['판독서 작성','7장']];
+let scanT=0;
+function scanLog(reset){
+  const el=$('scanlog'); if(!el) return;
+  if(reset){ scanT=0; el.innerHTML=''; return; }
+  if(scanT>=SCAN.length) return;
+  const [a,b]=SCAN[scanT++];
+  const dots='·'.repeat(Math.max(2,20-a.length*2));
+  el.innerHTML += `&gt; ${a} <i>${dots}</i> <u>OK</u>  <i>${b}</i>
+`;
+}
 function camMode(m){ $('app').className = m ? 'cam-'+m : ''; }
 function go(st){
   S.state=st; S.t0=performance.now(); S.hold=0; S.targetX=0; S.armed=false;
@@ -1122,7 +1184,8 @@ function go(st){
   if(st==='final'){S.samples=[]; setHL(HL('곧 마지막 촬영이야','그대로 있어 주세요'),'FINAL CAPTURE COMING UP — HOLD YOUR POSITION',89);
     camMode('big'); SND.ready2();}
   // 결과 단계는 두 박자: 먼저 '판독 중'으로 뜸을 들이고(analyzeMs), 그다음 결과를 띄웁니다
-  if(st==='result'){setHL(HL('촬영 완료','관상 판독 중…'),'ANALYZING YOUR FACE',95); SND.analyze();}
+  if(st==='result'){setHL(HL('촬영 완료','관상 판독 중…'),'ANALYZING YOUR FACE',95);
+    camMode('scan'); scanLog(true); SND.analyze();}
 }
 function nextReportNo(){const d=new Date();const ymd=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
   let n=1; try{const k='gs_'+ymd; n=(+localStorage.getItem(k)||0)+1; localStorage.setItem(k,n);}catch(e){}
@@ -1348,6 +1411,7 @@ function showResult(){
     S.pages=[`<div class="type">「 ${R.typeName} 」</div>
       <div class="scorerow"><div class="score">${R.score}</div><div class="unit">점</div></div>
       <div class="tot">총평 · ${R.total}</div><div class="last">${R.last}</div>`]; }
+  camMode('res');   // 판독서를 읽는 배치로
   S.page=-1;
   showPage(0);
   $('result').classList.add('on');
@@ -2122,7 +2186,10 @@ function update(now,dt,p,ps){
       if(!S.shown){   // 판독 중 — 숫자가 올라가고 톡톡 소리가 납니다
         $('pct').textContent=Math.round(95+5*Math.min(1,el/CFG.analyzeMs))+'%';
         if(now-S.sfxT>260){S.sfxT=now; SND.blip();}
-        if(el>CFG.analyzeMs*0.55&&S.sfxN!==9){S.sfxN=9; setHL('판독 거의 끝났어.<br>결과 뽑는다.','COMPILING YOUR REPORT');}
+        const want=Math.min(SCAN.length, Math.floor(el/(CFG.analyzeMs/SCAN.length))+1);
+        while(scanT<want) scanLog();
+        if(el>CFG.analyzeMs*0.55&&S.sfxN!==9){S.sfxN=9;
+          setHL(HL('거의 끝났어','판독서를 뽑는 중…'),'COMPILING YOUR REPORT');}
         if(el>CFG.analyzeMs){S.shown=true; showResult();}   // 소리는 showResult 안에서 (도장 쾅)
       }
       // 판독서는 사람이 NEXT 를 누를 때만 넘어갑니다. 아무도 안 누르면 대기 화면으로
@@ -2767,7 +2834,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-e646cd';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-8452de';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
