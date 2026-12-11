@@ -104,16 +104,21 @@
   #result .type2{font-size:44px;font-weight:800;letter-spacing:-1.5px}
   #result .last{font-size:50px;font-weight:800;line-height:1.35;color:var(--green);letter-spacing:-1.5px}
   /* 공유 버튼 + 조선혁신소 QR 을 한 줄에 */
-  #result .sharerow{display:flex;gap:24px;align-items:stretch}
-  #sharebtn{flex:1;display:flex;align-items:center;gap:20px;cursor:pointer;text-align:left;
-        background:#2b2135;color:var(--ink);border:2px solid var(--green);border-radius:10px;padding:22px 26px;
-        box-shadow:0 0 28px rgba(57,255,106,.16)}
-  #sharebtn svg{flex:none;color:var(--green)}
-  #sharebtn b{display:block;font-size:36px;font-weight:800;letter-spacing:-1px}
-  #sharebtn i{display:block;font:400 19px var(--mono);font-style:normal;color:var(--dim);margin-top:4px}
-  #result .qrbox{display:flex;gap:18px;align-items:center;font-size:22px;line-height:1.45;
-        border:1px solid var(--line);border-radius:10px;padding:18px 22px}
-  #result .qrbox .sqr{width:118px}
+  /* 결과 공유 — 마지막 장의 주인공이라 크게, 그리고 숨 쉬듯 빛나게 */
+  #sharebtn{width:100%;display:flex;align-items:center;justify-content:center;gap:26px;cursor:pointer;
+        background:linear-gradient(180deg,#34a159,#1d6b3c);color:#eafff1;border:0;border-radius:14px;
+        padding:32px 26px;text-align:left;
+        box-shadow:0 0 0 3px rgba(57,255,106,.4),0 16px 40px rgba(0,0,0,.55),
+                   inset 0 2px 0 rgba(255,255,255,.28);
+        animation:sharePulse 2.2s ease-in-out infinite}
+  @keyframes sharePulse{50%{box-shadow:0 0 0 12px rgba(57,255,106,.13),0 16px 40px rgba(0,0,0,.55),
+                   0 0 64px rgba(57,255,106,.45),inset 0 2px 0 rgba(255,255,255,.28)}}
+  #sharebtn svg{flex:none}
+  #sharebtn b{display:block;font-size:46px;font-weight:800;letter-spacing:-1.5px}
+  #sharebtn i{display:block;font-size:22px;font-style:normal;color:rgba(234,255,241,.8);margin-top:6px}
+  #result .qrline2{display:flex;gap:18px;align-items:center;font-size:21px;line-height:1.45;color:var(--dim)}
+  #result .qrline2 b{color:var(--ink)}
+  #result .qrline2 .sqr{width:96px;padding:6px}
   /* 공유 주소 QR 덮개 (폰 공유 시트를 못 쓰는 기기에서) */
   #shareqr{display:none;left:0;top:0;width:1080px;height:1920px;z-index:11;background:rgba(10,7,13,.93);
         flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:60px;text-align:center}
@@ -869,18 +874,14 @@ function buildPages(R){
    <p class="big2">총평 · ${R.total}</p>
    <h3 class="ph">너를 위한 마지막 한마디</h3>
    <p class="last">${R.last}</p>
-   <div class="mini">${R.lines.map(l=>`<span>${l.label}<b>${PCT(l.v)}</b></span>`).join('')}</div>
-   <div class="minicap">얼굴 길이끼리 나눈 비율입니다 · 얼굴형 75% = 가로가 세로의 75%</div>
-   <div class="sharerow">
-     <button id="sharebtn">
-       <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-         <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-         <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
-       <span><b>결과 공유하기</b><i>카카오톡 · 메시지 · 링크</i></span>
-     </button>
-     <div class="qrbox">${qr}<div><b>조선혁신소</b><br>joseonlab.co.kr</div></div>
-   </div>
+   <button id="sharebtn">
+     <svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+       <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+       <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+     <span><b>결과 공유하기</b><i>카카오톡으로 판독서 보내기</i></span>
+   </button>
+   <div class="qrline2">${qr}<span><b>조선혁신소</b> · joseonlab.co.kr<br>AI 콘텐츠와 에이전트를 만드는 곳</span></div>
    <div class="note s">※ 과학적 근거는 있을 수도, 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.</div>${dots(5)}`,
   ];
 }
