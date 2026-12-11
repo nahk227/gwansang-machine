@@ -84,11 +84,12 @@
   #result .mbar::before{content:'';position:absolute;left:50%;top:-7px;width:2px;height:24px;background:var(--line)}
   #result .mbar i{position:absolute;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;
                   background:var(--green);box-shadow:0 0 0 6px rgba(57,255,106,.2),0 0 20px rgba(57,255,106,.5)}
-  #result .mval{font:400 20px var(--mono);color:var(--dim);margin-top:10px}
-  #result .mval b{color:var(--green);font-weight:400}
+  #result .mval{font-size:26px;color:#dccfe4;margin-top:12px}
+  #result .mval b{color:var(--green);font-weight:700}
   #result .mini{display:flex;flex-wrap:wrap;gap:10px 26px;font:400 21px var(--mono);color:var(--dim)}
   #result .mini span{display:flex;gap:8px}
   #result .mini b{color:var(--green);font-weight:400}
+  #result .minicap{font:400 19px var(--mono);color:var(--dim);margin-top:-8px}
   #result .type2{font-size:44px;font-weight:800;letter-spacing:-1.5px}
   #result .last{font-size:50px;font-weight:800;line-height:1.35;color:var(--green);letter-spacing:-1.5px}
   /* 공유 버튼 + 조선혁신소 QR 을 한 줄에 */
@@ -440,6 +441,11 @@ const BASE = {
 };
 const LABEL = {ratio:'얼굴형',forehead:'상정·이마',nose:'중정·코',lower:'하정·턱',
                eyeGap:'미간',mouth:'입',jaw:'턱폭',eye:'눈'};
+// 부위마다 '작은 쪽 / 큰 쪽'을 뭐라 부를지 (숫자 대신 말로 보여주려고)
+const DIR = {
+  ratio:['갸름한','넓은'], forehead:['좁은','넓은'], nose:['짧은','긴'], lower:['짧은','긴'],
+  eyeGap:['좁은','넓은'], mouth:['작은','큰'], jaw:['좁은','넓은'], eye:['작은','큰'],
+};
 // 종합 지수에 쓰는 부위별 가중치
 const WEIGHT = {ratio:1.0,forehead:1.2,nose:0.9,lower:1.0,eyeGap:1.3,mouth:0.8,jaw:1.1,eye:0.9};
 // 부위별 판독 문구 (작은 편 / 보통 / 큰 편)
@@ -643,7 +649,9 @@ function go(st){
   const idx=ST_ORDER.indexOf(st);
   document.querySelectorAll('#steps div').forEach((d,i)=>{d.className= i===idx?'on': (idx>i?'done':'');});
   $('mode').textContent='CAPTURE MODE: '+({right:'ANGLE R',left:'ANGLE L'}[st]||'FRONTAL');
-  if(st==='idle'){setHL('카메라 앞에<br>서 주세요.','STAND IN FRONT OF THE CAMERA',0); S.samples=[]; SND.idle();}
+  // 사람이 바뀌면 추적 카운터를 초기화해, 정확도가 다시 낮은 데서 올라옵니다
+  if(st==='idle'){setHL('카메라 앞에<br>서 주세요.','STAND IN FRONT OF THE CAMERA',0);
+    S.samples=[]; S.frames=0; S.jitter=0; S.prev=null; SND.idle();}
   if(st==='front'){S.rno=nextReportNo(); $('rno').textContent='REPORT NO. '+S.rno; setHL('얼굴 측정 중.<br>정면을 봐줘.','MEASURING FACE — LOOK STRAIGHT',20); SND.wake();}
   if(st==='right'){setHL('각도 값 필요해. 옆모습 보여줘.<br><span style="font-size:40px">오른쪽 점선으로 고개 살짝 돌려!</span>','MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); $('guide').setAttribute('class','abs on'); SND.cue();}
   if(st==='left'){setHL('각도 값 필요해. 옆모습 보여줘.<br><span style="font-size:40px">왼쪽 점선으로 고개 살짝 돌려!</span>','MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); $('guide').setAttribute('class','abs on flip');
@@ -787,8 +795,10 @@ function buildPages(R){
   // 측정 위치 막대 — 기준(가운데 눈금) 대비 이 사람이 어디에 있는지 한눈에
   const meter=k=>{
     const z=Math.max(-2.4,Math.min(2.4,R.z[k])), pos=((z+2.4)/4.8*100).toFixed(1);
-    return `<div class="meter"><span>작은 편</span><div class="mbar"><i style="left:${pos}%"></i></div><span>큰 편</span></div>
-      <div class="mval">${LABEL[k]} 실측 <b>${R.m[k].toFixed(3)}</b> · 기준 ${BASE[k][0]} ± ${BASE[k][1]}</div>`;
+    const d=DIR[k][z<0?0:1], a=Math.abs(z);
+    const say = a<0.8 ? `평균에 가까운 편` : a<1.8 ? `평균보다 ${d} 편` : `평균보다 많이 ${d} 편`;
+    return `<div class="meter"><span>${DIR[k][0]} 쪽</span><div class="mbar"><i style="left:${pos}%"></i></div><span>${DIR[k][1]} 쪽</span></div>
+      <div class="mval"><b>${LABEL[k]}</b> · ${say}</div>`;
   };
   const sect=i=>{ const s=R.sects[i];
     return `<div class="sec"><div class="snum">${String(i+1).padStart(2,'0')}</div><div class="sbody">
@@ -836,6 +846,7 @@ function buildPages(R){
    <h3 class="ph">너를 위한 마지막 한마디</h3>
    <p class="last">${R.last}</p>
    <div class="mini">${R.lines.map(l=>`<span>${l.label}<b>${l.v.toFixed(3)}</b></span>`).join('')}</div>
+   <div class="minicap">얼굴 비율을 숫자로 잰 값입니다 (단위 없음)</div>
    <div class="sharerow">
      <button id="sharebtn">
        <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor"
@@ -999,24 +1010,172 @@ if(CFG.kakaoKey){
   document.head.appendChild(sc);
 }
 
+/* ===== 공유용 판독서 그림 — 긴 영수증 한 장을 그대로 그립니다 ===== */
+const loadImg=src=>new Promise(res=>{ if(!src)return res(null);
+  const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=src; });
+
+async function buildCardImage(R){
+  try{ if(document.fonts&&document.fonts.ready) await document.fonts.ready; }catch(e){}
+  const CW=1080, PAD=84, IN=CW-PAD*2, MAXH=7000;
+  const PAPER='#faf7f0', INK='#14101a', DIM='#6f6779', LINE='#c7c1ce', ACC='#1d6b3c';
+  const MONO='"JetBrains Mono",monospace', SANS='Pretendard,sans-serif';
+  const cv=Object.assign(document.createElement('canvas'),{width:CW,height:MAXH});
+  const x=cv.getContext('2d');
+  x.fillStyle=PAPER; x.fillRect(0,0,CW,MAXH);
+  let y=PAD;
+
+  const wrap=(t,maxW)=>{ const out=[];
+    for(const para of String(t).split('\n')){ let cur='';
+      for(const ch of para){ if(cur&&x.measureText(cur+ch).width>maxW){out.push(cur);cur=ch;} else cur+=ch; }
+      out.push(cur); }
+    return out; };
+  const T=(t,{f=`400 30px ${SANS}`,c=INK,a='left',lh=46,gap=0,maxW=IN,ind=0}={})=>{
+    x.font=f; x.fillStyle=c; x.textAlign=a;
+    const ax = a==='center'?CW/2 : a==='right'?CW-PAD : PAD+ind;
+    for(const ln of wrap(t,maxW-ind)){ y+=lh; x.fillText(ln,ax,y); }
+    y+=gap; };
+  const SEP=(solid=false)=>{ y+=30; x.strokeStyle=solid?INK:LINE; x.lineWidth=solid?3:2;
+    x.setLineDash(solid?[]:[10,10]); x.beginPath(); x.moveTo(PAD,y); x.lineTo(CW-PAD,y); x.stroke();
+    x.setLineDash([]); y+=34; };
+  const PIC=async(src,w)=>{ const im=await loadImg(src); if(!im)return;
+    const h=w*im.height/im.width; y+=18; x.drawImage(im,(CW-w)/2,y,w,h); y+=h+10; };
+
+  /* 머리말 — 이게 뭔지, 어디서 해볼 수 있는지 */
+  T('조선혁신소 · AI 관상 판독기',{f:`400 24px ${MONO}`,c:DIM,a:'center',lh:34});
+  T('AI 관상 판독서',{f:`800 68px ${SANS}`,a:'center',lh:84});
+  T('얼굴 여덟 곳을 재서 삼정(三停)과 오행(五行)으로 읽습니다',
+    {f:`400 27px ${SANS}`,c:DIM,a:'center',lh:40});
+  const tryUrl=(location.origin+location.pathname).replace(/^https?:\/\//,'').replace(/\/$/,'');
+  y+=20; const bx=y;
+  T('누구나 무료로 해볼 수 있어요',{f:`400 24px ${MONO}`,c:DIM,a:'center',lh:50});
+  T(tryUrl,{f:`700 31px ${MONO}`,c:ACC,a:'center',lh:44});
+  y+=16; x.strokeStyle=LINE; x.lineWidth=2.5; x.setLineDash([]); x.strokeRect(PAD,bx,IN,y-bx); y+=6;
+  T(`REPORT NO. ${S.rno||'—'}   ${new Date().toLocaleString('ko-KR')}`,
+    {f:`400 22px ${MONO}`,c:DIM,a:'center',lh:46});
+
+  /* 사진 */
+  if(S.snap) await PIC(photoURL(S.snap,PAL_BW,1.6,0.05),460);
+
+  /* 판독 유형 */
+  SEP();
+  T('판독 유형',{f:`400 24px ${MONO}`,c:DIM,a:'center',lh:34});
+  T(`「 ${R.typeName} 」`,{f:`800 54px ${SANS}`,a:'center',lh:70});
+  T(R.kw.join('   '),{f:`700 29px ${SANS}`,c:ACC,a:'center',lh:44});
+
+  /* 오행 */
+  SEP();
+  T('오 행   五 行',{f:`800 36px ${SANS}`,a:'center',lh:48});
+  T(`${R.topOh.n} 기운이 주도하는 구조`,{f:`400 25px ${MONO}`,c:DIM,a:'center',lh:36});
+  await PIC(chartRadar(R.oh,INK,null),430);
+  T(`주형 ${R.topOh.n}(${R.topOh.h}) ${R.topOh.v} · ${R.topOh.d}`,{f:`400 27px ${SANS}`,lh:42});
+  const sub=R.oh.filter(o=>o!==R.topOh).sort((a,b)=>b.v-a.v)[0];
+  if(sub) T(`보조 ${sub.n}(${sub.h}) ${sub.v} · ${sub.d}`,{f:`400 27px ${SANS}`,c:DIM,lh:42});
+
+  /* 삼정 */
+  SEP();
+  T('삼 정   三 停',{f:`800 36px ${SANS}`,a:'center',lh:48});
+  T('50이 평균입니다',{f:`400 23px ${MONO}`,c:DIM,a:'center',lh:34});
+  y+=24; const cw=IN/3;
+  R.sam.forEach((s,i)=>{ const cx=PAD+cw*i+cw/2;
+    x.textAlign='center';
+    x.font=`400 25px ${MONO}`; x.fillStyle=DIM; x.fillText(`${s.age} ${s.when}`,cx,y+28);
+    x.font=`800 62px ${SANS}`; x.fillStyle=INK; x.fillText(String(s.v),cx,y+96);
+    x.font=`700 27px ${SANS}`; x.fillStyle=INK; x.fillText(s.n,cx,y+134);
+  });
+  y+=152;
+  await PIC(chartLife(R.sam,INK,null),IN);
+  T(`삼정 가운데 ${R.topSam.n}이 가장 발달해, ${R.topSam.age}의 흐름이 전체를 끌고 갑니다.`,
+    {f:`400 27px ${SANS}`,lh:42});
+
+  /* 부위별 실측 */
+  SEP();
+  T('부위별 실측',{f:`800 32px ${SANS}`,a:'center',lh:46});
+  T('얼굴 비율을 숫자로 잰 값입니다 (단위 없음)',{f:`400 22px ${MONO}`,c:DIM,a:'center',lh:34});
+  y+=10;
+  R.lines.forEach(l=>{ y+=40;
+    const z=R.z[l.k], d=DIR[l.k][z<0?0:1], a=Math.abs(z);
+    const say=a<0.8?'평균에 가까움':a<1.8?`평균보다 ${d} 편`:`평균보다 많이 ${d} 편`;
+    x.font=`700 25px ${SANS}`;  x.fillStyle=INK; x.textAlign='left';   x.fillText(l.label,PAD,y);
+    x.font=`400 24px ${SANS}`;  x.fillStyle=DIM; x.textAlign='center'; x.fillText(say,CW/2+40,y);
+    x.font=`400 24px ${MONO}`;  x.fillStyle=DIM; x.textAlign='right';  x.fillText(l.v.toFixed(3),CW-PAD,y);
+  });
+  y+=14;
+
+  /* 정밀 분석 */
+  SEP(true);
+  T('정밀 분석 리포트',{f:`800 40px ${SANS}`,a:'center',lh:56});
+  R.sects.forEach((s,i)=>{
+    SEP();
+    T(`${String(i+1).padStart(2,'0')}  ${s.name}`,{f:`400 25px ${MONO}`,c:ACC,lh:38});
+    T(s.t,{f:`800 36px ${SANS}`,lh:50,gap:4});
+    T(s.b,{f:`400 28px ${SANS}`,c:'#3a3344',lh:44});
+    const ay=y+10;
+    T(s.a,{f:`700 29px ${SANS}`,lh:44,ind:28,gap:4});
+    x.strokeStyle=INK; x.lineWidth=5; x.setLineDash([]);
+    x.beginPath(); x.moveTo(PAD+6,ay); x.lineTo(PAD+6,y-4); x.stroke();
+  });
+
+  /* 종합 · 마지막 한마디 */
+  SEP(true);
+  T('종합',{f:`400 25px ${MONO}`,c:DIM,a:'center',lh:36});
+  T(R.total,{f:`700 32px ${SANS}`,a:'center',lh:48});
+  SEP();
+  T('너를 위한 마지막 한마디',{f:`400 25px ${MONO}`,c:DIM,a:'center',lh:36});
+  T(R.last,{f:`800 42px ${SANS}`,a:'center',lh:60,maxW:IN-40});
+
+  /* 꼬리말 */
+  SEP();
+  let qrSrc='';
+  try{ if(window.qrcode){const q=qrcode(0,'M'); q.addData(location.origin+location.pathname); q.make(); qrSrc=q.createDataURL(7,2);} }catch(e){}
+  if(qrSrc) await PIC(qrSrc,250);
+  T('QR을 찍으면 나도 판독받을 수 있어요',{f:`400 25px ${SANS}`,c:DIM,a:'center',lh:40});
+  T('조선혁신소 · joseonlab.co.kr',{f:`700 27px ${SANS}`,a:'center',lh:44});
+  T('※ 본 판독은 재미를 위한 연출이며 과학적 근거가 없습니다.\n얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하지 않습니다.',
+    {f:`400 22px ${SANS}`,c:DIM,a:'center',lh:34});
+
+  /* 필요한 높이만큼 잘라냅니다 */
+  const H=Math.min(MAXH,Math.ceil(y+PAD));
+  const out=Object.assign(document.createElement('canvas'),{width:CW,height:H});
+  const o=out.getContext('2d');
+  o.fillStyle=PAPER; o.fillRect(0,0,CW,H);
+  o.drawImage(cv,0,0,CW,H,0,0,CW,H);
+  o.strokeStyle=LINE; o.lineWidth=3; o.strokeRect(1.5,1.5,CW-3,H-3);
+  S.cardH=H;
+  return out.toDataURL('image/png');
+}
+
 async function doShare(R){
   if(!R)return;
   SND.turn();
   const url=shareUrl(R);
-  const title=`AI 관상 판독 — ${R.typeName}`;
-  const text=`${R.typeName} · ${R.score}점\n${R.last}`;
-  // 1순위: 카카오톡 카드
+  const title=`AI 관상 판독서 — ${R.typeName}`;
+  const text=`「${R.typeName}」\n${R.last}\n\n조선혁신소 AI 관상 판독기`;
+
+  // 1순위: 판독서를 그림으로 만들어 통째로 보냅니다 (카톡에 영수증 사진처럼 들어갑니다)
+  try{
+    const card=await buildCardImage(R);
+    if(card){
+      const blob=await (await fetch(card)).blob();
+      const file=new File([blob],`AI관상판독서_${S.rno||'result'}.png`,{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title,text}); return;
+      }
+      S.card=card;   // 못 보내면 아래에서 화면에 띄워 저장하게 합니다
+    }
+  }catch(e){ if(e.name==='AbortError')return; console.error('판독서 그림 만들기 실패:',e); }
+
+  // 2순위: 카카오톡 글 카드
   if(window.Kakao&&Kakao.isInitialized&&Kakao.isInitialized()){
     try{ Kakao.Share.sendDefault({objectType:'text', text:`${title}\n${text}`,
          link:{mobileWebUrl:url, webUrl:url}, buttonTitle:'결과 보기'}); return; }
     catch(e){ console.error('카카오 공유 실패:',e); }
   }
-  // 2순위: 폰 공유 시트 (여기서 카카오톡을 고를 수 있습니다)
+  // 3순위: 폰 공유 시트
   if(navigator.share){
     try{ await navigator.share({title,text,url}); return; }
     catch(e){ if(e.name==='AbortError')return; console.error('공유 실패:',e); }
   }
-  // 3순위: 주소를 QR 로 띄워 폰으로 가져가게 합니다
+  // 4순위: 화면에 띄워 폰으로 가져가게 합니다
   showShareQR(url);
 }
 function showShareQR(url){
@@ -1095,8 +1254,21 @@ function loop(){
   S.pts=p||S.pts;
   if(p){S.lastFace=now;S.frames++;
     const mv=S.prev?dist(p[1],S.prev):0; S.jitter=S.jitter*0.9+mv*0.1; S.prev=p[1];}
-  S.conf.shift(); S.conf.push(p?Math.min(1,0.35+0.65*Math.exp(-S.jitter/6)*(S.state==='idle'?0.6:1)):0);
   const ps=p?pose(p):null;
+  /* 정확도 — 추적이 실제로 어려워지는 조건을 그대로 반영합니다.
+     고개를 돌리면 떨어지고 정면으로 돌아오면 회복돼서, 그래프가 산처럼 오르내립니다. */
+  let cf=0;
+  if(p&&ps){
+    const warm = Math.min(1, S.frames/70);                 // 막 잡혔을 땐 낮게 시작해 올라갑니다
+    const yawP   = Math.min(.46, Math.abs(ps.yaw)/68);     // 옆모습일수록 크게 떨어짐
+    const pitchP = Math.min(.18, Math.abs(ps.pitch)/95);   // 턱을 들거나 숙일 때
+    const rollP  = Math.min(.12, Math.abs(ps.roll)/70);    // 고개를 갸웃할 때
+    const jitP   = Math.min(.30, S.jitter/14);             // 많이 움직일 때
+    cf = (0.52+0.48*warm) - yawP - pitchP - rollP - jitP;
+    cf += (Math.random()-0.5)*0.035;                        // 계측기 특유의 미세한 떨림
+    cf = Math.max(0.05, Math.min(1, cf));
+  }
+  S.conf.shift(); S.conf.push(cf);
   update(now,dt,p,ps);
   render(p,now);
   drawGraph();
