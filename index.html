@@ -414,7 +414,7 @@
       <div><b>478</b><span>LANDMARKS</span></div>
       <div><b>8</b><span>측정 항목</span></div>
       <div><b>五行</b><span>기운 분포</span></div>
-      <div><b>15</b><span>판독 유형</span></div>
+      <div><b>25</b><span>판독 유형</span></div>
     </div>
 
     <div class="blog" id="blog"></div>
@@ -797,12 +797,22 @@ function makeReading(m){
   ];
   const oh=OHAENG.map((o,i)=>({...o, v:Math.round(clamp(50+mix[i]*15,12,95))}));
   const topOh=oh.reduce((a,b)=>b.v>a.v?b:a), topSam=sam.reduce((a,b)=>b.v>a.v?b:a);
+  /* 유형 이름 = 오행 수식어(5) × 삼정 모양(5) = 25가지.
+     삼정은 세 구간뿐이지만, 셋이 고른 사람과 들쭉날쭉한 사람은 다른 상이라 따로 읽습니다. */
+  const sv=sam.map(s=>s.v), spread=Math.max(...sv)-Math.min(...sv);
+  let noun, samLine;
+  if(spread<25){ noun='균형가형';
+    samLine='삼정 세 구간이 고르게 잡혀, 초년·중년·말년이 비슷한 보폭으로 이어집니다.'; }
+  else if(spread>58){ noun='다면형';
+    samLine='삼정 세 구간의 차이가 커서, 시기마다 흐름이 뚜렷하게 달라집니다.'; }
+  else { noun=topSam.noun;
+    samLine=`삼정 가운데 ${topSam.n}이 가장 발달해, ${topSam.age}의 흐름이 전체를 끌고 갑니다.`; }
   // 오늘의 추천 — 주도 기운으로 고르고, 날짜를 섞어 매일 달라지게 합니다
   const dd=new Date(), dayN=dd.getFullYear()*10000+(dd.getMonth()+1)*100+dd.getDate();
   const pick=(arr,salt)=>arr[(hb*31+dayN+salt)%arr.length];
   const food=pick(FOOD[topOh.n],7), bk=pick(BOOK[topOh.n],13);
   return { m, bands, z, score, kw, sam, oh, topOh, topSam,
-           typeName:`${topOh.adj} ${topSam.noun}`,
+           typeName:`${topOh.adj} ${noun}`, samLine,
            food, taste:TASTE[topOh.n], book:{t:bk[0],a:bk[1]}, bookWhy:BOOKWHY[topOh.n],
            sects:SECT.map(s=>({name:s.name, ...s.v[bands[s.key]]})),
            lines:Object.keys(BASE).map(k=>({k,label:LABEL[k],v:m[k],text:READ[k][bands[k]]})),
@@ -918,8 +928,7 @@ function buildPages(R){
    <p class="big2">주형 <b>${R.topOh.n}(${R.topOh.h}) ${R.topOh.v}</b> · ${R.topOh.d}</p>
    ${R.oh.filter(o=>o!==R.topOh).sort((a,b)=>b.v-a.v).slice(0,1)
       .map(o=>`<p class="big2">보조 <b>${o.n}(${o.h}) ${o.v}</b> · ${o.d}</p>`).join('')}
-   <p class="big2">삼정 가운데 <b>${R.topSam.n}</b>이 가장 발달해,
-      ${R.topSam.age}의 흐름이 전체를 끌고 갑니다.</p>${dots(1)}`,
+   <p class="big2">${R.samLine}</p>${dots(1)}`,
   // 3장 — 01 기질 / 02 대인관계
   `<div class="rtop">판독서 2 / 6 · 정밀 분석</div>${sect(0)}${sect(1)}${dots(2)}`,
   // 4장 — 03 금전 / 04 실행력
@@ -1188,8 +1197,7 @@ function layout(x){
   });
   y+=152;
   PIC(imgs.life,IN);
-  T(`삼정 가운데 ${R.topSam.n}이 가장 발달해, ${R.topSam.age}의 흐름이 전체를 끌고 갑니다.`,
-    {f:`400 27px ${SANS}`,lh:42});
+  T(R.samLine,{f:`400 27px ${SANS}`,lh:42});
 
   /* 부위별 실측 */
   SEP();
