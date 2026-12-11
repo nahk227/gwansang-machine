@@ -730,7 +730,7 @@
       <div><b>478</b><span>LANDMARKS</span></div>
       <div><b>8</b><span>측정 항목</span></div>
       <div><b>五行</b><span>기운 분포</span></div>
-      <div><b>25</b><span>판독 유형</span></div>
+      <div><b>160</b><span>판독 유형</span></div>
     </div>
 
     <div class="blog" id="blog"></div>
@@ -742,7 +742,7 @@
       <em>저장도 전송도 하지 않고</em> 결과 화면이 끝나면 지워집니다.
     </div>
 
-    <div class="bftr"><span><b>조선혁신소</b></span><span>※ 과학적 근거는 있을 수도 없을 수도</span></div>
+    <div class="bftr"><span><b>NAH</b></span><span>※ 과학적 근거는 있을 수도 없을 수도</span></div>
   </div>
 </div>
 
@@ -2591,7 +2591,7 @@ const BOOTLOG=[
   '> SYSTEM BOOT ···················· OK',
   '> FACE LANDMARKER v0.10.14 ······· STANDBY',
   '> 三停 · 五行 판독표 ············· LOADED',
-  '> 측정 항목 8 / 판독 유형 25 ····· READY',
+  '> 측정 항목 8 / 판독 유형 160 ···· READY',
   '> CAMERA DEVICE ·················· <i>대기 중</i>',
 ];
 function bootLog(i=0){
@@ -3209,7 +3209,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-b01ba9';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-3bed9e';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
