@@ -277,25 +277,66 @@
   #boot .ffeat{animation:headFeat 11s ease-in-out infinite}
   @keyframes headMove{
     0%,100%{transform:translate(0px,0px) rotate(0deg)}
-    14%{transform:translate(0px,-7px) rotate(-1.6deg)}
-    32%{transform:translate(0px,5px) rotate(1.2deg)}
-    52%{transform:translate(0px,-4px) rotate(2.2deg)}
-    72%{transform:translate(0px,6px) rotate(-1.2deg)}
-    88%{transform:translate(0px,-2px) rotate(.6deg)}}
+    10%{transform:translate(-26px,-16px) rotate(-5deg)}
+    22%{transform:translate(24px,-20px) rotate(5deg)}
+    34%{transform:translate(30px,14px) rotate(3deg)}
+    46%{transform:translate(-28px,18px) rotate(-4deg)}
+    58%{transform:translate(-18px,-22px) rotate(-6deg)}
+    70%{transform:translate(22px,10px) rotate(4deg)}
+    82%{transform:translate(-12px,-8px) rotate(-2deg)}
+    92%{transform:translate(10px,6px) rotate(2deg)}}
   @keyframes headOut{
     0%,100%{transform:scaleX(1)}
-    14%{transform:scaleX(.93)}
-    32%{transform:scaleX(.93)}
-    52%{transform:scaleX(.97)}
-    72%{transform:scaleX(.96)}
-    88%{transform:scaleX(.99)}}
+    10%{transform:scaleX(.88)}  22%{transform:scaleX(.88)}
+    34%{transform:scaleX(.92)}  46%{transform:scaleX(.9)}
+    58%{transform:scaleX(.86)}  70%{transform:scaleX(.91)}
+    82%{transform:scaleX(.96)}  92%{transform:scaleX(.97)}}
   @keyframes headFeat{
     0%,100%{transform:translateX(0px) scaleX(1)}
-    14%{transform:translateX(19px) scaleX(.86)}
-    32%{transform:translateX(-19px) scaleX(.86)}
-    52%{transform:translateX(9px) scaleX(.94)}
-    72%{transform:translateX(-11px) scaleX(.92)}
-    88%{transform:translateX(3px) scaleX(.98)}}
+    10%{transform:translateX(-28px) scaleX(.8)}
+    22%{transform:translateX(28px) scaleX(.8)}
+    34%{transform:translateX(26px) scaleX(.85)}
+    46%{transform:translateX(-26px) scaleX(.83)}
+    58%{transform:translateX(-30px) scaleX(.78)}
+    70%{transform:translateX(24px) scaleX(.86)}
+    82%{transform:translateX(-14px) scaleX(.93)}
+    92%{transform:translateX(12px) scaleX(.95)}}
+  /* 입 — 말할 때와 웃을 때 모양이 다릅니다 */
+  #boot .fmouth{transform-box:fill-box;transform-origin:50% 50%}
+  #boot .bface.talk  .fmouth{animation:mouthTalk .26s ease-in-out infinite}
+  #boot .bface.laugh .fmouth{animation:mouthLaugh .34s ease-in-out infinite}
+  @keyframes mouthTalk{
+    0%,100%{transform:scaleY(1) translateY(0)}
+    35%{transform:scaleY(3.6) translateY(2px)}
+    60%{transform:scaleY(1.8) translateY(1px)}}
+  @keyframes mouthLaugh{
+    0%,100%{transform:scaleY(2.2) scaleX(1.05)}
+    50%{transform:scaleY(5) scaleX(1.12) translateY(3px)}}
+  /* 눈 — 말할 땐 똥그래지고, 웃을 땐 반달로 접힙니다 */
+  #boot .feye,#boot .feyeL,#boot .feyeR,#boot .fbrow{transform-box:fill-box;transform-origin:50% 50%}
+  #boot .bface.talk .feye{animation:eyeTalk 2.6s ease-in-out infinite}
+  #boot .bface.talk .fbrow{animation:browTalk 2.6s ease-in-out infinite}
+  @keyframes eyeTalk{
+    0%,100%{transform:scaleY(1) scaleX(1)}
+    18%{transform:scaleY(1.9) scaleX(1.12)}   /* 똥그래짐 */
+    40%{transform:scaleY(1.5) scaleX(1.06)}
+    52%{transform:scaleY(.15) scaleX(1)}      /* 깜빡 */
+    58%{transform:scaleY(1.7) scaleX(1.1)}
+    80%{transform:scaleY(1.2) scaleX(1.03)}}
+  @keyframes browTalk{
+    0%,100%{transform:translateY(0)}
+    18%{transform:translateY(-7px)}
+    40%{transform:translateY(-4px)}
+    58%{transform:translateY(-8px)}
+    80%{transform:translateY(-2px)}}
+  /* 웃을 때는 눈이 감기고 반달 눈이 나타납니다 */
+  #boot .bface.laugh .feye{animation:eyeLaugh .34s ease-in-out infinite}
+  #boot .bface.laugh .feyeL,#boot .bface.laugh .feyeR{animation:arcShow .34s ease-in-out infinite}
+  #boot .bface.laugh .fbrow{animation:browLaugh .34s ease-in-out infinite}
+  @keyframes eyeLaugh{0%,100%{transform:scaleY(.12)}50%{transform:scaleY(.06)}}
+  @keyframes arcShow{0%,100%{opacity:1;transform:translateY(3px) scaleX(1)}
+                     50%{opacity:1;transform:translateY(5px) scaleX(1.08)}}
+  @keyframes browLaugh{0%,100%{transform:translateY(-9px)}50%{transform:translateY(-12px)}}
   /* 얼굴 위를 훑고 지나가는 초록 스캔 선 (격자 영역 안에서만 움직입니다) */
   #boot .bscan{position:absolute;left:63px;width:568px;height:3px;top:38px;
         background:linear-gradient(90deg,transparent,#39ff6a,transparent);
@@ -444,10 +485,12 @@
               <rect x="217" y="59" width="5" height="5"/><rect x="217" y="493" width="5" height="5"/></g>
           </g>
           <g class="ffeat" fill="none" stroke="#eadcf1" stroke-width="2.2" stroke-linecap="round">
-            <path d="M150 198h52M238 198h52" stroke-width="2.6"/>
-            <path d="M150 232q22-17 44 0-22 15-44 0ZM246 232q22-17 44 0-22 15-44 0Z"/>
+            <path class="fbrow" d="M150 198h52M238 198h52" stroke-width="2.6"/>
+            <path class="feye" d="M150 232q22-17 44 0-22 15-44 0ZM246 232q22-17 44 0-22 15-44 0Z"/>
+            <path class="feyeL" d="M150 232q22-17 44 0" stroke-width="3" opacity="0"/>
+            <path class="feyeR" d="M246 232q22-17 44 0" stroke-width="3" opacity="0"/>
             <path d="M220 214v96M220 310q-20 16-38 10M220 310q20 16 38 10"/>
-            <path d="M182 392q38-18 76 0-38 20-76 0Z"/>
+            <path class="fmouth" d="M182 392q38-18 76 0-38 20-76 0Z"/>
             <g fill="#f3a6ff" stroke="none">
               <rect x="169" y="229" width="5" height="5"/><rect x="265" y="229" width="5" height="5"/>
               <rect x="217" y="211" width="5" height="5"/><rect x="217" y="307" width="5" height="5"/>
@@ -1838,6 +1881,32 @@ const hashM = location.hash.startsWith('#r=') ? decodeR(location.hash.slice(3)) 
 if(hashM){ $('boot').style.display='none'; renderShared(hashM); }
 else bootLog();
 
+/* ===== 첫 화면 — 얼굴이 대사를 하고 웃습니다 =====
+   브라우저가 소리를 막으면 입만 움직이다가, 화면을 한 번 누르는 순간부터 소리가 납니다.
+   현장 키오스크는 chrome --autoplay-policy=no-user-gesture-required 로 띄우면 처음부터 납니다. */
+const bface=document.querySelector('.bface');
+const aLine=new Audio('voice/attract-line.mp3'), aLaugh=new Audio('voice/attract-laugh.mp3');
+[aLine,aLaugh].forEach(a=>{a.preload='auto'; a.volume=0.9;});
+let attractOn=true;
+const mouth=m=>{ if(bface) bface.setAttribute('class','bface'+(m?' '+m:'')); };
+function attractCycle(){
+  if(!attractOn) return;
+  mouth('talk');
+  const laugh=()=>{ mouth('laugh');
+    aLaugh.currentTime=0; aLaugh.play().catch(()=>{});
+    setTimeout(()=>{ mouth(''); setTimeout(attractCycle, 2600); }, 1700); };
+  aLine.currentTime=0;
+  aLine.play().catch(()=>{});                 // 소리가 막혀도 입은 움직입니다
+  setTimeout(laugh, 3500);                    // 대사 3.4초
+}
+function stopAttract(){ attractOn=false; mouth('');
+  try{aLine.pause(); aLaugh.pause();}catch(e){} }
+attractCycle();
+// 소리가 막혔으면 첫 터치에 풀어줍니다
+const unlock=()=>{ aLine.play().then(()=>{aLine.pause(); aLine.currentTime=0;}).catch(()=>{});
+  removeEventListener('pointerdown',unlock); removeEventListener('keydown',unlock); };
+addEventListener('pointerdown',unlock); addEventListener('keydown',unlock);
+
 /* ================= 시작 ================= */
 addEventListener('keydown',e=>{
   if(e.key==='d'||e.key==='D')S.debug=!S.debug;
@@ -1854,6 +1923,7 @@ $('result').onclick=nextPage;      // 판독서 아무 데나 눌러도 넘어�
 $('start').onclick=async()=>{
   const msg=$('bootmsg');
   try{
+    stopAttract();   // 대사를 멈춥니다
     SND.init();   // 버튼을 누른 이 시점에 소리를 켭니다 (브라우저 정책)
     $('sfx').textContent='SOUND '+(SND.on?'ON':'OFF');
     msg.textContent='AI 모델 불러오는 중…';
