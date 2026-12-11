@@ -2160,7 +2160,10 @@ function lipLoop(){
   const v=AT.lip;
   bmouth.style.transform=`scaleY(${(1+v*4.8).toFixed(2)}) scaleX(${(1+v*0.15).toFixed(2)}) translateY(${(v*2.4).toFixed(1)}px)`;
 }
-/* 대사 → 5초 쉼 → 웃음 → 쉼 → 반복 */
+/* 대사 → 잠깐 쉼 → 웃음 → 쉼 → 반복
+   LAUGH_GAP 을 줄이면 웃음이 더 빨리 따라옵니다 (단위 ms) */
+const LAUGH_GAP=2000;    // "왕이 될 상인가?" 끝나고 허허허 까지
+const AFTER_LAUGH=2400;  // 웃고 나서 다음 대사까지
 function cycleAudio(){
   if(!AT.on) return;
   mouth('talk');
@@ -2169,8 +2172,8 @@ function cycleAudio(){
     AT.timer=setTimeout(()=>{                    // 5초 쉬었다가
       if(!AT.on) return;
       mouth('laugh');                            // 웃는 눈과 함께
-      playClip('laugh', ()=>{ mouth(''); AT.timer=setTimeout(cycleAudio,2800); });
-    },5000);
+      playClip('laugh', ()=>{ mouth(''); AT.timer=setTimeout(cycleAudio,AFTER_LAUGH); });
+    },LAUGH_GAP);
   });
 }
 /* 소리를 못 틀 때 — 입만 움직입니다 */
@@ -2180,7 +2183,7 @@ function cycleSilent(){
   AT.timer=setTimeout(()=>{ if(!AT.on||AT.audio)return; mouth('');
     AT.timer=setTimeout(()=>{ if(!AT.on||AT.audio)return; mouth('laugh');
       AT.timer=setTimeout(()=>{ if(!AT.on||AT.audio)return; mouth('');
-        AT.timer=setTimeout(cycleSilent,2800); },1700); },5000); },3500);
+        AT.timer=setTimeout(cycleSilent,AFTER_LAUGH); },1700); },LAUGH_GAP); },3500);
 }
 async function startAttract(){
   clearTimeout(AT.timer);
@@ -2701,7 +2704,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-4d29f6';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-54174f';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
