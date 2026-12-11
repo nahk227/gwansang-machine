@@ -4,7 +4,9 @@
    - 나머지(AI 모델·글꼴·음성·그림)는 "저장본 먼저" (빠르고, 끊겨도 동작).
    이 파일은 브라우저 규칙상 index.html 안에 넣을 수 없어 따로 둡니다. */
 
-const V = 'gwansang-v1';
+/* 이 줄은 올릴 때 deploy.py 가 바꿔 씁니다. 값이 바뀌면 저장소가 새로 만들어지고
+   예전에 저장해둔 낡은 파일은 통째로 지워집니다 — 사람이 캐시를 비울 일이 없습니다. */
+const V = 'gwansang-261211-1d0627';
 const CORE = [
   './', './index.html', './og.png',
   './voice/attract-line.mp3', './voice/attract-laugh.mp3',
@@ -20,8 +22,11 @@ const KEEP = [
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(V);
-    // 하나가 실패해도 나머지는 저장되도록 따로 받습니다
-    await Promise.allSettled(CORE.map(u => c.add(u)));
+    // 하나가 실패해도 나머지는 저장되도록 따로 받습니다.
+    // cache:'reload' — 브라우저가 들고 있던 낡은 사본을 쓰지 않고 새로 받아옵니다
+    await Promise.allSettled(CORE.map(async u => {
+      try { const r = await fetch(u, { cache: 'reload' }); if (r.ok) await c.put(u, r); } catch (e) {}
+    }));
     self.skipWaiting();
   })());
 });
@@ -83,4 +88,6 @@ self.addEventListener('message', e => {
   if (e.data && e.data.warm) {
     caches.open(V).then(c => Promise.allSettled(e.data.warm.map(u => c.add(u))));
   }
+  // 화면 쪽에서 "지금 깔린 버전이 뭐야?" 라고 물을 때
+  if (e.data && e.data.ask === 'version' && e.ports && e.ports[0]) e.ports[0].postMessage(V);
 });
