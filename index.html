@@ -1083,11 +1083,7 @@ function layout(x){
   T('얼굴 여덟 곳을 재서 삼정(三停)과 오행(五行)으로 읽습니다',
     {f:`400 27px ${SANS}`,c:DIM,a:'center',lh:40});
   const tryUrl=(location.origin+location.pathname).replace(/^https?:\/\//,'').replace(/\/$/,'');
-  y+=26; const bx=y;
-  T('나도 해보려면 이 주소로',{f:`700 30px ${SANS}`,a:'center',lh:58});
-  T(tryUrl,{f:`700 37px ${MONO}`,c:ACC,a:'center',lh:54});
-  T('설치 없이 폰 브라우저에서 바로 됩니다',{f:`400 24px ${SANS}`,c:DIM,a:'center',lh:42});
-  y+=20; x.strokeStyle=ACC; x.lineWidth=3; x.setLineDash([]); x.strokeRect(PAD,bx,IN,y-bx); y+=10;
+  y+=6;
   T(`REPORT NO. ${S.rno||'—'}   ${new Date().toLocaleString('ko-KR')}`,
     {f:`400 22px ${MONO}`,c:DIM,a:'center',lh:46});
 
@@ -1165,6 +1161,11 @@ function layout(x){
 
   /* 꼬리말 */
   SEP();
+  y+=8; const bx=y;
+  T('나도 해보기',{f:`700 28px ${SANS}`,a:'center',lh:52});
+  T(tryUrl,{f:`700 34px ${MONO}`,c:ACC,a:'center',lh:50});
+  T('설치 없이 폰 브라우저에서 바로 됩니다',{f:`400 23px ${SANS}`,c:DIM,a:'center',lh:40});
+  y+=18; x.strokeStyle=ACC; x.lineWidth=3; x.setLineDash([]); x.strokeRect(PAD,bx,IN,y-bx); y+=24;
   T('이 기계는 조선혁신소가 만들었습니다',{f:`700 30px ${SANS}`,a:'center',lh:46});
   T('행사·전시에 둘 AI 체험 콘텐츠, 기획부터 설치까지 만듭니다',
     {f:`400 26px ${SANS}`,c:DIM,a:'center',lh:40});
