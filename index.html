@@ -1077,7 +1077,7 @@ const LAST = [
   '서운한 건 쌓지 말고 그날 말해.','비교는 네 속도만 망가뜨린다.',
   '될 것 같은 일부터 해. 기세가 붙는다.','설명이 길어지면 네가 아직 모르는 거다.',
   '오늘 하나만 정리해도 내일이 가볍다.','떠난 사람보다 남은 사람을 먼저 봐.',
-  '계획을 반으로 줄이면 실제로 하게 된다.','네가 제일 미루는 그게 제일 중요한 거야.',
+  '계획을 반으로 줄이면 실제로 하게 된다.','네가 제일 미루는 일, 그게 지금 제일 중요한 거야.',
   '한 분야만 깊게 파도 길은 열린다.','잘한 일은 적어둬. 무너진 날에 꺼내 읽어.',
   '급할수록 한 박자 늦게 답해.','네 편 한 명이면 충분하다. 그 사람한테 잘해.',
   '안 맞는 자리는 버티는 게 아니라 옮기는 거다.','공짜로 받은 조언은 공짜만큼만 들어.',
@@ -1809,7 +1809,7 @@ function buildPages(R){
    <div class="type2">「 ${R.typeName} 」</div>
    <p class="big2">총평 · ${R.total}</p>
    <h3 class="ph">너를 위한 마지막 한마디</h3>
-   <p class="last big">${R.last}</p>
+   <p class="last big" data-say="1">${R.last}</p>
    <div class="lastrule"></div>${D()}`,
   // 7장 — 얼굴 기록 (영수증 맨 아래에 찍히는 것과 같은 그림입니다)
   `${(pi=6,TOP("얼굴 기록"))}
@@ -1866,7 +1866,7 @@ function showPage(n){
   el.classList.add('on');            // 어떤 경우에도 화면에 보이게
   const R=S.reading;
   // 장을 끼워 넣어도 안 깨지도록, 번호가 아니라 그 장에 '마지막 한마디'가 있는지로 찾습니다
-  if(R && /class="last"/.test(S.pages[n]||'')) speak(R.last, R.lastIdx);
+  if(R && /data-say="1"/.test(S.pages[n]||'')) speak(R.last, R.lastIdx);
   if(R){                              // 주도 오행 색과 희귀 등급을 화면에 입힙니다
     el.style.setProperty('--oh', R.color);
     el.style.setProperty('--rare', R.rare?R.rare.color:R.color);
@@ -2248,7 +2248,7 @@ function layout(x){
   T('정밀 분석 리포트',{f:`800 ${H2}px ${SANS}`,a:'center'});
   R.sects.forEach((s,i)=>{
     SEP();
-    T(`${String(i+1).padStart(2,'0')}  ${s.name}`,{f:`400 ${LB}px ${MONO}`,c:ACC});
+    T(`${String(i+1).padStart(2,'0')} ${s.name}`,{f:`400 ${LB}px ${MONO}`,c:ACC});
     G(TIGHT);
     T(s.t,{f:`800 ${H3}px ${SANS}`,lh:50});
     G(TIGHT);
@@ -2267,7 +2267,6 @@ function layout(x){
   SEP();
   /* 얼굴 기록 — 측정에 쓴 사진과 눈·코·입 확대, 얼굴 선, 그리고 유형 */
   if(imgs.face){
-    SEP();
     T('얼굴 기록 · FACE RECORD',{f:`400 ${LB}px ${MONO}`,c:DIM,a:'center'});
     PIC(imgs.face,IN);
     SEP(true);
@@ -3223,7 +3222,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-7e87d9';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-92cf11';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
