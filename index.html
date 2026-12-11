@@ -165,7 +165,13 @@
         -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 72%,transparent 100%);
         mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 72%,transparent 100%)}
   /* 다음 장으로 넘기는 터치 버튼 — 멀리서도 보이게 크게 */
-  #next{display:none;left:56px;top:1562px;width:968px;height:124px;border:0;border-radius:8px;cursor:pointer;
+  #prev{display:none;left:56px;top:1562px;width:250px;height:124px;border:3px solid var(--line);
+        border-radius:8px;cursor:pointer;background:transparent;color:var(--dim);
+        flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  #prev.on{display:flex}
+  #prev span{font:800 36px var(--sans);letter-spacing:-1px}
+  #prev i{font:400 15px var(--mono);font-style:normal;letter-spacing:5px}
+  #next{display:none;left:330px;top:1562px;width:694px;height:124px;border:0;border-radius:8px;cursor:pointer;
         background:var(--pink);color:#2a1030;flex-direction:column;align-items:center;justify-content:center;gap:4px;
         box-shadow:0 0 0 3px rgba(243,166,255,.35),0 14px 40px rgba(0,0,0,.6),inset 0 3px 0 rgba(255,255,255,.55);
         animation:nextPulse 1.9s ease-in-out infinite}
@@ -407,6 +413,7 @@
   <div id="shareqr" class="abs"></div>
   <div id="shareview" class="abs"></div>
 
+  <button id="prev" class="abs"><span>←&nbsp; 이전</span><i>BACK</i></button>
   <button id="next" class="abs"><span id="nextko">다음 장</span><i id="nexten">TOUCH TO CONTINUE</i></button>
 
   <div id="ftr" class="abs"><span id="mode">CAPTURE MODE: FRONTAL</span><span id="sfx">SOUND ON</span><span id="whr">FACE W/H RATIO —</span></div>
@@ -787,7 +794,7 @@ function go(st){
   S.state=st; S.t0=performance.now(); S.hold=0;
   S.sfxT=0; S.sfxOk=false; S.sfxN=0; S.shown=false; S.lastTouch=performance.now();
   $('guide').setAttribute('class','abs'); $('count').textContent=''; $('result').classList.remove('on');
-  $('next').classList.remove('on');
+  $('next').classList.remove('on'); $('prev').classList.remove('on');
   // 결과를 읽는 동안에는 그래프와 단계 막대를 감춰 글에 집중하게 합니다
   const res = st==='result';
   $('graph').style.display = res?'none':'block';
@@ -1184,6 +1191,12 @@ function buildPages(R){
    <div class="note s">※ 과학적 근거는 있을 수도, 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.</div>${D()}`,
   ];
 }
+function prevPage(){   // 이전 장으로 (다시 읽고 싶을 때)
+  if(S.state!=='result'||!S.shown)return;
+  S.lastTouch=performance.now();
+  if(S.page<=0)return;
+  showPage(S.page-1); SND.turn();
+}
 function nextPage(){   // NEXT 버튼 / 화면 터치
   if(S.state!=='result'||!S.shown)return;
   S.lastTouch=performance.now();
@@ -1197,6 +1210,7 @@ function showPage(n){
   $('nextko').textContent = last?'처음으로':'다음 장';
   $('nexten').textContent = last?'TOUCH TO FINISH':'TOUCH TO CONTINUE';
   $('next').classList.add('on');
+  $('prev').classList.toggle('on', n>0);   // 첫 장에는 돌아갈 데가 없습니다
   const el=$('result');
   el.innerHTML=S.pages[n];
   el.classList.add('on');            // 어떤 경우에도 화면에 보이게
@@ -1587,11 +1601,12 @@ function doShare(R){
   // 링크는 결과 주소(#r=…) 대신 깔끔한 기본 주소를 씁니다.
   // 결과는 이미 그림에 다 들어 있고, 이 링크의 역할은 '너도 해봐' 하나입니다.
   const home=location.origin+location.pathname;
-  const text=`AI야, 어찌 내가 왕이 될 상인가?\n「${R.typeName}」\n${R.last}\n\n나도 해보기 ▶ ${home}`;
+  // 주소는 본문에 넣지 않고 따로 넘깁니다. 카톡이 그걸로 미리보기 카드를 만듭니다
+  const text=`AI야, 어찌 내가 왕이 될 상인가?\n「${R.typeName}」\n${R.last}`;
 
   // 1순위: 미리 만들어 둔 판독서 그림을 통째로 보냅니다 (여기서 기다리면 안 됩니다)
   if(S.cardFile && navigator.canShare && navigator.canShare({files:[S.cardFile]})){
-    navigator.share({files:[S.cardFile], title, text})
+    navigator.share({files:[S.cardFile], title, text, url:home})
       .catch(e=>{ if(e.name!=='AbortError'){ console.error('그림 공유 실패:',e); showCardSave(url); } });
     return;
   }
@@ -1804,11 +1819,13 @@ addEventListener('keydown',e=>{
   if(e.key==='d'||e.key==='D')S.debug=!S.debug;
   if(e.key==='r'||e.key==='R')go('idle');
   if(e.key===' '||e.key==='ArrowRight'){e.preventDefault(); nextPage();}   // 테스트용 다음 장
+  if(e.key==='ArrowLeft'){e.preventDefault(); prevPage();}                 // 테스트용 이전 장
   if((e.key==='p'||e.key==='P')&&S.reading){SND.printer(); window.print();}
   if(e.key==='m'||e.key==='M'){SND.on=!SND.on; $('sfx').textContent='SOUND '+(SND.on?'ON':'OFF');}
   if(e.key==='v'||e.key==='V'){CFG.voice=!CFG.voice; if(!CFG.voice&&window.speechSynthesis)speechSynthesis.cancel();}
 });
 $('next').onclick=nextPage;        // 버튼
+$('prev').onclick=ev=>{ ev.stopPropagation(); prevPage(); };
 $('result').onclick=nextPage;      // 판독서 아무 데나 눌러도 넘어감
 $('start').onclick=async()=>{
   const msg=$('bootmsg');
