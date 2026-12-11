@@ -398,7 +398,7 @@
     <button id="start"><span>카메라 켜고 시작</span><i>PRESS TO BEGIN</i></button>
     <div id="bootmsg" class="mono"></div>
 
-    <div class="bftr"><span>조선혁신소 · joseonlab.co.kr</span><span>※ 재미를 위한 연출입니다</span></div>
+    <div class="bftr"><span>조선혁신소 · joseonlab.co.kr</span><span>※ 과학적 근거는 있을 수도, 없을 수도</span></div>
   </div>
 </div>
 
@@ -700,6 +700,7 @@ function pose(p){
 }
 function band(v,[b,t]){return v<b-t?0:v>b+t?2:1;}
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const PCT=v=>Math.round(v*100)+'%';   // 비율을 퍼센트로 (0.748 -> 75%)
 function makeReading(m){
   const bands={}, z={}; let hb=0;
   for(const k in BASE){
@@ -857,8 +858,8 @@ function buildPages(R){
    <p class="big2">총평 · ${R.total}</p>
    <h3 class="ph">너를 위한 마지막 한마디</h3>
    <p class="last">${R.last}</p>
-   <div class="mini">${R.lines.map(l=>`<span>${l.label}<b>${l.v.toFixed(3)}</b></span>`).join('')}</div>
-   <div class="minicap">얼굴 비율을 숫자로 잰 값입니다 (단위 없음)</div>
+   <div class="mini">${R.lines.map(l=>`<span>${l.label}<b>${PCT(l.v)}</b></span>`).join('')}</div>
+   <div class="minicap">얼굴 길이끼리 나눈 비율입니다 · 얼굴형 75% = 가로가 세로의 75%</div>
    <div class="sharerow">
      <button id="sharebtn">
        <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor"
@@ -869,8 +870,7 @@ function buildPages(R){
      </button>
      <div class="qrbox">${qr}<div><b>조선혁신소</b><br>joseonlab.co.kr</div></div>
    </div>
-   <div class="note s">※ 본 판독은 재미를 위한 연출이며 과학적 근거가 없습니다.<br>
-     얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하지 않습니다.</div>${dots(5)}`,
+   <div class="note s">※ 과학적 근거는 있을 수도, 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.</div>${dots(5)}`,
   ];
 }
 function nextPage(){   // NEXT 버튼 / 화면 터치
@@ -945,8 +945,7 @@ function buildReceipt(R){
     ${qrTag}
     <p class="c"><b>조선혁신소</b></p>
     <p class="c s">joseonlab.co.kr</p>
-    <hr><p class="s c">※ 본 판독은 재미를 위한 연출이며 과학적 근거가 없습니다.<br>
-    얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하지 않습니다.</p>`;
+    <hr><p class="s c">※ 과학적 근거는 있을 수도, 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.</p>`;
 }
 
 /* ================= 그리기 ================= */
@@ -1118,16 +1117,18 @@ function layout(x){
   /* 부위별 실측 */
   SEP();
   T('부위별 실측',{f:`800 32px ${SANS}`,a:'center',lh:46});
-  T('얼굴 비율을 숫자로 잰 값입니다 (단위 없음)',{f:`400 22px ${MONO}`,c:DIM,a:'center',lh:34});
-  y+=10;
-  R.lines.forEach(l=>{ y+=40;
+  T('얼굴 길이끼리 나눈 비율입니다. 예를 들어 얼굴형 75%는 가로가 세로의 75%라는 뜻입니다.',
+    {f:`400 22px ${SANS}`,c:DIM,a:'center',lh:32});
+  T('거리나 사진 크기가 달라져도 같은 값이 나옵니다.',{f:`400 22px ${SANS}`,c:DIM,a:'center',lh:32});
+  y+=14;
+  R.lines.forEach(l=>{ y+=42;
     const z=R.z[l.k], d=DIR[l.k][z<0?0:1], a=Math.abs(z);
     const say=a<0.8?'평균에 가까움':a<1.8?`평균보다 ${d} 편`:`평균보다 많이 ${d} 편`;
     x.font=`700 25px ${SANS}`;  x.fillStyle=INK; x.textAlign='left';   x.fillText(l.label,PAD,y);
-    x.font=`400 24px ${SANS}`;  x.fillStyle=DIM; x.textAlign='center'; x.fillText(say,CW/2+40,y);
-    x.font=`400 24px ${MONO}`;  x.fillStyle=DIM; x.textAlign='right';  x.fillText(l.v.toFixed(3),CW-PAD,y);
+    x.font=`700 26px ${MONO}`;  x.fillStyle=INK; x.textAlign='right';  x.fillText(PCT(l.v),PAD+360,y);
+    x.font=`400 24px ${SANS}`;  x.fillStyle=DIM; x.textAlign='right';  x.fillText(say,CW-PAD,y);
   });
-  y+=14;
+  y+=16;
 
   /* 정밀 분석 */
   SEP(true);
@@ -1157,7 +1158,7 @@ function layout(x){
   T('행사·전시에 둘 AI 체험 콘텐츠, 기획부터 설치까지 만듭니다',
     {f:`400 26px ${SANS}`,c:DIM,a:'center',lh:40});
   T('제작 문의 · joseonlab.co.kr',{f:`700 29px ${MONO}`,c:ACC,a:'center',lh:50});
-  T('※ 본 판독은 재미를 위한 연출이며 과학적 근거가 없습니다.\n얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하지 않습니다.',
+  T('※ 과학적 근거는 있을 수도, 없을 수도 있습니다. 아마 없을 겁니다.\n그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.',
     {f:`400 22px ${SANS}`,c:DIM,a:'center',lh:34});
 
   return y+PAD;
@@ -1258,8 +1259,7 @@ function renderShared(m){
       <a href="${location.pathname}">나도 판독 받기<em>TRY IT</em></a>
     </div>
     <div class="sftr">조선혁신소 · joseonlab.co.kr<br>
-      ※ 본 판독은 재미를 위한 연출이며 과학적 근거가 없습니다.
-      얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하지 않습니다.</div>`;
+      ※ 과학적 근거는 있을 수도, 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.</div>`;
   sv.classList.add('on');
   $('skshare').onclick=()=>doShare(R);
 }
