@@ -5,17 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <!-- 카톡·메신저에 링크를 붙였을 때 뜨는 미리보기 카드 문구 -->
-<meta name="description" content="AI 관상 판독기 · NAH">
+<meta name="description" content="AI 관상 판독기">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AI야, 어찌 내가 왕이 될 상인가?">
-<meta property="og:description" content="AI 관상 판독기 · NAH">
+<meta property="og:description" content="AI 관상 판독기">
 <meta property="og:url" content="https://nahk227.github.io/gwansang-machine/">
 <meta property="og:image" content="https://nahk227.github.io/gwansang-machine/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:site_name" content="NAH">
-<title>AI야, 어찌 내가 왕이 될 상인가? · NAH</title>
+<title>AI야, 어찌 내가 왕이 될 상인가?</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Nanum+Brush+Script&display=swap">
 <!-- 영수증 QR 코드 만드는 라이브러리 -->
@@ -1073,13 +1072,13 @@ const LAST = [
   '거절도 연습이다. 오늘 한 번 해봐.','좋아 보이는 기회는 하루만 더 재봐.',
   '안 풀릴 땐 사람을 바꾸지 말고 순서를 바꿔.','네 몫은 챙겨. 아무도 대신 안 챙긴다.',
   '말 안 해도 알아줄 거라는 기대는 접어.','작년의 너라면 지금 이걸 부러워했다.',
-  '끝낸 일만 실력이 된다. 벌린 건 아직 아니야.','모르면 모른다고 해. 그게 제일 빠르다.',
+  '끝낸 일만 실력이 된다. 벌인 건 아직 아니야.','모르면 모른다고 해. 그게 제일 빠르다.',
   '잘 자는 게 제일 싼 투자다.','돈 쓸 때보다 안 쓸 때 성격이 나온다.',
   '서운한 건 쌓지 말고 그날 말해.','비교는 네 속도만 망가뜨린다.',
   '될 것 같은 일부터 해. 기세가 붙는다.','설명이 길어지면 네가 아직 모르는 거다.',
   '오늘 하나만 정리해도 내일이 가볍다.','떠난 사람보다 남은 사람을 먼저 봐.',
   '계획을 반으로 줄이면 실제로 하게 된다.','네가 제일 미루는 그게 제일 중요한 거야.',
-  '한 분야만 깊게 파도 길은 열린다.','잘한 날은 적어둬. 무너질 때 꺼내 쓴다.',
+  '한 분야만 깊게 파도 길은 열린다.','잘한 일은 적어둬. 무너진 날에 꺼내 읽어.',
   '급할수록 한 박자 늦게 답해.','네 편 한 명이면 충분하다. 그 사람한테 잘해.',
   '안 맞는 자리는 버티는 게 아니라 옮기는 거다.','공짜로 받은 조언은 공짜만큼만 들어.',
   '큰돈보다 꾸준한 돈이 너한테 맞다.','시작이 어려우면 십 분만 해. 그다음은 쉬워진다.',
@@ -2775,7 +2774,10 @@ function calReport(){
 /* ================= 이용 통계 (S 키) =================
    몇 명이 해봤고, 어디서 그만뒀고, 어떤 유형이 많이 나왔는지를 날짜별로 셉니다.
    얼굴 사진이나 누구인지 알 수 있는 것은 하나도 담지 않습니다. 숫자만 이 컴퓨터에 쌓입니다.
-   화면에서 S 키 · 지우기는 Shift+S. CSV 로 내려받아 엑셀에서 볼 수 있습니다. */
+   화면에서 S 키 · 지우기는 Shift+S. PDF 로 내려받습니다.
+   ★ 이 숫자는 '이 기계 앞에 선 사람'만 셉니다. 공유 링크를 받아서 연 사람은 세지 않습니다.
+     링크는 상대방 폰에서 열리고, 그 화면(renderShared)에서는 아무것도 기록하지 않습니다.
+     share 값은 '공유 버튼을 누른 횟수'이지 '받아서 연 사람 수'가 아닙니다. */
 const STAT={key:'gs_stat', d:null, t0:0};
 const today=()=>{const d=new Date();
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
@@ -3221,7 +3223,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-98f1b5';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-7e87d9';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
