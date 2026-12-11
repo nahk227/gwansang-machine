@@ -172,8 +172,11 @@
   #statbox td{padding:5px 0;border-bottom:1px solid #2a2333}
   #statbox td.n{text-align:right;color:var(--green)}
   #statbox .bar{display:inline-block;height:9px;background:var(--green);vertical-align:1px;border-radius:5px}
-  #statbox a.dl{display:inline-block;margin-top:20px;padding:12px 22px;border:1px solid var(--green);
-          border-radius:4px;color:var(--green);font:700 20px var(--sans);text-decoration:none}
+  #statbox .dlrow{display:flex;gap:12px;margin-top:22px}
+  #statbox button.dl{padding:14px 24px;border:1px solid var(--green);background:var(--green);
+          border-radius:4px;color:#0a2f14;font:800 21px var(--sans);cursor:pointer}
+  #statbox button.dl.alt{background:transparent;color:var(--green)}
+  #statbox button.dl:active{opacity:.7}
   /* 관리자 막대 — 네 모서리를 순서대로 눌러야 나옵니다 (관람객은 열 수 없습니다) */
   #adminbar{display:none;left:0;right:0;bottom:0;padding:16px 28px;background:#1b1424;
         border-top:2px solid var(--green);z-index:21;align-items:center;gap:12px}
@@ -635,8 +638,7 @@
 
     <div class="bpriv">
       <b>사진은 이 기계를 벗어나지 않습니다</b>
-      얼굴 인식과 판독이 <em>이 컴퓨터 안에서만</em> 돌아갑니다.
-      사진은 인터넷으로 보내지도 파일로 남기지도 않고 다음 사람이 서면 지워집니다.
+      <em>저장도 전송도 하지 않고</em> 결과 화면이 끝나면 지워집니다.
     </div>
 
     <div class="bftr"><span><b>조선혁신소</b></span><span>※ 과학적 근거는 있을 수도 없을 수도</span></div>
@@ -2101,7 +2103,11 @@ function stopAttract(){
   if(AT.raf){cancelAnimationFrame(AT.raf); AT.raf=0;}
   try{ if(AT.src) AT.src.stop(); }catch(e){}
 }
-startAttract();
+/* 링크를 열고 2초 뒤에 말을 겁니다.
+   화면이 뜨자마자 떠들면 놀라고, 너무 늦으면 그냥 지나갑니다. 2초가 눈이 화면에 닿는 시간입니다.
+   소리가 막혀 있으면 입만 움직이고, 화면을 한 번 건드리는 순간 소리로 바뀝니다.
+   현장 키오스크는 chrome --autoplay-policy=no-user-gesture-required 로 띄우면 처음부터 소리가 납니다. */
+AT.timer=setTimeout(()=>{ if(AT.on) startAttract(); }, 2000);
 // 터치하는 순간 소리를 풀고 소리 기준으로 다시 시작합니다
 const unlock=async()=>{ if(!AT.on||AT.audio)return; await startAttract(); };
 addEventListener('pointerdown',unlock); addEventListener('keydown',unlock);
@@ -2189,14 +2195,359 @@ function statSum(){
   for(const k in STAT.d.days) for(const f in all) all[f]+=STAT.d.days[k][f]||0;
   return all;
 }
-function statCSV(){
-  const h='날짜,시작버튼,측정시작,판독완료,중도포기,공유,오류,평균초';
-  const rows=Object.keys(STAT.d.days).sort().map(k=>{const d=STAT.d.days[k];
-    return [k,d.start||0,d.measure||0,d.done||0,d.quit||0,d.share||0,d.err||0,
-            d.secN?(d.secSum/d.secN).toFixed(1):''].join(',');});
-  const t='\n\n유형,횟수\n'+Object.entries(STAT.d.types).sort((a,b)=>b[1]-a[1]).map(r=>r.join(',')).join('\n');
-  const g='\n\n등급,횟수\n'+Object.entries(STAT.d.grades).sort((a,b)=>b[1]-a[1]).map(r=>r.join(',')).join('\n');
-  return '﻿'+h+'\n'+rows.join('\n')+t+g;   // 맨 앞 표식은 엑셀에서 한글이 깨지지 않게 하는 것입니다
+/* ================= 이용 통계 리포트 (PDF) =================
+   화면은 어두운 테마지만 리포트는 '종이'입니다. 흰 바탕에 먹색 글씨로 다시 그립니다.
+   네온 초록(#39ff6a)은 종이에서 안 보이므로 인쇄용 짙은 녹색을 따로 씁니다.
+   A4 150dpi(1240×1754) 크기로 그린 뒤 페이지로 잘라 PDF 로 묶습니다.
+   글자가 뭉개지지 않게 사진 압축(JPEG) 대신 무손실(Flate)로 넣습니다. */
+const RP={ W:1240, H:1754, M:92,
+  paper:'#ffffff', ink:'#1b1620', sub:'#6f6877', faint:'#a39cad',
+  line:'#e0dbe4', rule:'#1b1620',
+  deep:'#0b6e36', soft:'#e7f2ec', gold:'#8a6a12', red:'#9a3412' };
+const PT=150/72;                                  // 1pt 가 몇 픽셀인가
+const pt=n=>Math.round(n*PT);                     // 글씨 크기를 포인트로 적기 위한 변환
+const F=(w,size,fam)=>`${w} ${pt(size)}px ${fam||'Pretendard, sans-serif'}`;
+const FM=(w,size)=>`${w} ${pt(size)}px 'JetBrains Mono', monospace`;
+
+/* 리포트에 쓸 숫자를 한 번에 정리합니다 */
+function statFacts(){
+  const a=statSum();
+  const keys=Object.keys(STAT.d.days).sort();
+  const days=keys.map(k=>({k, ...STAT.d.days[k]}));
+  const pc=(x,y)=>y?Math.round(x/y*100):0;
+  return {
+    a, days, keys,
+    from:keys[0]||today(), to:keys[keys.length-1]||today(), nDay:keys.length||1,
+    finish:pc(a.done,a.measure), sharePct:pc(a.share,a.done),
+    avgSec:a.secN?a.secSum/a.secN:0,
+    types:Object.entries(STAT.d.types).sort((x,y)=>y[1]-x[1]),
+    grades:Object.entries(STAT.d.grades).sort((x,y)=>y[1]-x[1]),
+  };
+}
+/* 숫자를 읽고 '그래서 뭘 하면 되는지' 한 줄로 적어줍니다 */
+function statNotes(f){
+  const n=[];
+  if(f.a.measure>=10&&f.finish<70)
+    n.push(`측정을 시작한 10명 중 ${Math.round((100-f.finish)/10)}명 가까이가 중간에 떠납니다. 고개 돌리기 제한 시간(turnTimeoutMs)을 늘려 보세요.`);
+  if(f.a.measure>=10&&f.finish>=85)
+    n.push('거의 모두가 끝까지 봅니다. 지금 흐름을 그대로 가져가도 좋습니다.');
+  if(f.a.done>=10&&f.sharePct<20)
+    n.push('결과를 가져가는 사람이 적습니다. 마지막 장의 공유 버튼이 눈에 띄는지 현장에서 확인해 보세요.');
+  if(f.a.done>=10&&f.sharePct>=35)
+    n.push('셋 중 하나 이상이 결과를 휴대폰으로 가져갑니다. 입소문이 도는 상태입니다.');
+  if(f.avgSec>75) n.push('한 사람에 걸리는 시간이 깁니다. 줄이 길어지면 단계 시간을 줄이는 편이 낫습니다.');
+  if(f.a.err>0) n.push(`오류가 ${f.a.err}번 기록됐습니다. 카메라 연결과 조명을 점검해 주세요.`);
+  if(f.a.done<10) n.push('아직 표본이 적습니다. 30명쯤 모이면 숫자가 안정적으로 읽힙니다.');
+  return n.slice(0,3);
+}
+
+/* ---- 그리기 도우미 ---- */
+function rpText(x,t,px,y,{font,color,align,max}={}){
+  x.font=font||F(400,10.5); x.fillStyle=color||RP.ink;
+  x.textAlign=align||'left'; x.textBaseline='alphabetic';
+  if(max&&x.measureText(t).width>max){                 // 길면 … 로 줄입니다
+    let s=t; while(s.length>1&&x.measureText(s+'…').width>max) s=s.slice(0,-1);
+    t=s+'…';
+  }
+  x.fillText(t,px,y); x.textAlign='left';
+}
+function rpWrap(x,t,px,y,w,lh,o={}){                   // 한글이 단어 중간에서 안 끊기게
+  x.font=o.font||F(400,10.5); x.fillStyle=o.color||RP.ink;
+  const words=t.split(' '); let line='', yy=y;
+  for(const wd of words){
+    const test=line?line+' '+wd:wd;
+    if(x.measureText(test).width>w&&line){ x.fillText(line,px,yy); yy+=lh; line=wd; }
+    else line=test;
+  }
+  if(line){ x.fillText(line,px,yy); yy+=lh; }
+  return yy-y;
+}
+function rpBar(x,px,y,w,h,v,max,fill){
+  x.fillStyle=RP.soft; x.fillRect(px,y,w,h);
+  x.fillStyle=fill||RP.deep; x.fillRect(px,y,Math.max(v>0?3:0,w*(max?v/max:0)),h);
+}
+
+/* ---- 리포트를 '블록' 목록으로 만듭니다. 블록 단위로 쪽을 넘겨 글이 잘리지 않습니다 ---- */
+function statBlocks(f,CW){
+  const B=[], add=(h,draw,keep)=>B.push({h,draw,keep});
+  const no=n=>n.toLocaleString('ko-KR');
+
+  // 표지 제목
+  add(pt(78),(x,y)=>{
+    rpText(x,'AI 관상 판독기',0,y+pt(13),{font:FM(400,10),color:RP.deep});
+    rpText(x,'이용 리포트',0,y+pt(44),{font:F(800,28)});
+    rpText(x,`${f.from.replace(/-/g,'.')} – ${f.to.replace(/-/g,'.')}  ·  기록된 날 ${f.nDay}일`,
+      0,y+pt(64),{font:F(400,10.5),color:RP.sub});
+    x.fillStyle=RP.rule; x.fillRect(0,y+pt(74),CW,2);
+  });
+
+  // 한눈에 보기
+  const lead=`${f.nDay}일 동안 ${no(f.a.done)}명이 판독을 끝까지 봤습니다. `+
+    `측정을 시작한 ${no(f.a.measure)}명 가운데 ${f.finish}%이고, 그중 ${f.sharePct}%가 결과를 휴대폰으로 가져갔습니다.`;
+  const notes=statNotes(f);
+  add(pt(30)+pt(17)*2+notes.length*pt(17)+pt(14),(x,y)=>{
+    rpText(x,'한눈에 보기',0,y+pt(14),{font:F(800,13)});
+    let yy=y+pt(40);
+    yy+=rpWrap(x,lead,0,yy,CW,pt(17),{font:F(400,11)});
+    yy+=pt(6);
+    for(const n of notes){
+      x.fillStyle=RP.deep; x.fillRect(0,yy-pt(8),pt(3),pt(9));
+      rpWrap(x,n,pt(10),yy,CW-pt(10),pt(16),{font:F(400,10),color:RP.sub});
+      yy+=pt(17);
+    }
+  });
+
+  // 큰 숫자 넷
+  const kpi=[
+    [no(f.a.done),'명','판독 완료','끝까지 본 사람'],
+    [f.finish+'','%','완주율','측정 시작 대비'],
+    [f.avgSec?Math.round(f.avgSec)+'':'—','초','평균 소요','한 사람에 걸린 시간'],
+    [f.sharePct+'','%','공유율','결과를 가져간 비율'],
+  ];
+  add(pt(86),(x,y)=>{
+    const gap=pt(12), w=(CW-gap*3)/4;
+    kpi.forEach(([v,u,t,s],i)=>{
+      const px=i*(w+gap);
+      x.fillStyle=RP.rule; x.fillRect(px,y,w,3);
+      rpText(x,v,px,y+pt(40),{font:F(800,28)});
+      const vw=x.measureText(v).width;
+      rpText(x,u,px+vw+pt(3),y+pt(40),{font:F(700,13),color:RP.sub});
+      rpText(x,t,px,y+pt(58),{font:F(700,11)});
+      rpText(x,s,px,y+pt(72),{font:F(400,8.5),color:RP.faint,max:w});
+    });
+  });
+
+  // 어디서 떠나는가 (퍼널)
+  const fn=[['시작 버튼을 누름',f.a.start],['측정을 시작함',f.a.measure],
+            ['판독을 끝까지 봄',f.a.done],['결과를 공유함',f.a.share]];
+  const fmax=Math.max(1,...fn.map(r=>r[1]));
+  add(pt(42)+fn.length*pt(30)+pt(8),(x,y)=>{
+    rpText(x,'어디서 떠나는가',0,y+pt(14),{font:F(800,13)});
+    rpText(x,'왼쪽에서 오른쪽으로 갈수록 사람이 줄어듭니다',pt(110),y+pt(14),{font:F(400,9),color:RP.faint});
+    let yy=y+pt(32);
+    fn.forEach(([t,v],i)=>{
+      rpText(x,t,0,yy+pt(11),{font:F(600,10)});
+      const bx=pt(118), bw=CW-bx-pt(150);
+      rpBar(x,bx,yy,bw,pt(15),v,fmax);
+      rpText(x,no(v),bx+bw+pt(10),yy+pt(12),{font:FM(700,11)});
+      if(i>0&&i<3){                                   // 측정 단계의 이탈만 표시합니다
+        const prev=fn[i-1][1], drop=prev?Math.round((prev-v)/prev*100):0;
+        rpText(x,drop>0?`${drop}% 이탈`:'이탈 없음',CW,yy+pt(11),
+          {font:FM(400,9.5),color:drop>=30?RP.red:RP.faint,align:'right'});
+      }
+      if(i===3){                                       // 공유는 선택이라 '해낸 비율'로 적습니다
+        const base=fn[2][1];
+        rpText(x,base?`완료자의 ${Math.round(v/base*100)}%`:'—',CW,yy+pt(11),
+          {font:FM(400,9.5),color:RP.deep,align:'right'});
+      }
+      yy+=pt(30);
+    });
+  });
+
+  // 날짜별 추이
+  const recent=f.days.slice(-14);
+  if(recent.length){
+    const dmax=Math.max(1,...recent.map(d=>d.done||0));
+    add(pt(40)+pt(116),(x,y)=>{
+      rpText(x,'날짜별 판독 완료',0,y+pt(14),{font:F(800,13)});
+      const gy=y+pt(34), gh=pt(78), gw=CW;
+      x.strokeStyle=RP.line; x.lineWidth=1;
+      [0,.5,1].forEach(t=>{ x.beginPath(); x.moveTo(0,gy+gh*t+.5); x.lineTo(gw,gy+gh*t+.5); x.stroke(); });
+      rpText(x,String(dmax),gw+pt(6),gy+pt(4),{font:FM(400,8),color:RP.faint});
+      const bw=Math.min(pt(26),gw/recent.length-pt(4)), step=gw/recent.length;
+      recent.forEach((d,i)=>{
+        const v=d.done||0, h=gh*(v/dmax), px=i*step+(step-bw)/2;
+        x.fillStyle=RP.deep; x.fillRect(px,gy+gh-h,bw,h);
+        if(v) rpText(x,String(v),px+bw/2,gy+gh-h-pt(4),{font:FM(700,8.5),align:'center'});
+        rpText(x,d.k.slice(5).replace('-','/'),px+bw/2,gy+gh+pt(13),
+          {font:FM(400,8),color:RP.faint,align:'center'});
+      });
+    });
+  }
+
+  // 많이 나온 유형
+  if(f.types.length){
+    const top=f.types.slice(0,10), tmax=top[0][1];
+    add(pt(44)+top.length*pt(26)+pt(10),(x,y)=>{
+      rpText(x,'많이 나온 유형',0,y+pt(14),{font:F(800,13)});
+      rpText(x,`모두 ${f.types.length}가지가 나왔습니다`,pt(100),y+pt(14),{font:F(400,9),color:RP.faint});
+      let yy=y+pt(34);
+      top.forEach(([n,c])=>{
+        rpText(x,n,0,yy+pt(10),{font:F(500,10),max:pt(150)});
+        const bx=pt(165), bw=CW-bx-pt(130);
+        rpBar(x,bx,yy,bw,pt(12),c,tmax);
+        rpText(x,no(c),bx+bw+pt(10),yy+pt(10),{font:FM(700,10)});
+        rpText(x,Math.round(c/f.a.done*100)+'%',CW,yy+pt(10),
+          {font:FM(400,9.5),color:RP.sub,align:'right'});
+        yy+=pt(26);
+      });
+    });
+  }
+
+  // 등급 분포
+  if(f.grades.length){
+    add(pt(44)+f.grades.length*pt(24)+pt(10),(x,y)=>{
+      rpText(x,'등급 분포',0,y+pt(14),{font:F(800,13)});
+      let yy=y+pt(34);
+      f.grades.forEach(([n,c])=>{
+        const col=n==='왕이 될 상'?RP.gold:(n==='귀인의 상'?RP.deep:RP.faint);
+        x.fillStyle=col; x.beginPath(); x.arc(pt(5),yy+pt(5),pt(4),0,7); x.fill();
+        rpText(x,n,pt(16),yy+pt(9),{font:F(600,10)});
+        const bx=pt(120), bw=CW-bx-pt(130);
+        rpBar(x,bx,yy,bw,pt(11),c,f.a.done||1,col);
+        rpText(x,no(c),bx+bw+pt(10),yy+pt(9),{font:FM(700,10)});
+        rpText(x,Math.round(c/(f.a.done||1)*100)+'%',CW,yy+pt(9),
+          {font:FM(400,9.5),color:RP.sub,align:'right'});
+        yy+=pt(24);
+      });
+    });
+  }
+
+  // 날짜별 상세 표 — 한 덩어리로 두면 통째로 다음 장으로 밀려 쪽이 비어 보입니다.
+  // 그래서 여덟 줄씩 나눠 담고, 넘어간 쪽에는 머리글을 다시 그립니다.
+  if(f.days.length){
+    const rows=f.days.slice(-20).reverse();
+    const cols=[['날짜',0,'left'],['시작',.42,'right'],['측정',.55,'right'],
+                ['완료',.68,'right'],['공유',.81,'right'],['평균',1,'right']];
+    const RH=pt(20), CHUNK=8;
+    for(let i=0;i<rows.length;i+=CHUNK){
+      const part=rows.slice(i,i+CHUNK), first=i===0, base=i;
+      add(pt(58)+part.length*RH+pt(6),(x,y)=>{
+        rpText(x,first?'날짜별 상세':'날짜별 상세 (이어서)',0,y+pt(14),{font:F(800,13)});
+        let yy=y+pt(36);
+        cols.forEach(([t,pp,al])=>rpText(x,t,CW*pp,yy,{font:F(600,9),color:RP.sub,align:al}));
+        x.fillStyle=RP.rule; x.fillRect(0,yy+pt(6),CW,2); yy+=pt(22);
+        part.forEach((d,j)=>{
+          if((base+j)%2){ x.fillStyle='#f7f5f8'; x.fillRect(-pt(6),yy-pt(12),CW+pt(12),RH); }
+          const vals=[d.k.replace(/-/g,'.'),no(d.start||0),no(d.measure||0),
+                      no(d.done||0),no(d.share||0),d.secN?Math.round(d.secSum/d.secN)+'초':'—'];
+          cols.forEach(([,pp,al],c)=>rpText(x,vals[c],CW*pp,yy,
+            {font:FM(400,9.5),color:c===3?RP.ink:RP.sub,align:al}));
+          yy+=RH;
+        });
+      });
+    }
+  }
+  return B;
+}
+
+/* ---- 블록을 A4 쪽에 담습니다 ---- */
+function statPages(f){
+  const CW=RP.W-RP.M*2, top=RP.M+pt(26), bot=RP.H-RP.M-pt(26);
+  const B=statBlocks(f,CW);
+  const pages=[[]]; let y=top;
+  for(const b of B){
+    if(y+b.h>bot && pages[pages.length-1].length){ pages.push([]); y=top; }
+    pages[pages.length-1].push({b,y}); y+=b.h+pt(17);
+  }
+  return {pages,CW};
+}
+function statDrawPage(x,items,CW,pageNo,total,f){
+  x.fillStyle=RP.paper; x.fillRect(0,0,RP.W,RP.H);
+  // 머리말
+  x.fillStyle=RP.deep; x.fillRect(RP.M,RP.M-pt(16),pt(22),3);
+  rpText(x,'조선혁신소',RP.M+pt(28),RP.M-pt(12),{font:F(700,9.5),color:RP.ink});
+  rpText(x,`발행 ${today().replace(/-/g,'.')}`,RP.W-RP.M,RP.M-pt(12),
+    {font:FM(400,9),color:RP.faint,align:'right'});
+  // 본문
+  x.save(); x.translate(RP.M,0);
+  for(const {b,y} of items) b.draw(x,y,CW);
+  x.restore();
+  // 꼬리말
+  const fy=RP.H-RP.M+pt(6);
+  x.fillStyle=RP.line; x.fillRect(RP.M,fy-pt(16),RP.W-RP.M*2,1);
+  rpText(x,'얼굴 사진이나 누구인지 알 수 있는 것은 담지 않습니다. 숫자만 기계에 쌓입니다.',
+    RP.M,fy,{font:F(400,8.5),color:RP.faint});
+  rpText(x,`${pageNo} / ${total}`,RP.W-RP.M,fy,{font:FM(400,9),color:RP.sub,align:'right'});
+}
+
+/* ---- 캔버스 그림을 PDF 로 묶습니다 (바깥 라이브러리 없이) ---- */
+async function deflate(bytes){
+  if(typeof CompressionStream!=='function') return null;
+  const cs=new CompressionStream('deflate');
+  const w=cs.writable.getWriter(); w.write(bytes); w.close();
+  return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+}
+function buildPDF(imgs,iw,ih){
+  const PW=595, PH=842;                 // A4 (포인트)
+  const te=new TextEncoder(); const parts=[]; let pos=0;
+  const add=u=>{parts.push(u); pos+=u.length;};
+  const addS=s=>add(te.encode(s));
+  const off=[];
+  const obj=(n,body)=>{ off[n]=pos; addS(n+' 0 obj\n'+body+'\nendobj\n'); };
+  const objS=(n,dict,bytes)=>{ off[n]=pos; addS(n+' 0 obj\n'+dict+'\nstream\n');
+                               add(bytes); addS('\nendstream\nendobj\n'); };
+  addS('%PDF-1.4\n'); add(new Uint8Array([0x25,0xE2,0xE3,0xCF,0xD3,0x0A]));
+  const n=imgs.length;
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids ['+imgs.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] /Count '+n+' >>');
+  imgs.forEach((im,i)=>{
+    const p=3+i*3;
+    obj(p,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] '+
+          '/Resources << /XObject << /I0 '+(p+1)+' 0 R >> >> /Contents '+(p+2)+' 0 R >>');
+    objS(p+1,'<< /Type /XObject /Subtype /Image /Width '+iw+' /Height '+ih+
+          ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /'+im.filter+
+          ' /Length '+im.bytes.length+' >>', im.bytes);
+    const cs=te.encode('q '+PW+' 0 0 '+PH+' 0 0 cm /I0 Do Q');
+    objS(p+2,'<< /Length '+cs.length+' >>',cs);
+  });
+  const xref=pos, last=2+n*3;
+  let t='xref\n0 '+(last+1)+'\n0000000000 65535 f \n';
+  for(let i=1;i<=last;i++) t+=String(off[i]||0).padStart(10,'0')+' 00000 n \n';
+  addS(t);
+  addS('trailer\n<< /Size '+(last+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  const out=new Uint8Array(pos); let o=0;
+  for(const p of parts){ out.set(p,o); o+=p.length; }
+  return new Blob([out],{type:'application/pdf'});
+}
+async function statPDF(){
+  try{ await document.fonts.ready; }catch(e){}     // 글꼴이 다 와야 글자가 제대로 그려집니다
+  const f=statFacts();
+  const {pages,CW}=statPages(f);
+  const cv=Object.assign(document.createElement('canvas'),{width:RP.W,height:RP.H});
+  const x=cv.getContext('2d',{willReadFrequently:true});
+  const imgs=[];
+  for(let i=0;i<pages.length;i++){
+    statDrawPage(x,pages[i],CW,i+1,pages.length,f);
+    // 무손실로 넣습니다 (글자가 뭉개지지 않게). 안 되면 사진 압축으로 물러섭니다
+    const d=x.getImageData(0,0,RP.W,RP.H).data;
+    const rgb=new Uint8Array(RP.W*RP.H*3);
+    for(let s=0,t=0;s<d.length;s+=4){ rgb[t++]=d[s]; rgb[t++]=d[s+1]; rgb[t++]=d[s+2]; }
+    const z=await deflate(rgb);
+    if(z) imgs.push({bytes:z,filter:'FlateDecode'});
+    else{
+      const b64=cv.toDataURL('image/jpeg',0.95).split(',')[1];
+      const bin=atob(b64), u=new Uint8Array(bin.length);
+      for(let k=0;k<bin.length;k++) u[k]=bin.charCodeAt(k);
+      imgs.push({bytes:u,filter:'DCTDecode'});
+    }
+  }
+  const blob=buildPDF(imgs,RP.W,RP.H);
+  console.log(`통계 리포트 ${pages.length}쪽 · ${Math.round(blob.size/1024)}KB`);
+  return blob;
+}
+const statFileName=()=>`AI관상판독기_이용리포트_${today().replace(/-/g,'')}.pdf`;
+async function statDownload(btn){
+  const t=btn.textContent; btn.textContent='만드는 중…';
+  try{
+    const blob=await statPDF();
+    const u=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=u; a.download=statFileName(); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),30000);
+  }catch(e){ console.error('리포트 실패:',e); alert('리포트를 만들지 못했습니다: '+e.message); }
+  btn.textContent=t;
+}
+async function statShare(btn){
+  const t=btn.textContent; btn.textContent='만드는 중…';
+  try{
+    const blob=await statPDF();
+    const file=new File([blob],statFileName(),{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]}))
+      await navigator.share({files:[file],title:'AI 관상 판독기 이용 리포트'});
+    else window.open(URL.createObjectURL(blob),'_blank');
+  }catch(e){ if(e.name!=='AbortError'){ console.error('보내기 실패:',e);
+    alert('보내지 못했습니다: '+e.message); } }
+  btn.textContent=t;
 }
 function statReport(){
   const d=statDay(), a=statSum();
@@ -2233,12 +2584,19 @@ function statReport(){
     <h5>등급 분포</h5>
     <table><tr><th>등급</th><th class="n">횟수</th><th class="n">비율</th></tr>${gr||'<tr><td>아직 없습니다</td></tr>'}</table>
     <h5>최근 10일</h5>
-    <table><tr><th>날짜</th><th class="n">완료</th><th class="n">포기</th><th class="n">공유</th><th class="n">평균</th></tr>${days}</table>
-    <a class="dl" id="statdl" download="관상판독기-통계.csv">엑셀로 내려받기 (CSV)</a>
-    <p class="s">S 키로 닫기 · Shift+S 로 통계 지우기</p>`;
-  const dl=$('statdl');
-  if(dl){ dl.href=URL.createObjectURL(new Blob([statCSV()],{type:'text/csv;charset=utf-8'}));
-          dl.onclick=ev=>ev.stopPropagation(); }
+    <table><tr><th>날짜</th><th class="n">완료</th><th class="n">공유</th><th class="n">포기</th><th class="n">평균</th></tr>${days}</table>
+    <div class="dlrow">
+      <button class="dl" id="statpdf">PDF 리포트 내려받기</button>
+      <button class="dl alt" id="statshare">폰으로 보내기</button>
+    </div>
+    <p class="s"><b>통계는 이 기계 안에만 쌓입니다.</b> 다른 기기에서 열면 그 기기의 숫자가 나옵니다.<br>
+       S 키로 닫기 · Shift+S 로 통계 지우기</p>`;
+  const pdf=$('statpdf'), sh=$('statshare');
+  if(pdf) pdf.onclick=ev=>{ ev.stopPropagation(); statDownload(pdf); };
+  if(sh){ sh.onclick=ev=>{ ev.stopPropagation(); statShare(sh); };
+    if(!(navigator.canShare&&navigator.canShare({files:[new File([''],'a.pdf',{type:'application/pdf'})]})))
+      sh.style.display='none';   // 공유를 못 쓰는 PC 에서는 버튼을 감춥니다
+  }
   $('statbox').classList.add('on');
 }
 statLoad();
@@ -2253,7 +2611,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-f23a87';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-81bc76';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
