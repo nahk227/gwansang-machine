@@ -579,12 +579,14 @@
         letter-spacing:7px;color:rgba(42,28,5,.68)}
   #boot #bootmsg{margin-top:16px;font-size:18px;color:var(--dim);min-height:24px;text-align:center}
   /* 개인정보 안내 — 시작 버튼 바로 아래. 누르기 전에 읽히는 자리입니다 */
-  #boot .bpriv{margin-top:18px;align-self:stretch;padding:15px 20px;border:1px solid var(--line);
+  /* 남는 세로 공간을 안내문 '위'로 몰아, 안내문이 아래로 내려오게 합니다.
+     아래 여백 14px 는 꼬리말이 선에서 떨어진 간격과 같은 값입니다. */
+  #boot .bpriv{margin-top:auto;margin-bottom:14px;align-self:stretch;padding:15px 20px;border:1px solid var(--line);
         border-left:4px solid var(--green);background:rgba(57,255,106,.045);border-radius:4px;
         font:400 19px/1.55 var(--sans);color:#cfc3d8;word-break:keep-all}
   #boot .bpriv b{display:block;margin-bottom:4px;font-weight:800;font-size:22px;color:var(--ink)}
   #boot .bpriv em{font-style:normal;color:var(--green)}
-  #boot .bftr{margin-top:auto;align-self:stretch;display:flex;justify-content:space-between;
+  #boot .bftr{margin-top:0;align-self:stretch;display:flex;justify-content:space-between;
         font:400 16px var(--mono);color:var(--dim);border-top:1px solid var(--line);padding-top:14px}
   #boot .bftr b{font:800 19px var(--sans);color:var(--ink);letter-spacing:-.5px}
   #receipt{display:none}
@@ -1124,6 +1126,27 @@ const setHL=(h,sub,pct)=>{
 
 /* 왼쪽 안내 기둥 — 지금 뭘 해야 하는지 그림으로 보여줍니다
    '' 끄기 · 'f' 정면 · 'r' 오른쪽 · 'l' 왼쪽 */
+/* ===== 단계 안내 음성 =====
+   화면 문구와 같은 말을 같은 순간에 들려줍니다. 시끄러운 전시장에서 글만으로는 안 읽힙니다.
+   ElevenLabs(Miles) 로 미리 뽑아둔 파일이라 기계가 읽는 느낌이 아닙니다.
+   소리를 끄면(M 키 / ?nosound) 같이 꺼집니다. */
+const STEPV={}, STEPSRC={front:'정면을 봐주세요', right:'고개를 오른쪽으로 돌려주세요',
+                        left:'이번엔 왼쪽으로 돌려주세요', done:'좋아요. 다시 정면을 봐주세요',
+                        final:'곧 마지막 촬영이에요. 그대로 있어 주세요'};
+let stepCur=null;
+for(const k in STEPSRC){
+  const a=new Audio(`voice/step-${k}.mp3`);
+  a.preload='auto'; a.volume=Math.min(1,CFG.volume*1.7);
+  STEPV[k]=a;
+}
+function sayStep(k){
+  if(!CFG.voice||!SND.on) return;                 // 무음 모드면 말하지 않습니다
+  try{ if(stepCur){ stepCur.pause(); stepCur.currentTime=0; } }catch(e){}
+  const a=STEPV[k]; if(!a) return;
+  stepCur=a;
+  try{ a.currentTime=0; a.play().catch(()=>{}); }catch(e){}
+}
+function stopStep(){ try{ if(stepCur){stepCur.pause(); stepCur.currentTime=0; stepCur=null;} }catch(e){} }
 function guideMode(m){
   const g=$('guide'), t=$('gtitle');
   if(!g||!t) return;
@@ -1171,22 +1194,24 @@ function go(st){
   if(st==='idle'){setHL('AI야, 어찌<br>내가 왕이 될 상인가?','STAND IN FRONT OF THE CAMERA — 서면 바로 시작합니다',0);
     S.samples=[]; S.frames=0; S.jitter=0; S.prev=null; S.frontX=0; S.frontN=0;
     S.snap=null; S.photo='';   // 앞사람 사진을 여기서 버립니다 (기계에 남기지 않습니다)
+    stopStep();
     S.conf.fill(0); S.confN=0; S.confT=0;
     try{ if(voiceAudio){voiceAudio.pause(); voiceAudio=null;} if(window.speechSynthesis)speechSynthesis.cancel(); }catch(e){}
     SND.idle();}
   if(st==='front'){S.rno=nextReportNo(); $('rno').textContent='REPORT NO. '+S.rno;
-    setHL(HL('얼굴을 재는 중이야','정면을 봐주세요'),'MEASURING FACE — LOOK STRAIGHT',20); guideMode('f');
+    setHL(HL('얼굴을 재는 중이야','정면을 봐주세요'),'MEASURING FACE — LOOK STRAIGHT',20);
+    guideMode('f'); sayStep('front');
     statHit('measure'); STAT.t0=Date.now();   // 측정 시작 — 여기서부터 걸린 시간을 잽니다
     adminLock();                              // 손님이 시작하면 관리자 화면은 닫습니다
     S.conf.fill(0); S.confN=0; S.confT=0;   // 측정이 시작되면 그래프를 왼쪽부터 다시 그립니다
     SND.wake();}
-  if(st==='right'){setHL(HL('옆모습 각도가 더 필요해','고개를 오른쪽으로'),'MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); guideMode('r'); camMode('small'); SND.cue();}
-  if(st==='left'){setHL(HL('이번엔 반대쪽이야','고개를 왼쪽으로'),'MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); guideMode('l'); camMode('small');
+  if(st==='right'){setHL(HL('옆모습 각도가 더 필요해','고개를 오른쪽으로'),'MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); guideMode('r'); camMode('small'); SND.cue(); sayStep('right');}
+  if(st==='left'){setHL(HL('이번엔 반대쪽이야','고개를 왼쪽으로'),'MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); guideMode('l'); camMode('small'); sayStep('left');
     SND.pass(); setTimeout(()=>SND.cue(),600);}   // 오른쪽 통과음 → 잠시 뒤 왼쪽 안내음
   if(st==='done'){setHL(HL('각도 측정 끝','정면을 봐주세요'),'MEASUREMENT COMPLETE — FACE FORWARD',80);
-    camMode('big'); SND.done();}
+    camMode('big'); SND.done(); sayStep('done');}
   if(st==='final'){S.samples=[]; setHL(HL('곧 마지막 촬영이야','그대로 있어 주세요'),'FINAL CAPTURE COMING UP — HOLD YOUR POSITION',89);
-    camMode('big'); SND.ready2();}
+    camMode('big'); SND.ready2(); sayStep('final');}
   // 결과 단계는 두 박자: 먼저 '판독 중'으로 뜸을 들이고(analyzeMs), 그다음 결과를 띄웁니다
   if(st==='result'){setHL(HL('촬영 완료','관상 판독 중…'),'ANALYZING YOUR FACE',95);
     camMode('scan'); scanLog(true); SND.analyze();}
@@ -2195,7 +2220,7 @@ function update(now,dt,p,ps){
       if(el>CFG.finalDelayMs){const n=3-Math.floor((el-CFG.finalDelayMs)/CFG.countMs);
         if(n>0){$('count').textContent=n; if(S.sfxN!==n){S.sfxN=n; SND.tick(n);}   // 3·2·1 소리
           setHL('마지막 촬영 시작','FINAL CAPTURE, STARTING NOW',99);}
-        else{SND.shutter(); doFlash(); S.snap=sctx.getImageData(0,0,W,H); $('count').textContent=''; go('result');}}
+        else{stopStep(); SND.shutter(); doFlash(); S.snap=sctx.getImageData(0,0,W,H); $('count').textContent=''; go('result');}}
       break;}
     case 'result':
       if(!S.shown){   // 판독 중 — 숫자가 올라가고 톡톡 소리가 납니다
@@ -2849,7 +2874,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-33f3b6';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-5b688b';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
