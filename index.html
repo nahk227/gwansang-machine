@@ -174,6 +174,15 @@
   #statbox .bar{display:inline-block;height:9px;background:var(--green);vertical-align:1px;border-radius:5px}
   #statbox a.dl{display:inline-block;margin-top:20px;padding:12px 22px;border:1px solid var(--green);
           border-radius:4px;color:var(--green);font:700 20px var(--sans);text-decoration:none}
+  /* 관리자 막대 — 네 모서리를 순서대로 눌러야 나옵니다 (관람객은 열 수 없습니다) */
+  #adminbar{display:none;left:0;right:0;bottom:0;padding:16px 28px;background:#1b1424;
+        border-top:2px solid var(--green);z-index:21;align-items:center;gap:12px}
+  #adminbar.on{display:flex}
+  #adminbar b{font:800 22px var(--sans);color:var(--green);margin-right:6px}
+  #adminbar span{font:400 17px var(--mono);color:var(--dim);margin-right:auto}
+  #adminbar button{padding:12px 20px;border:1px solid var(--line);background:#241c2e;color:var(--ink);
+        border-radius:4px;font:700 20px var(--sans);cursor:pointer}
+  #adminbar button.lock{border-color:var(--green);color:var(--green)}
   /* 오류·복구 안내 막대 */
   #errbar{display:none;left:0;right:0;top:0;padding:18px 40px;background:#8b2230;color:#fff;
           font:700 26px var(--sans);text-align:center;z-index:20}
@@ -301,19 +310,20 @@
   #shareview .sbtns em{font:400 17px var(--mono);font-style:normal;letter-spacing:4px;opacity:.65}
   /* ---------- 첫 화면 (계측 장비가 켜지는 느낌) ---------- */
   #boot{left:0;top:0;width:1080px;height:1920px;background:var(--bg);z-index:9;
-        display:flex;flex-direction:column;align-items:center;padding:30px 40px 36px;overflow:hidden}
+        display:flex;flex-direction:column;align-items:center;padding:30px 40px 30px;overflow:hidden}
+  #boot>*{flex:none}   /* 자리가 모자라도 눌려 찌그러지지 않게 */
   #boot::after{content:'';position:absolute;inset:0;pointer-events:none;
         background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 5px)}
   #boot .bhdr{align-self:stretch;display:flex;justify-content:space-between;font:400 18px var(--mono);
         color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:14px}
   #boot .bhdr b{color:var(--ink);font-family:var(--sans);font-weight:700}
-  #boot .beyebrow{margin-top:70px;font:400 20px var(--mono);color:var(--green);letter-spacing:5px}
-  #boot .bttl{font-family:'Nanum Brush Script',var(--sans);font-size:112px;font-weight:400;
+  #boot .beyebrow{margin-top:42px;font:400 20px var(--mono);color:var(--green);letter-spacing:5px}
+  #boot .bttl{font-family:'Nanum Brush Script',var(--sans);font-size:104px;font-weight:400;
         letter-spacing:0;line-height:1.08;margin-top:10px;text-align:center;
         text-shadow:0 0 1px var(--ink),0 0 18px rgba(234,220,241,.25)}
   #boot .bsub{font:400 23px var(--mono);color:var(--dim);letter-spacing:7px;margin-top:6px}
-  #boot .bstage{position:relative;margin-top:40px;width:820px;height:858px}
-  #boot .bface{width:820px;height:auto;display:block}
+  #boot .bstage{position:relative;margin-top:26px;width:680px;height:711px}
+  #boot .bface{width:680px;height:auto;display:block}
   /* 얼굴이 좌우로 돌고 위아래로 끄덕입니다. 윤곽은 납작해지고 이목구비는 더 많이 밀려
      실제로 고개를 돌리는 것처럼 보입니다 */
   #boot .fhead,#boot .foutline,#boot .ffeat{transform-box:view-box;transform-origin:220px 300px}
@@ -401,17 +411,17 @@
         background:linear-gradient(90deg,transparent,#39ff6a,transparent);
         animation:scanMove 3.6s cubic-bezier(.45,0,.55,1) infinite}
   @keyframes scanMove{0%{top:38px;opacity:0}10%{opacity:.95}90%{opacity:.95}100%{top:818px;opacity:0}}
-  #boot .bnotes{margin-top:30px;display:flex;gap:16px;align-self:stretch}
+  #boot .bnotes{margin-top:22px;display:flex;gap:16px;align-self:stretch}
   #boot .bnotes div{flex:1;border-top:3px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:2px}
   #boot .bnotes b{font:800 38px var(--sans);color:var(--ink);line-height:1}
   #boot .bnotes span{font:400 15px var(--mono);color:var(--dim)}
-  #boot .blog{margin-top:32px;align-self:stretch;min-height:170px;font:400 20px/1.75 var(--mono);color:var(--green)}
+  #boot .blog{margin-top:22px;align-self:stretch;min-height:150px;font:400 19px/1.6 var(--mono);color:var(--green)}
   #boot .blog i{font-style:normal;color:var(--dim)}
   #boot .blog .cur{display:inline-block;width:11px;height:20px;background:var(--green);
         vertical-align:-3px;animation:blink 1s steps(1) infinite}
   @keyframes blink{50%{opacity:0}}
   /* 시작 버튼 — 황동판에 전구를 박은 느낌. 네온이 아니라 금속이라 싸 보이지 않습니다 */
-  #boot button{position:relative;overflow:hidden;margin-top:30px;width:660px;padding:30px 0 28px;
+  #boot button{position:relative;overflow:hidden;margin-top:20px;width:660px;padding:24px 0 22px;
         border:0;border-radius:6px;cursor:pointer;color:#2a1c05;
         display:flex;flex-direction:column;align-items:center;gap:8px;
         background:linear-gradient(180deg,#fdf3cf 0%,#f3e0a4 10%,#e9c96e 26%,#c99a2f 54%,#8f6a1b 84%,#6b4e11 100%);
@@ -442,10 +452,10 @@
         letter-spacing:7px;color:rgba(42,28,5,.68)}
   #boot #bootmsg{margin-top:16px;font-size:18px;color:var(--dim);min-height:24px;text-align:center}
   /* 개인정보 안내 — 시작 버튼 바로 아래. 누르기 전에 읽히는 자리입니다 */
-  #boot .bpriv{margin-top:26px;align-self:stretch;padding:20px 24px;border:1px solid var(--line);
+  #boot .bpriv{margin-top:18px;align-self:stretch;padding:15px 20px;border:1px solid var(--line);
         border-left:4px solid var(--green);background:rgba(57,255,106,.045);border-radius:4px;
-        font:400 20px/1.6 var(--sans);color:#cfc3d8;word-break:keep-all}
-  #boot .bpriv b{display:block;margin-bottom:6px;font-weight:800;font-size:23px;color:var(--ink)}
+        font:400 19px/1.55 var(--sans);color:#cfc3d8;word-break:keep-all}
+  #boot .bpriv b{display:block;margin-bottom:4px;font-weight:800;font-size:22px;color:var(--ink)}
   #boot .bpriv em{font-style:normal;color:var(--green)}
   #boot .bftr{margin-top:auto;align-self:stretch;display:flex;justify-content:space-between;
         font:400 16px var(--mono);color:var(--dim);border-top:1px solid var(--line);padding-top:14px}
@@ -548,6 +558,7 @@
   <div id="errbar" class="abs"></div>
   <div id="calbox" class="abs"></div>
   <div id="statbox" class="abs"></div>
+  <div id="adminbar" class="abs"></div>
   <div id="shareqr" class="abs"></div>
   <div id="shareview" class="abs"></div>
 
@@ -624,9 +635,8 @@
 
     <div class="bpriv">
       <b>사진은 이 기계를 벗어나지 않습니다</b>
-      얼굴 인식과 판독이 <em>이 컴퓨터 안에서만</em> 돌아갑니다. 사진은 인터넷으로 보내지도, 파일로 남기지도 않고
-      다음 사람이 서면 지워집니다. 결과를 직접 공유 버튼으로 보낼 때만 본인 휴대폰으로 넘어갑니다.
-      판독을 더 맞게 맞추려고 얼굴 비율 숫자 8개만 이름 없이 이 컴퓨터에 쌓습니다.
+      얼굴 인식과 판독이 <em>이 컴퓨터 안에서만</em> 돌아갑니다.
+      사진은 인터넷으로 보내지도 파일로 남기지도 않고 다음 사람이 서면 지워집니다.
     </div>
 
     <div class="bftr"><span><b>조선혁신소</b></span><span>※ 과학적 근거는 있을 수도 없을 수도</span></div>
@@ -981,7 +991,9 @@ function go(st){
     try{ if(voiceAudio){voiceAudio.pause(); voiceAudio=null;} if(window.speechSynthesis)speechSynthesis.cancel(); }catch(e){}
     SND.idle();}
   if(st==='front'){S.rno=nextReportNo(); $('rno').textContent='REPORT NO. '+S.rno;
-    statHit('measure'); STAT.t0=Date.now();   // 측정 시작 — 여기서부터 걸린 시간을 잽니다 setHL('얼굴 측정 중.<br>정면을 봐줘.','MEASURING FACE — LOOK STRAIGHT',20);
+    setHL('얼굴 측정 중.<br>정면을 봐줘.','MEASURING FACE — LOOK STRAIGHT',20);
+    statHit('measure'); STAT.t0=Date.now();   // 측정 시작 — 여기서부터 걸린 시간을 잽니다
+    adminLock();                              // 손님이 시작하면 관리자 화면은 닫습니다
     S.conf.fill(0); S.confN=0; S.confT=0;   // 측정이 시작되면 그래프를 왼쪽부터 다시 그립니다
     SND.wake();}
   if(st==='right'){setHL('각도 값 필요해. 옆모습 보여줘.<br><span style="font-size:40px">오른쪽 점선으로 고개 살짝 돌려!</span>','MORE ANGLE DATA NEEDED — TURN YOUR HEAD',71); $('guide').setAttribute('class','abs on dir-r'); SND.cue();}
@@ -2241,7 +2253,8 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-1d0627';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다
+const BUILD='261211-f23a87';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   addEventListener('load',async()=>{
@@ -2265,7 +2278,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   });
 }
 const vt=document.querySelector('#boot .bhdr span:last-child');
-if(vt) vt.textContent='VER '+BUILD;
+if(vt){ vt.textContent='VER '+BUILD.split('-')[0]+'-'+TAG; vt.title=BUILD; }
 
 /* ② 화면이 꺼지지 않게 */
 let wakeLock=null;
@@ -2340,8 +2353,81 @@ setInterval(()=>{
   if(S.state==='idle' && Date.now()-bootedAt>6*3600e3 && (h>=4&&h<6)) location.reload();
 },600000);
 
+/* ================= 관리자 잠금 =================
+   통계·보정값·디버그는 운영하는 사람만 봐야 합니다. 관람객이 키보드를 눌러도 열리지 않습니다.
+   여는 법: ① 화면 왼쪽 위 모서리를 3초 꾹 누릅니다 → 초록 점이 뜹니다
+            ② 8초 안에 오른쪽 아래 모서리를 한 번 누릅니다 → 열립니다
+   3초를 꾹 누르는 동작은 관람객이 실수로 할 수 없습니다. 키보드도 필요 없습니다.
+   열리면 아래에 관리자 막대가 뜹니다. 5분 뒤 또는 손님이 측정을 시작하면 저절로 잠깁니다. */
+const ADMIN={on:false, armed:false, hold:0, armT:0, timer:0};
+function cornerOf(x,y){
+  const r=$('app').getBoundingClientRect(), m=Math.min(r.width,r.height)*0.11;  // 모서리 판정 범위
+  const L=x-r.left<m, R=r.right-x<m, T=y-r.top<m, B=r.bottom-y<m;
+  if(T&&L)return 'TL'; if(B&&R)return 'BR';
+  return '';
+}
+function adminHint(on){
+  let d=$('adminhint');
+  if(!d){ d=document.createElement('div'); d.id='adminhint';
+    d.style.cssText='position:fixed;left:10px;top:10px;width:14px;height:14px;border-radius:50%;'+
+                    'background:#39ff6a;box-shadow:0 0 12px #39ff6a;z-index:30;display:none';
+    document.body.appendChild(d); }
+  d.style.display=on?'block':'none';
+}
+addEventListener('pointerdown',e=>{
+  const c=cornerOf(e.clientX,e.clientY);
+  if(c==='TL'&&!ADMIN.on){                       // ① 왼쪽 위를 3초 꾹
+    clearTimeout(ADMIN.hold);
+    ADMIN.hold=setTimeout(()=>{ ADMIN.armed=true; ADMIN.armT=Date.now(); adminHint(true);
+      setTimeout(()=>{ if(ADMIN.armed&&Date.now()-ADMIN.armT>=8000){ADMIN.armed=false;adminHint(false);} },8100);
+    },3000);
+    return;
+  }
+  if(c==='BR'&&ADMIN.armed&&Date.now()-ADMIN.armT<8000){   // ② 오른쪽 아래를 한 번
+    ADMIN.armed=false; adminHint(false); adminUnlock();
+  }
+},true);
+['pointerup','pointercancel','pointermove'].forEach(ev=>
+  addEventListener(ev,e=>{ if(ev!=='pointermove'||cornerOf(e.clientX,e.clientY)!=='TL') clearTimeout(ADMIN.hold); },true));
+function adminBar(){
+  $('adminbar').innerHTML=`<b>관리자</b><span>${CFG.print?'인쇄 켜짐':'화면 전용'} · VER ${BUILD}</span>
+    <button data-a="stat">이용 통계</button><button data-a="cal">기준값 보정</button>
+    <button data-a="debug">실측값</button><button data-a="sound">소리</button>
+    <button data-a="reset">처음으로</button><button class="lock" data-a="lock">잠그기</button>`;
+  $('adminbar').querySelectorAll('button').forEach(b=>b.onclick=ev=>{
+    ev.stopPropagation();
+    const a=b.dataset.a;
+    if(a==='stat')  $('statbox').classList.contains('on')?$('statbox').classList.remove('on'):statReport();
+    if(a==='cal')   $('calbox').classList.contains('on') ?$('calbox').classList.remove('on') :calReport();
+    if(a==='debug') S.debug=!S.debug;
+    if(a==='sound'){SND.on=!SND.on; $('sfx').textContent='SOUND '+(SND.on?'ON':'OFF');}
+    if(a==='reset') go('idle');
+    if(a==='lock')  adminLock();
+    adminTouch();
+  });
+}
+function adminUnlock(){
+  ADMIN.on=true; ADMIN.armed=false; clearTimeout(ADMIN.hold); adminHint(false);
+  adminBar(); $('adminbar').classList.add('on');
+  try{ SND.pass(); }catch(e){}
+  adminTouch();
+}
+function adminTouch(){   // 쓰고 있으면 5분을 다시 셉니다
+  clearTimeout(ADMIN.timer);
+  ADMIN.timer=setTimeout(adminLock, 5*60e3);
+}
+function adminLock(){
+  ADMIN.on=false; ADMIN.armed=false; clearTimeout(ADMIN.timer); clearTimeout(ADMIN.hold); adminHint(false);
+  $('adminbar').classList.remove('on');
+  $('statbox').classList.remove('on'); $('calbox').classList.remove('on');
+  S.debug=false;
+}
+
 /* ================= 시작 ================= */
 addEventListener('keydown',e=>{
+  // 아래 단축키는 관리자 모드에서만 듣습니다 (관람객이 키보드를 눌러도 아무 일도 안 납니다)
+  if(!ADMIN.on) return;
+  adminTouch();
   if(e.key==='d'||e.key==='D')S.debug=!S.debug;
   if(e.key==='r'||e.key==='R')go('idle');
   if(e.key===' '||e.key==='ArrowRight'){e.preventDefault(); nextPage();}   // 테스트용 다음 장
