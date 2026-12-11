@@ -115,6 +115,18 @@
   #result .qrrow{display:flex;gap:26px;align-items:center;font-size:26px;line-height:1.5}
   #result .qrrow .s{font-size:19px;color:var(--dim)}
   #result .sqr{width:160px;image-rendering:pixelated;background:#fff;padding:8px;border-radius:8px}
+  /* 카메라 플래시 — 셔터가 터지는 순간 화면 전체가 하얘집니다 */
+  #flash{left:0;top:0;width:1080px;height:1920px;background:#fff;opacity:0;pointer-events:none;z-index:8}
+  #flash.on{animation:flashIn .55s ease-out}
+  @keyframes flashIn{0%{opacity:0}5%{opacity:1}22%{opacity:.85}100%{opacity:0}}
+  /* 결과 1장의 증명사진 */
+  #result .phrow{display:flex;gap:30px;align-items:flex-start}
+  #result .photo{flex:none;width:372px}
+  #result .photo img{width:372px;height:496px;object-fit:cover;image-rendering:pixelated;
+        border:3px solid var(--line);background:#000;display:block}
+  #result .photo span{display:block;margin-top:10px;font:400 18px var(--mono);color:var(--dim)}
+  #result .pinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:22px;padding-top:4px}
+  #result .samcap{font:400 19px var(--mono);color:var(--dim);margin-top:-14px}
   /* 하단 코드 레인 — 관상 한자와 16진수가 세로로 내립니다 */
   #rain{left:40px;top:1596px;width:1000px;height:230px;pointer-events:none;
         -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 72%,transparent 100%);
@@ -316,6 +328,7 @@
     <div data-s="front">01 정면 측정</div><div data-s="right">02 우측 각도</div><div data-s="left">03 좌측 각도</div>
     <div data-s="final">04 최종 촬영</div><div data-s="result">05 결과 출력</div>
   </div>
+  <div id="flash" class="abs"></div>
   <canvas id="rain" class="abs" width="1000" height="230"></canvas>
   <div id="shareqr" class="abs"></div>
   <div id="shareview" class="abs"></div>
@@ -674,7 +687,8 @@ function makeReading(m){
     bands[k]=band(m[k],BASE[k]); hb=hb*3+bands[k];
     z[k]=(m[k]-BASE[k][0])/BASE[k][1];   // 기준에서 허용폭 몇 칸이나 벗어났나
   }
-  // 종합 지수 — 매끄러운 식이라 조금 흔들려도 점수가 튀지 않습니다 (예전엔 해시라 매번 바뀌었음)
+  // score 는 화면에 보여주지 않습니다. 무슨 100점 만점인지 설명할 수 없어서 뺐고,
+  // 지금은 문구를 고르는 내부 값으로만 씁니다.
   let t=0; for(const k in BASE) t+=z[k]*WEIGHT[k];
   const score=80+Math.round(19*0.5*(1+Math.tanh(t*0.2)));
   // 키워드 — 기준에서 가장 많이 벗어난 세 부위에서 하나씩
@@ -732,11 +746,21 @@ function chartLife(sam,ink='#000',paper='#fff'){   // 초년·중년·말년 흐
 }
 
 /* ================= 결과 / 영수증 ================= */
+function doFlash(){   // 셔터가 터지는 순간 화면이 하얗게
+  const f=$('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+}
+// 찍은 사진을 팔레트 입혀 그림 파일로 (화면용은 회색, 영수증용은 흑백)
+function photoURL(src,pal,contrast,bias=0){
+  const c=Object.assign(document.createElement('canvas'),{width:W,height:H}), cx=c.getContext('2d');
+  const img=cx.createImageData(W,H); shade(src,img,pal,contrast,bias); cx.putImageData(img,0,0);
+  return c.toDataURL();
+}
 function showResult(){
   const avg={}; const ss=S.samples.length?S.samples:[measure(S.pts)];
   // 소수점 넷째 자리에서 미리 끊습니다. 공유 링크에 담는 값과 계산에 쓰는 값을 똑같이 맞추려는 것입니다
   for(const k in BASE)avg[k]=Math.round(ss.reduce((a,s)=>a+s[k],0)/ss.length*1000)/1000;
   const R=S.reading=makeReading(avg);
+  S.photo=S.snap?photoURL(S.snap,PAL_GRAY,1.45,0.02):'';   // 결과 화면에 들어갈 증명사진
   // 판독서를 화면 5장으로. 혹시 중간에 문제가 생겨도 빈 화면이 되지 않게 감싸둡니다
   try{ S.pages=buildPages(R); }
   catch(e){ console.error('판독서 만들기 실패:',e);
@@ -777,9 +801,15 @@ function buildPages(R){
   `<div class="rtop">AI 관상 판독 결과 · REPORT NO. ${S.rno}</div>
    <div class="tlabel">판독 유형</div>
    <div class="type">「 ${R.typeName} 」</div>
-   <div class="scorerow"><div class="score">${R.score}</div><div class="unit">점<br><span>관상 종합 지수</span></div></div>
-   <div class="kw">${R.kw.map(k=>`<span>${k}</span>`).join('')}</div>
-   <div class="sam">${R.sam.map(s=>`<div><b>${s.n}</b><i>${s.v}</i><u>${s.age} · ${s.when}</u></div>`).join('')}</div>
+   <div class="phrow">
+     <div class="photo"><img src="${S.photo}"><span>${S.rno} · ${new Date().toLocaleDateString('ko-KR')}</span></div>
+     <div class="pinfo">
+       <div class="kw">${R.kw.map(k=>`<span>${k}</span>`).join('')}</div>
+       <div class="sam">${R.sam.map(s=>`<div><b>${s.n}</b><i>${s.v}</i><u>${s.age} · ${s.when}</u></div>`).join('')}</div>
+       <div class="samcap">삼정 지수 · 50이 평균입니다</div>
+       <div class="ohline">주도하는 기운 · <b>${R.topOh.n}(${R.topOh.h})</b></div>
+     </div>
+   </div>
    <div id="stamp">판독<br>완료</div>${dots(0)}`,
   // 2장 — 오행
   `<div class="rtop">판독서 1 / 5 · 기운 분포</div>
@@ -801,7 +831,7 @@ function buildPages(R){
    <img class="lifechart" src="${chartLife(R.sam,INK,null)}">${dots(4)}`,
   // 6장 — 종합과 마지막 한마디
   `<div class="rtop">판독서 5 / 5 · 종합</div>
-   <div class="type2">「 ${R.typeName} 」 ${R.score}점</div>
+   <div class="type2">「 ${R.typeName} 」</div>
    <p class="big2">총평 · ${R.total}</p>
    <h3 class="ph">너를 위한 마지막 한마디</h3>
    <p class="last">${R.last}</p>
@@ -844,9 +874,7 @@ function showPage(n){
         n===0?'READING COMPLETE':`YOUR REPORT — ${n} / ${PAGE_N-1}`, 100);
 }
 function buildReceipt(R){
-  // 감열 프린터용 흑백 디더 사진
-  const c=Object.assign(document.createElement('canvas'),{width:W,height:H}), cx=c.getContext('2d');
-  const img=cx.createImageData(W,H); shade(S.snap,img,PAL_BW,1.6,0.05); cx.putImageData(img,0,0);
+  const bw=photoURL(S.snap,PAL_BW,1.6,0.05);   // 감열 프린터용 흑백 디더 사진
   const d=new Date();
   // 맨 아래 들어갈 홈페이지 QR (라이브러리를 못 불러오면 QR 없이 인쇄됩니다)
   let qrTag='';
@@ -854,10 +882,8 @@ function buildReceipt(R){
   catch(e){ console.error('QR 만들기 실패:',e); }
   $('receipt').innerHTML=`<div class="c s">조선혁신소 · AI 관상 판독기</div><h1>AI 관상 판독서</h1>
     <div class="c s">REPORT NO. ${S.rno}<br>${d.toLocaleString('ko-KR')}</div>
-    <img src="${c.toDataURL()}">
-    <hr><div class="type">「 ${R.typeName} 」</div>
-    <div class="big">${R.score}점</div>
-    <div class="c s">관상 종합 지수</div>
+    <img src="${bw}">
+    <hr><div class="c s">판독 유형</div><div class="type">「 ${R.typeName} 」</div>
     <div class="c" style="margin:1.5mm 0">${R.kw.join('  ')}</div>
 
     <hr><h2>오행 五行</h2>
@@ -1010,7 +1036,6 @@ function renderShared(m){
   sv.innerHTML=`<div class="shdr"><span><b>조선혁신소</b> · AI 관상 판독기</span><span>SHARED RESULT</span></div>
     <div class="slab">판독 유형</div>
     <div class="styp">「 ${R.typeName} 」</div>
-    <div class="ssc">${R.score}<span>점</span></div>
     <div class="skw">${R.kw.map(k=>`<span>${k}</span>`).join('')}</div>
     <img class="schart" src="${chartRadar(R.oh,'#eadcf1',null)}">
     <div class="stot">${R.topOh.n} 기운이 주도하는 구조 · 삼정은 ${R.topSam.n}이 가장 발달<br>총평 · ${R.total}</div>
@@ -1103,7 +1128,7 @@ function update(now,dt,p,ps){
       if(el>CFG.finalDelayMs){const n=3-Math.floor((el-CFG.finalDelayMs)/CFG.countMs);
         if(n>0){$('count').textContent=n; if(S.sfxN!==n){S.sfxN=n; SND.tick(n);}   // 3·2·1 소리
           setHL('마지막 촬영 시작','FINAL CAPTURE, STARTING NOW',99);}
-        else{SND.shutter(); S.snap=sctx.getImageData(0,0,W,H); $('count').textContent=''; go('result');}}
+        else{SND.shutter(); doFlash(); S.snap=sctx.getImageData(0,0,W,H); $('count').textContent=''; go('result');}}
       break;}
     case 'result':
       if(!S.shown){   // 판독 중 — 숫자가 올라가고 톡톡 소리가 납니다
