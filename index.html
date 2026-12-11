@@ -348,6 +348,10 @@
   .rdoc .tlabel{font:700 30px var(--sans);color:var(--oh);letter-spacing:1px}
   .rdoc .type{font-size:78px;font-weight:800;letter-spacing:-3px;line-height:1.15}
   .rdoc .type.long{letter-spacing:-2px}   /* 이름이 길면 글자 크기를 줄여 한 줄에 담습니다 */
+  /* 사진으로 본 나이 — 범위는 이 사람 프레임이 실제로 튄 폭입니다 */
+  .rdoc .ageline{margin-top:14px;font-size:26px;color:var(--dim)}
+  .rdoc .ageline b{font-size:34px;color:var(--oh,#39ff6a);letter-spacing:-1px}
+  .rdoc .ageline i{display:block;font-style:normal;font-size:17px;margin-top:4px;opacity:.75}
   .rdoc .scorerow{display:flex;align-items:flex-end;gap:24px}
   .rdoc .unit{font-size:34px;font-weight:700;padding-bottom:20px;line-height:1.2}
   .rdoc .unit span{font-size:22px;font-weight:400;color:var(--dim)}
@@ -1195,7 +1199,7 @@ function shade(src,dst,pal,contrast,bias=0){
 
 /* ================= 상태 ================= */
 const S={state:'boot',t0:0,last:0,lastFace:0,hold:0,targetX:0,samples:[],frames:0,jitter:0,prev:null,
-         conf:new Array(240).fill(0),confN:0,confT:0,latency:0,debug:false,pts:null,snapPts:null,reading:null,snap:null,rno:'',
+         conf:new Array(240).fill(0),confN:0,confT:0,latency:0,debug:false,pts:null,snapPts:null,ages:[],reading:null,snap:null,rno:'',
          sfxT:0,sfxOk:false,sfxN:0,shown:false,pages:[],page:0,lastTouch:0,prev:null};
 const ST_ORDER=['front','right','left','final','result'];
 /* 분위기용 한마디(flav) 위에, 지금 해야 할 일(act)을 크게 얹습니다 */
@@ -1252,6 +1256,56 @@ function sayRes(R){
   stepCur=a;
   try{ a.currentTime=0; a.play().catch(()=>{}); }catch(e){}
 }
+/* ===== 사진으로 본 나이 =====
+   MediaPipe 는 나이를 모릅니다. 얼굴 점 좌표만 줍니다.
+   그래서 나이 전용 모델(face-api 의 AgeGenderNet)을 따로 받아 기계 안에서 돌립니다.
+   사진은 기계 밖으로 나가지 않습니다 — 모델을 받아오는 것이지 사진을 보내는 게 아닙니다.
+
+   한 장만 보면 공개된 평균 오차가 4~5세입니다. 그래서 측정하는 동안 여러 프레임을 모아
+   가운데값을 쓰고, 그 사람 프레임이 실제로 얼마나 튀었는지를 재서 그대로 범위로 보여줍니다.
+   ※ 평균을 내면 '흔들림'은 줄지만 '치우침'은 안 줄어듭니다. 좁다고 정확한 게 아닙니다. */
+const AGE={ api:null, ready:false, busy:false, t:0,
+  cv:Object.assign(document.createElement('canvas'),{width:128,height:128}) };
+async function ageLoad(){
+  if(AGE.ready||AGE.api) return;
+  try{
+    const B='https://cdn.jsdelivr.net/npm/@vladmandic/face-api';
+    AGE.api=await import(B+'/dist/face-api.esm.js');
+    // 계산 장치를 먼저 깨워야 합니다. GPU 가 안 되면 CPU 로 (128px 한 장이라 CPU 도 충분합니다)
+    const tf=AGE.api.tf;
+    for(const be of ['webgl','cpu']){ try{ if(await tf.setBackend(be)) break; }catch(e){} }
+    await tf.ready();
+    await AGE.api.nets.ageGenderNet.loadFromUri(B+'/model');
+    console.log('나이 모델 계산 장치:', tf.getBackend());
+    AGE.ready=true;
+    console.log('나이 모델 준비됨');
+  }catch(e){ console.error('나이 모델을 못 불러왔습니다 (나이는 표시하지 않습니다):',e); AGE.api=null; }
+}
+/* 측정 중 얼굴을 잘라 한 장씩 넣습니다. 너무 자주 돌리면 추적이 느려지므로 0.25초 간격입니다. */
+function ageSample(p,now){
+  if(!AGE.ready||AGE.busy||now-AGE.t<250||!p) return;
+  if(S.ages.length>=40) return;
+  AGE.t=now; AGE.busy=true;
+  try{
+    const b=bbox(p,[10,152,234,454],30), k=W/MW;
+    const g=AGE.cv.getContext('2d');
+    g.drawImage(srcCv, b.x*k, b.y*k, b.w*k, b.h*k, 0,0,128,128);
+    AGE.api.nets.ageGenderNet.predictAgeAndGender(AGE.cv)
+      .then(r=>{ if(r&&isFinite(r.age)&&r.age>3&&r.age<95) S.ages.push(r.age); })
+      .catch(()=>{}).finally(()=>{ AGE.busy=false; });
+  }catch(e){ AGE.busy=false; }
+}
+/* 모은 값에서 가운데값과 실제 흔들림 폭을 냅니다 */
+function ageResult(){
+  const a=[...S.ages].sort((x,y)=>x-y), n=a.length;
+  if(n<6) return null;                       // 표본이 적으면 아예 보여주지 않습니다
+  const mid=n%2 ? a[(n-1)/2] : (a[n/2-1]+a[n/2])/2;
+  const m=a.reduce((s,v)=>s+v,0)/n;
+  const sd=Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/n);
+  const d=Math.max(2,Math.round(sd));        // 흔들림이 작아도 최소 ±2세는 둡니다
+  return { mid:Math.round(mid), lo:Math.max(5,Math.round(mid-d)), hi:Math.round(mid+d), n, sd:+sd.toFixed(1) };
+}
+
 /* ===== 안내 두상 — 저폴리 와이어프레임 =====
    평면 그림을 좌우로 뒤집던 방식은 버렸습니다. 점마다 앞뒤(z) 값을 주고 Y축으로 실제로 돌립니다.
    그래서 정면이면 정면을, 오른쪽이면 진짜 오른쪽을 봅니다. 좌표는 x 오른쪽 · y 위 · z 앞. */
@@ -1425,7 +1479,7 @@ function go(st){
   $('mode').textContent='CAPTURE MODE: '+({right:'ANGLE R',left:'ANGLE L'}[st]||'FRONTAL');
   // 사람이 바뀌면 추적 카운터를 초기화해, 정확도가 다시 낮은 데서 올라옵니다
   if(st==='idle'){setHL('AI야, 어찌<br>내가 왕이 될 상인가?','STAND IN FRONT OF THE CAMERA — 서면 바로 시작합니다',0);
-    S.samples=[]; S.frames=0; S.jitter=0; S.prev=null; S.frontX=0; S.frontN=0;
+    S.samples=[]; S.ages=[]; S.frames=0; S.jitter=0; S.prev=null; S.frontX=0; S.frontN=0;
     S.snap=null; S.photo='';   // 앞사람 사진을 여기서 버립니다 (기계에 남기지 않습니다)
     stopStep();
     S.conf.fill(0); S.confN=0; S.confT=0;
@@ -1668,6 +1722,7 @@ function showResult(){
   // 소수점 넷째 자리에서 미리 끊습니다. 공유 링크에 담는 값과 계산에 쓰는 값을 똑같이 맞추려는 것입니다
   for(const k in BASE)avg[k]=Math.round(ss.reduce((a,s)=>a+s[k],0)/ss.length*1000)/1000;
   const R=S.reading=makeReading(avg);
+  try{ R.age=ageResult(); }catch(e){ R.age=null; }   // 못 재면 아예 안 보여줍니다
   try{ calAdd(avg); }catch(e){}   // 다음 사람을 더 정확히 보기 위해 이 측정값을 쌓아둡니다
   try{ statDone(R, STAT.t0?(Date.now()-STAT.t0)/1000:0); }catch(e){}   // 이용 통계에 한 명 더
   S.photo=S.snap?photoURL(S.snap,PAL_GRAY,1.45,0.02):'';   // 결과 화면에 들어갈 증명사진
@@ -1786,6 +1841,8 @@ function buildPages(R){
        <div class="sam">${R.sam.map(s=>`<div><b>${s.n}</b><i>${s.v}</i><u>${s.age} · ${s.when}</u></div>`).join('')}</div>
        <div class="samcap">삼정 지수 · 50이 평균입니다</div>
        <div class="ohline">주도하는 기운 · <b>${R.topOh.n}(${R.topOh.h})</b></div>
+       ${R.age?`<div class="ageline">사진으로 본 나이 · <b>${R.age.lo}~${R.age.hi}</b>세
+         <i>실제 나이가 아니라 이 사진에서 보이는 나이입니다</i></div>`:''}
      </div>
    </div>
    <div id="stamp">판독<br>완료</div>${D()}`,
@@ -2496,6 +2553,8 @@ function loop(){
   S.pts=p||S.pts;
   if(p){S.lastFace=now;S.frames++;
     const mv=S.prev?dist(p[1],S.prev):0; S.jitter=S.jitter*0.9+mv*0.1; S.prev=p[1];}
+  // 얼굴을 보고 있는 측정 단계에서만 나이 표본을 모읍니다
+  if(p && ['front','right','left','done','final'].includes(S.state)) ageSample(p,now);
   const ps=p?pose(p):null;
   /* 정확도 — 추적이 실제로 어려워지는 조건을 그대로 반영합니다.
      고개를 돌리면 떨어지고 정면으로 돌아오면 회복돼서, 그래프가 산처럼 오르내립니다. */
@@ -3237,7 +3296,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-53cf77';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-e20b73';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
@@ -3450,6 +3509,7 @@ $('start').onclick=async()=>{
     const opts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:d},
       runningMode:'VIDEO',numFaces:1});
     try{ lm=await FaceLandmarker.createFromOptions(fs,opts('GPU')); }catch(e){ lm=await FaceLandmarker.createFromOptions(fs,opts('CPU')); }
+    ageLoad();   // 나이 모델은 뒤에서 받아옵니다. 못 받아도 판독은 그대로 돌아갑니다
     msg.textContent='카메라 연결 중…';
     await getCam();
     keepAwake();
