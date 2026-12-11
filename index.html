@@ -81,7 +81,7 @@
   #result .sec{display:flex;gap:28px;border-top:3px solid var(--line);padding-top:24px}
   #result .snum{font:800 72px var(--mono);color:#372f40;line-height:.85;min-width:108px}
   #result .sbody{flex:1;min-width:0}
-  #result .slabel{font:400 25px var(--mono);color:var(--green);letter-spacing:6px}
+  #result .slabel{font:700 30px var(--sans);color:var(--oh);letter-spacing:1px}
   #result .sec b{display:block;font-size:46px;font-weight:800;letter-spacing:-1.5px;line-height:1.2;margin:10px 0 14px}
   #result .sec p{font-size:31px;line-height:1.5;color:#dccfe4}
   #result .sec p.adv{margin-top:18px;padding:4px 0 4px 22px;border-left:6px solid var(--pink);
@@ -106,7 +106,7 @@
   #result .rpic{flex:none;width:186px;height:186px}
   #result .rpic.book{width:150px;height:205px}
   #result .rtext{flex:1;min-width:0}
-  #result .rlabel{font:400 25px var(--mono);color:var(--oh);letter-spacing:6px}
+  #result .rlabel{font:700 32px var(--sans);color:var(--oh);letter-spacing:1px}
   #result .rec b{display:block;font-size:50px;font-weight:800;letter-spacing:-2px;line-height:1.2;margin:8px 0 4px}
   #result .rec em{font-style:normal;font-size:28px;color:var(--pink)}
   #result .rec p{font-size:28px;line-height:1.45;color:#cdbdd6;margin-top:10px}
@@ -126,7 +126,9 @@
   #sharebtn svg{flex:none}
   #sharebtn b{display:block;font-size:46px;font-weight:800;letter-spacing:-1.5px}
   #sharebtn i{display:block;font-size:22px;font-style:normal;color:rgba(234,255,241,.8);margin-top:6px}
-  #result .qrline2{display:flex;gap:18px;align-items:center;font-size:21px;line-height:1.45;color:var(--dim)}
+  .lk{color:var(--green);text-decoration:none;border-bottom:2px solid rgba(57,255,106,.45);
+      padding-bottom:2px;font-weight:700}
+  #result .qrline2{display:flex;gap:18px;align-items:center;font-size:23px;line-height:1.5;color:var(--dim)}
   #result .qrline2 b{color:var(--ink)}
   #result .qrline2 .sqr{width:96px;padding:6px}
   /* 공유 주소 QR 덮개 (폰 공유 시트를 못 쓰는 기기에서) */
@@ -188,7 +190,7 @@
   #result .rare span{font-size:24px;line-height:1.4;color:#dccfe4}
   #result.king{box-shadow:0 0 0 2px #ffd766,0 0 90px rgba(255,215,102,.3),0 26px 80px rgba(0,0,0,.65)}
   #result.king #stamp{border-color:#ffd766;color:#ffd766}
-  #result .tlabel{font:400 24px var(--mono);color:var(--green);letter-spacing:7px}
+  #result .tlabel{font:700 30px var(--sans);color:var(--oh);letter-spacing:1px}
   #result .type{font-size:78px;font-weight:800;letter-spacing:-3px;line-height:1.15}
   #result .scorerow{display:flex;align-items:flex-end;gap:24px}
   #result .unit{font-size:34px;font-weight:700;padding-bottom:20px;line-height:1.2}
@@ -1144,7 +1146,9 @@ function buildPages(R){
        <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
      <span><b>결과 공유하기</b><i>카카오톡으로 판독서 보내기</i></span>
    </button>
-   <div class="qrline2">${qr}<span><b>조선혁신소</b> · joseonlab.co.kr<br>AI 콘텐츠와 에이전트를 만드는 곳</span></div>
+   <div class="qrline2">${qr}<span><b>조선혁신소</b> · 행사·전시 AI 체험 콘텐츠 제작<br>
+     <a href="tel:07047365018" class="lk">070-4736-5018</a> ·
+     <a href="https://www.joseonlab.co.kr" target="_blank" rel="noopener" class="lk">joseonlab.co.kr</a></span></div>
    <div class="note s">※ 과학적 근거는 있을 수도, 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.</div>${D()}`,
   ];
 }
@@ -1345,143 +1349,172 @@ async function buildCardImage(R){
   imgs.book =await loadImg(bookPic(R.book.t,R.book.a,INK,DIM));
 
 function layout(x){
+  /* 간격 규칙 — 이 네 값만 씁니다. 섞어 쓰지 않습니다.
+     SEC 구분선 위아래 · BLK 블록 사이 · TIGHT 한 묶음 안 · PG 그림 위아래 */
+  const SEC=36, BLK=24, TIGHT=10, PG=20;
+  /* 글씨 크기 규칙 — 이 여섯 값만 씁니다
+     H1 문서 제목 · H2 큰 구분 · H3 섹션 제목 · FT 돋보이는 값 · LB 작은 라벨 · BD 본문 · SM 보조 */
+  const H1=68, H2=40, H3=36, FT=46, LB=32, BD=27, SM=23;
   let y=PAD;
+  const G=n=>{ y+=n; };
+  const SZ=f=>{ const m=/(\d+(?:\.\d+)?)px/.exec(f); return m?+m[1]:24; };
   const wrap=(t,maxW)=>{ const out=[];
     for(const para of String(t).split('\n')){ let cur='';
       for(const ch of para){ if(cur&&x.measureText(cur+ch).width>maxW){out.push(cur);cur=ch;} else cur+=ch; }
       out.push(cur); }
     return out; };
-  const T=(t,{f=`400 30px ${SANS}`,c=INK,a='left',lh=46,gap=0,maxW=IN,ind=0}={})=>{
+  // 글 한 덩이. 위아래 여백을 스스로 만들지 않습니다 — 여백은 G() 로만 줍니다.
+  const T=(t,{f=`400 30px ${SANS}`,c=INK,a='left',lh=44,maxW=IN,ind=0}={})=>{
     x.font=f; x.fillStyle=c; x.textAlign=a;
     const ax = a==='center'?CW/2 : a==='right'?CW-PAD : PAD+ind;
-    for(const ln of wrap(t,maxW-ind)){ y+=lh; x.fillText(ln,ax,y); }
-    y+=gap; };
-  const SEP=(solid=false)=>{ y+=30; x.strokeStyle=solid?INK:LINE; x.lineWidth=solid?3:2;
-    x.setLineDash(solid?[]:[10,10]); x.beginPath(); x.moveTo(PAD,y); x.lineTo(CW-PAD,y); x.stroke();
-    x.setLineDash([]); y+=34; };
-  const PIC=(im,w)=>{ if(!im)return;
-    const h=w*im.height/im.width; y+=18; x.drawImage(im,(CW-w)/2,y,w,h); y+=h+10; };
+    const lines=wrap(t,maxW-ind), s=SZ(f);
+    y+=s*0.80; x.fillText(lines[0],ax,y);
+    for(let i=1;i<lines.length;i++){ y+=lh; x.fillText(lines[i],ax,y); }
+    y+=s*0.22;
+  };
+  const SEP=(solid=false)=>{ G(SEC);
+    x.strokeStyle=solid?INK:LINE; x.lineWidth=solid?3:2; x.setLineDash(solid?[]:[10,10]);
+    x.beginPath(); x.moveTo(PAD,y); x.lineTo(CW-PAD,y); x.stroke(); x.setLineDash([]);
+    G(SEC); };
+  const PIC=(im,w)=>{ if(!im)return; const h=w*im.height/im.width;
+    G(PG); x.drawImage(im,(CW-w)/2,y,w,h); y+=h; G(PG); };
 
-  /* 머리말 — 이게 뭔지, 어디서 해볼 수 있는지 */
+  /* 머리말 */
   if(imgs.logo){ const lw=400, lh2=lw*imgs.logo.height/imgs.logo.width;
-    y+=10; x.drawImage(imgs.logo,(CW-lw)/2,y,lw,lh2); y+=lh2+40; }
-  T('AI 관상 판독서',{f:`800 68px ${SANS}`,a:'center',lh:84});
-  T('얼굴 여덟 곳을 재서 삼정(三停)과 오행(五行)으로 읽습니다',
-    {f:`400 27px ${SANS}`,c:DIM,a:'center',lh:40});
+    x.drawImage(imgs.logo,(CW-lw)/2,y,lw,lh2); y+=lh2; G(BLK); }
+  T('AI 관상 판독서',{f:`800 ${H1}px ${SANS}`,a:'center'});
+  G(TIGHT);
+  T('얼굴 여덟 곳을 재서 삼정(三停)과 오행(五行)으로 읽습니다',{f:`400 ${BD}px ${SANS}`,c:DIM,a:'center',lh:40});
   const tryUrl=(location.origin+location.pathname).replace(/^https?:\/\//,'').replace(/\/$/,'');
-  y+=6;
-  T(`REPORT NO. ${S.rno||'—'}   ${new Date().toLocaleString('ko-KR')}`,
-    {f:`400 22px ${MONO}`,c:DIM,a:'center',lh:46});
-
-  /* 사진 */
+  G(BLK);
+  T(`REPORT NO. ${S.rno||'—'}   ${new Date().toLocaleString('ko-KR')}`,{f:`400 ${SM}px ${MONO}`,c:DIM,a:'center'});
   PIC(imgs.photo,460);
 
   /* 판독 유형 */
   SEP();
   if(R.rare){
-    y+=10; const rb=y;
-    T(`${R.rare.mark}  ${R.rare.name}`,{f:`800 46px ${SANS}`,a:'center',lh:62});
-    T(R.rare.line,{f:`400 24px ${SANS}`,c:DIM,a:'center',lh:36});
-    y+=14; x.strokeStyle=INK; x.lineWidth=4; x.setLineDash([]); x.strokeRect(PAD,rb,IN,y-rb); y+=16;
+    const rb=y; G(TIGHT);
+    T(`${R.rare.mark}  ${R.rare.name}`,{f:`800 ${FT}px ${SANS}`,a:'center'});
+    G(TIGHT);
+    T(R.rare.line,{f:`400 ${SM}px ${SANS}`,c:DIM,a:'center',lh:36});
+    G(TIGHT);
+    x.strokeStyle=INK; x.lineWidth=4; x.setLineDash([]); x.strokeRect(PAD,rb,IN,y-rb);
+    G(BLK);
   }
-  T('판독 유형',{f:`400 24px ${MONO}`,c:DIM,a:'center',lh:34});
-  T(`「 ${R.typeName} 」`,{f:`800 54px ${SANS}`,a:'center',lh:70});
-  T(R.kw.join('   '),{f:`700 29px ${SANS}`,c:ACC,a:'center',lh:44});
+  T('판독 유형',{f:`400 ${LB}px ${MONO}`,c:DIM,a:'center'});
+  G(TIGHT);
+  T(`「 ${R.typeName} 」`,{f:`800 56px ${SANS}`,a:'center'});
+  G(TIGHT);
+  T(R.kw.join('   '),{f:`700 ${BD}px ${SANS}`,c:ACC,a:'center'});
 
   /* 오행 */
   SEP();
-  T('오 행   五 行',{f:`800 36px ${SANS}`,a:'center',lh:48});
-  T(`${R.topOh.n} 기운이 주도하는 구조`,{f:`400 25px ${MONO}`,c:DIM,a:'center',lh:36});
+  T('오 행   五 行',{f:`800 ${H3}px ${SANS}`,a:'center'});
+  G(TIGHT);
+  T(`${R.topOh.n} 기운이 주도하는 구조`,{f:`400 ${SM}px ${MONO}`,c:DIM,a:'center'});
   PIC(imgs.radar,430);
-  T(`주형 ${R.topOh.n}(${R.topOh.h}) ${R.topOh.v} · ${R.topOh.d}`,{f:`400 27px ${SANS}`,lh:42});
+  T(`주형 ${R.topOh.n}(${R.topOh.h}) ${R.topOh.v} · ${R.topOh.d}`,{f:`400 ${BD}px ${SANS}`,lh:42});
   const sub=R.oh.filter(o=>o!==R.topOh).sort((a,b)=>b.v-a.v)[0];
-  if(sub) T(`보조 ${sub.n}(${sub.h}) ${sub.v} · ${sub.d}`,{f:`400 27px ${SANS}`,c:DIM,lh:42});
+  if(sub){ G(TIGHT); T(`보조 ${sub.n}(${sub.h}) ${sub.v} · ${sub.d}`,{f:`400 ${BD}px ${SANS}`,c:DIM,lh:42}); }
 
   /* 삼정 */
   SEP();
-  T('삼 정   三 停',{f:`800 36px ${SANS}`,a:'center',lh:48});
-  T('50이 평균입니다',{f:`400 23px ${MONO}`,c:DIM,a:'center',lh:34});
-  y+=24; const cw=IN/3;
-  R.sam.forEach((s,i)=>{ const cx=PAD+cw*i+cw/2;
-    x.textAlign='center';
-    x.font=`400 25px ${MONO}`; x.fillStyle=DIM; x.fillText(`${s.age} ${s.when}`,cx,y+28);
-    x.font=`800 62px ${SANS}`; x.fillStyle=INK; x.fillText(String(s.v),cx,y+96);
-    x.font=`700 27px ${SANS}`; x.fillStyle=INK; x.fillText(s.n,cx,y+134);
-  });
-  y+=152;
+  T('삼 정   三 停',{f:`800 ${H3}px ${SANS}`,a:'center'});
+  G(TIGHT);
+  T('50이 평균입니다',{f:`400 ${SM}px ${MONO}`,c:DIM,a:'center'});
+  G(BLK);
+  const cw=IN/3;
+  R.sam.forEach((s,i)=>{ const cx2=PAD+cw*i+cw/2; x.textAlign='center';
+    x.font=`400 ${SM}px ${MONO}`; x.fillStyle=DIM; x.fillText(`${s.age} ${s.when}`,cx2,y+26);
+    x.font=`800 62px ${SANS}`; x.fillStyle=INK; x.fillText(String(s.v),cx2,y+94);
+    x.font=`700 ${BD}px ${SANS}`; x.fillStyle=INK; x.fillText(s.n,cx2,y+132); });
+  y+=132;
   PIC(imgs.life,IN);
-  T(R.samLine,{f:`400 27px ${SANS}`,lh:42});
+  T(R.samLine,{f:`400 ${BD}px ${SANS}`,lh:42});
 
   /* 부위별 실측 */
   SEP();
-  T('부위별 실측',{f:`800 32px ${SANS}`,a:'center',lh:46});
+  T('부위별 실측',{f:`800 ${H3}px ${SANS}`,a:'center'});
+  G(TIGHT);
   T('얼굴 길이끼리 나눈 비율입니다. 예를 들어 얼굴형 75%는 가로가 세로의 75%라는 뜻입니다.',
-    {f:`400 22px ${SANS}`,c:DIM,a:'center',lh:32});
-  T('거리나 사진 크기가 달라져도 같은 값이 나옵니다.',{f:`400 22px ${SANS}`,c:DIM,a:'center',lh:32});
-  y+=14;
-  R.lines.forEach(l=>{ y+=42;
-    const z=R.z[l.k], d=DIR[l.k][z<0?0:1], a=Math.abs(z);
-    const say=a<0.8?'평균에 가까움':a<1.8?`평균보다 ${d} 편`:`평균보다 많이 ${d} 편`;
-    x.font=`700 25px ${SANS}`;  x.fillStyle=INK; x.textAlign='left';   x.fillText(l.label,PAD,y);
-    x.font=`700 26px ${MONO}`;  x.fillStyle=INK; x.textAlign='right';  x.fillText(PCT(l.v),PAD+360,y);
-    x.font=`400 24px ${SANS}`;  x.fillStyle=DIM; x.textAlign='right';  x.fillText(say,CW-PAD,y);
-  });
-  y+=16;
+    {f:`400 ${SM}px ${SANS}`,c:DIM,a:'center',lh:32});
+  G(TIGHT);
+  T('거리나 사진 크기가 달라져도 같은 값이 나옵니다.',{f:`400 ${SM}px ${SANS}`,c:DIM,a:'center'});
+  G(BLK);
+  R.lines.forEach(l=>{ y+=40;
+    const z=R.z[l.k], d2=DIR[l.k][z<0?0:1], ab=Math.abs(z);
+    const say=ab<0.8?'평균에 가까움':ab<1.8?`평균보다 ${d2} 편`:`평균보다 많이 ${d2} 편`;
+    x.font=`700 ${BD}px ${SANS}`; x.fillStyle=INK; x.textAlign='left';   x.fillText(l.label,PAD,y);
+    x.font=`700 ${BD}px ${MONO}`; x.fillStyle=INK; x.textAlign='right';  x.fillText(PCT(l.v),PAD+360,y);
+    x.font=`400 ${SM}px ${SANS}`; x.fillStyle=DIM; x.textAlign='right';  x.fillText(say,CW-PAD,y); });
 
   /* 정밀 분석 */
   SEP(true);
-  T('정밀 분석 리포트',{f:`800 40px ${SANS}`,a:'center',lh:56});
+  T('정밀 분석 리포트',{f:`800 ${H2}px ${SANS}`,a:'center'});
   R.sects.forEach((s,i)=>{
     SEP();
-    T(`${String(i+1).padStart(2,'0')}  ${s.name}`,{f:`400 25px ${MONO}`,c:ACC,lh:38});
-    T(s.t,{f:`800 36px ${SANS}`,lh:50,gap:4});
-    T(s.b,{f:`400 28px ${SANS}`,c:'#3a3344',lh:44});
-    const ay=y+10;
-    T(s.a,{f:`700 29px ${SANS}`,lh:44,ind:28,gap:4});
+    T(`${String(i+1).padStart(2,'0')}  ${s.name}`,{f:`400 ${LB}px ${MONO}`,c:ACC});
+    G(TIGHT);
+    T(s.t,{f:`800 ${H3}px ${SANS}`,lh:50});
+    G(TIGHT);
+    T(s.b,{f:`400 ${BD}px ${SANS}`,c:'#3a3344',lh:44});
+    G(BLK);
+    const ay=y;
+    T(s.a,{f:`700 ${BD}px ${SANS}`,lh:44,ind:28});
     x.strokeStyle=INK; x.lineWidth=5; x.setLineDash([]);
-    x.beginPath(); x.moveTo(PAD+6,ay); x.lineTo(PAD+6,y-4); x.stroke();
-  });
+    x.beginPath(); x.moveTo(PAD+6,ay); x.lineTo(PAD+6,y); x.stroke(); });
 
   /* 종합 · 마지막 한마디 */
   SEP(true);
-  T('종합',{f:`400 25px ${MONO}`,c:DIM,a:'center',lh:36});
-  T(R.total,{f:`700 32px ${SANS}`,a:'center',lh:48});
+  T('종합',{f:`400 ${LB}px ${MONO}`,c:DIM,a:'center'});
+  G(TIGHT);
+  T(R.total,{f:`700 ${H3}px ${SANS}`,a:'center',lh:48});
   SEP();
-  T('너를 위한 마지막 한마디',{f:`400 25px ${MONO}`,c:DIM,a:'center',lh:36});
-  T(R.last,{f:`800 42px ${SANS}`,a:'center',lh:60,maxW:IN-40});
+  T('너를 위한 마지막 한마디',{f:`400 ${LB}px ${MONO}`,c:DIM,a:'center'});
+  G(TIGHT);
+  T(R.last,{f:`800 ${FT}px ${SANS}`,a:'center',lh:62,maxW:IN-40});
 
   /* 오늘의 추천 */
   SEP(true);
-  T('오늘의 추천',{f:`800 40px ${SANS}`,a:'center',lh:56});
-  SEP();
-  T('오늘의 음식',{f:`400 25px ${MONO}`,c:ACC,a:'center',lh:38});
+  T('오늘의 음식',{f:`700 ${LB}px ${SANS}`,c:ACC,a:'center'});
   PIC(imgs.food,230);
-  T(R.food,{f:`800 48px ${SANS}`,a:'center',lh:64});
-  T(`${R.topOh.n} 기운에는 ${josa(R.taste,'이','가')} 맞습니다.`,{f:`400 26px ${SANS}`,c:DIM,a:'center',lh:40});
+  T(R.food,{f:`800 ${FT}px ${SANS}`,a:'center'});
+  G(TIGHT);
+  T(`${R.topOh.n} 기운에는 ${josa(R.taste,'이','가')} 맞습니다.`,{f:`400 ${SM}px ${SANS}`,c:DIM,a:'center',lh:40});
   SEP();
-  T('오늘의 책',{f:`400 25px ${MONO}`,c:ACC,a:'center',lh:38});
+  T('오늘의 책',{f:`700 ${LB}px ${SANS}`,c:ACC,a:'center'});
   PIC(imgs.book,210);
-  T(`《${R.book.t}》`,{f:`800 44px ${SANS}`,a:'center',lh:60});
-  T(R.book.a,{f:`400 28px ${SANS}`,a:'center',lh:42});
-  T(R.bookWhy,{f:`400 26px ${SANS}`,c:DIM,a:'center',lh:40});
-  T('추천은 날마다 바뀝니다. 내일 오면 다른 걸 알려드립니다.',
-    {f:`400 23px ${SANS}`,c:DIM,a:'center',lh:36});
+  T(`《${R.book.t}》`,{f:`800 ${FT}px ${SANS}`,a:'center',lh:62});
+  G(TIGHT);
+  T(R.book.a,{f:`400 ${BD}px ${SANS}`,a:'center'});
+  G(TIGHT);
+  T(R.bookWhy,{f:`400 ${SM}px ${SANS}`,c:DIM,a:'center',lh:40});
+  G(BLK);
+  T('추천은 날마다 바뀝니다. 내일 오면 다른 걸 알려드립니다.',{f:`400 ${SM}px ${SANS}`,c:DIM,a:'center'});
 
   /* 꼬리말 */
   SEP();
-  y+=8; const bx=y;
-  T('나도 해보기',{f:`700 28px ${SANS}`,a:'center',lh:52});
-  T(tryUrl,{f:`700 34px ${MONO}`,c:ACC,a:'center',lh:50});
-  T('설치 없이 폰 브라우저에서 바로 됩니다',{f:`400 23px ${SANS}`,c:DIM,a:'center',lh:40});
-  y+=18; x.strokeStyle=ACC; x.lineWidth=3; x.setLineDash([]); x.strokeRect(PAD,bx,IN,y-bx); y+=24;
-  T('이 프로그램은 조선혁신소가 만들었습니다',{f:`700 30px ${SANS}`,a:'center',lh:46});
-  T('행사·전시에 쓸 AI 체험 콘텐츠, 기획부터 설치까지 만듭니다',
-    {f:`400 26px ${SANS}`,c:DIM,a:'center',lh:40,gap:10});
-  T('제작 문의',{f:`700 28px ${SANS}`,a:'center',lh:44});
-  T('070 4736 5018',{f:`700 34px ${MONO}`,c:ACC,a:'center',lh:48});
-  T('www.joseonlab.co.kr',{f:`700 30px ${MONO}`,c:ACC,a:'center',lh:44,gap:6});
+  const bx=y; G(TIGHT);
+  T('나도 해보기',{f:`700 ${LB}px ${SANS}`,a:'center'});
+  G(TIGHT);
+  T(tryUrl,{f:`700 ${H3}px ${MONO}`,c:ACC,a:'center'});
+  G(TIGHT);
+  T('설치 없이 폰 브라우저에서 바로 됩니다',{f:`400 ${SM}px ${SANS}`,c:DIM,a:'center'});
+  G(TIGHT);
+  x.strokeStyle=ACC; x.lineWidth=3; x.setLineDash([]); x.strokeRect(PAD,bx,IN,y-bx);
+  G(BLK);
+  T('이 프로그램은 조선혁신소가 만들었습니다',{f:`700 ${LB}px ${SANS}`,a:'center'});
+  G(TIGHT);
+  T('행사·전시에 쓸 AI 체험 콘텐츠, 기획부터 설치까지 만듭니다',{f:`400 ${SM}px ${SANS}`,c:DIM,a:'center',lh:40});
+  G(BLK);
+  T('제작 문의',{f:`700 ${LB}px ${SANS}`,a:'center'});
+  G(TIGHT);
+  T('070 4736 5018',{f:`700 ${H3}px ${MONO}`,c:ACC,a:'center'});
+  G(TIGHT);
+  T('www.joseonlab.co.kr',{f:`700 ${H3}px ${MONO}`,c:ACC,a:'center'});
+  G(BLK);
   T('※ 과학적 근거는 있을 수도, 없을 수도 있습니다. 아마 없을 겁니다.\n그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.',
-    {f:`400 22px ${SANS}`,c:DIM,a:'center',lh:34});
+    {f:`400 ${SM}px ${SANS}`,c:DIM,a:'center',lh:34});
 
   return y+PAD;
 }
@@ -1584,7 +1617,8 @@ function renderShared(m){
       <a href="${location.pathname}">나도 판독 받기<em>TRY IT</em></a>
     </div>
     <div class="sftr">이 프로그램은 조선혁신소가 만들었습니다<br>
-      제작 문의 · 070 4736 5018 · www.joseonlab.co.kr<br>
+      제작 문의 · <a href="tel:07047365018" class="lk">070-4736-5018</a>
+      · <a href="https://www.joseonlab.co.kr" target="_blank" rel="noopener" class="lk">www.joseonlab.co.kr</a><br>
       ※ 과학적 근거는 있을 수도, 없을 수도 있습니다. 아마 없을 겁니다.<br>그래도 얼굴 사진으로 실제 성격·능력·건강·재산·수명을 판단하진 않습니다. 재미로만 봐주세요.</div>`;
   sv.classList.add('on');
   $('skshare').onclick=()=>doShare(R);
