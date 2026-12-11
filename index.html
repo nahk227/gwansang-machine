@@ -301,6 +301,19 @@
     70%{transform:translateX(24px) scaleX(.86)}
     82%{transform:translateX(-14px) scaleX(.93)}
     92%{transform:translateX(12px) scaleX(.95)}}
+  /* 모서리 브래킷 — 바깥에서 벌어졌다가 상자에 딱 맞게 모입니다 */
+  #boot .fcorners path{animation:cornerLock 2.8s cubic-bezier(.22,.9,.3,1) infinite}
+  #boot .c-tl{--cx:-30px;--cy:-30px}
+  #boot .c-tr{--cx: 30px;--cy:-30px}
+  #boot .c-br{--cx: 30px;--cy: 30px}
+  #boot .c-bl{--cx:-30px;--cy: 30px}
+  @keyframes cornerLock{
+    0%  {transform:translate(var(--cx),var(--cy));opacity:.35;stroke-width:2}
+    24% {transform:translate(0,0);opacity:1;stroke-width:3.4}      /* 딱 잠김 */
+    30% {transform:translate(calc(var(--cx)*.08),calc(var(--cy)*.08));opacity:1}
+    36% {transform:translate(0,0);opacity:1;stroke-width:2.6}      /* 살짝 반동 */
+    82% {transform:translate(0,0);opacity:1;stroke-width:2.6}
+    100%{transform:translate(var(--cx),var(--cy));opacity:.35;stroke-width:2}}
   /* 입 — 말할 때와 웃을 때 모양이 다릅니다 */
   #boot .fmouth{transform-box:fill-box;transform-origin:50% 50%}
   #boot .bface.talk  .fmouth{animation:mouthTalk .26s ease-in-out infinite}
@@ -505,9 +518,12 @@
           <text x="428" y="160">상정 上停</text><text x="428" y="280">중정 中停</text><text x="428" y="420">하정 下停</text></g>
         <g fill="#8a7a93" font-family="JetBrains Mono, monospace" font-size="14">
           <text x="428" y="182">초년 · 설계</text><text x="428" y="302">중년 · 추진</text><text x="428" y="442">말년 · 수확</text></g>
-        <!-- 모서리 브래킷 -->
-        <g stroke="#39ff6a" stroke-width="2.6" fill="none">
-          <path d="M40 60V24h36M364 24h36v36M400 484v36h-36M76 520H40v-36"/></g>
+        <!-- 모서리 브래킷 — 넷이 따로 벌어졌다 모입니다 (초점 잠그듯) -->
+        <g class="fcorners" stroke="#39ff6a" stroke-width="2.6" fill="none" stroke-linecap="round">
+          <path class="c-tl" d="M40 60V24h36"/>
+          <path class="c-tr" d="M364 24h36v36"/>
+          <path class="c-br" d="M400 484v36h-36"/>
+          <path class="c-bl" d="M76 520H40v-36"/></g>
       </svg>
       <div class="bscan"></div>
     </div>
