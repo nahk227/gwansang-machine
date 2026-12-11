@@ -308,14 +308,14 @@
   #prev span{font:800 36px var(--sans);letter-spacing:-1px}
   #prev i{font:400 15px var(--mono);font-style:normal;letter-spacing:5px}
   #next{display:none;left:330px;top:1562px;width:694px;height:124px;border:0;border-radius:8px;cursor:pointer;
-        background:var(--pink);color:#2a1030;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-        box-shadow:0 0 0 3px rgba(243,166,255,.35),0 14px 40px rgba(0,0,0,.6),inset 0 3px 0 rgba(255,255,255,.55);
+        background:var(--green);color:#06260f;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+        box-shadow:0 0 0 3px rgba(57,255,106,.35),0 14px 40px rgba(0,0,0,.6),inset 0 3px 0 rgba(255,255,255,.5);
         animation:nextPulse 1.9s ease-in-out infinite}
   #next.on{display:flex}
   #next span{font:800 48px var(--sans);letter-spacing:-1px}
-  #next i{font:400 18px var(--mono);font-style:normal;letter-spacing:6px;color:rgba(42,16,48,.66)}
-  @keyframes nextPulse{50%{box-shadow:0 0 0 10px rgba(243,166,255,.16),0 14px 40px rgba(0,0,0,.6),
-                           0 0 60px rgba(243,166,255,.45),inset 0 3px 0 rgba(255,255,255,.55)}}
+  #next i{font:400 18px var(--mono);font-style:normal;letter-spacing:6px;color:rgba(6,38,15,.6)}
+  @keyframes nextPulse{50%{box-shadow:0 0 0 10px rgba(57,255,106,.16),0 14px 40px rgba(0,0,0,.6),
+                           0 0 60px rgba(57,255,106,.4),inset 0 3px 0 rgba(255,255,255,.5)}}
   .rdoc .dots{position:absolute;left:0;right:0;bottom:30px;display:flex;gap:12px;justify-content:center}
   .rdoc .dots i{width:52px;height:6px;background:var(--line);border-radius:3px}
   .rdoc .dots i.on{background:var(--pink);box-shadow:0 0 14px rgba(243,166,255,.6)}
@@ -1489,7 +1489,7 @@ function buildPages(R){
   const NP=gh?8:7;                       // 전체 장수
   let pi=0, pn=0;
   const D=()=>`<div class="dots">${[...Array(NP).keys()].map(i=>`<i class="${i===pi?'on':''}"></i>`).join('')}</div>`;
-  const TOP=s=>`<div class="rtop">판독서 ${++pn} / ${NP-1} · ${s}</div>`;
+  const TOP=s=>`<div class="rtop">판독서 ${++pn+1} / ${NP} · ${s}</div>`;   // 표지가 1장이므로 +1
   // 측정 위치 막대 — 기준(가운데 눈금) 대비 이 사람이 어디에 있는지 한눈에
   const meter=k=>{
     const z=Math.max(-2.4,Math.min(2.4,R.z[k])), pos=((z+2.4)/4.8*100).toFixed(1);
@@ -1661,7 +1661,17 @@ function bbox(p,ids,pad=10){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const i of ids
 function brackets(b,col='#39ff6a',L=30){mctx.strokeStyle=col;mctx.lineWidth=3;mctx.beginPath();
   for(const [x,y,dx,dy] of [[b.x,b.y,1,1],[b.x+b.w,b.y,-1,1],[b.x,b.y+b.h,1,-1],[b.x+b.w,b.y+b.h,-1,-1]]){mctx.moveTo(x+dx*L,y);mctx.lineTo(x,y);mctx.lineTo(x,y+dy*L);}
   mctx.stroke();}
-function vline(x,dash,col='#39ff6a',w=2){mctx.save();mctx.strokeStyle=col;mctx.lineWidth=w;mctx.setLineDash(dash?[10,8]:[]);mctx.beginPath();mctx.moveTo(x,0);mctx.lineTo(x,MH);mctx.stroke();mctx.restore();}
+/* 세로 안내선. dash 면 점선이 아래로 흐르고, 굵기가 숨 쉬듯 변합니다.
+   가만히 서 있는 선은 '목표'로 안 읽혀서 눈에 안 들어옵니다. */
+function vline(x,dash,col='#39ff6a',w=2,flow=false){
+  const t=performance.now();
+  mctx.save(); mctx.strokeStyle=col;
+  mctx.lineWidth = flow ? w*(1+0.35*Math.sin(t/260)) : w;
+  if(dash){ mctx.setLineDash([10,8]); mctx.lineDashOffset = flow ? -(t/28)%18 : 0; }
+  else mctx.setLineDash([]);
+  if(flow){ mctx.shadowColor=col; mctx.shadowBlur=14; }
+  mctx.beginPath(); mctx.moveTo(x,0); mctx.lineTo(x,MH); mctx.stroke(); mctx.restore();
+}
 function cropZoom(src,b,dx,dy,dw,dh){ // src: 작은 캔버스(180x240), b: 화면 좌표
   const k=W/MW; mctx.drawImage(src,b.x*k,b.y*k,b.w*k,b.h*k,dx,dy,dw,dh);
   mctx.strokeStyle='#eadcf1';mctx.lineWidth=1.5;mctx.strokeRect(dx,dy,dw,dh);mctx.strokeRect(b.x,b.y,b.w,b.h);
@@ -1702,7 +1712,8 @@ function render(p,now){
   }
   if(S.state==='right'||S.state==='left'){
     const sgn=S.state==='right'?1:-1;
-    vline(S.targetX,true); vline(S.targetX+sgn*26,true); vline(p[1].x,false,'#39ff6a',3);
+    vline(S.targetX,true,'#39ff6a',2,true); vline(S.targetX+sgn*26,true,'#39ff6a',2,true);
+    vline(p[1].x,false,'#39ff6a',3);
     vline(face.x+face.w/2,false,'rgba(234,220,241,.5)',1);
   }
   if(thermal&&(S.state==='final'||(S.state==='result'&&!S.shown))){   // 촬영 + 판독 중
@@ -2834,7 +2845,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-8452de';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-5be790';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
