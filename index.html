@@ -2038,6 +2038,9 @@ function buildReceipt(R){
     ${bw?`<img src="${bw}">`:''}
     <hr><div class="c s">판독 유형</div><div class="type">「 ${R.typeName} 」</div>
     <div class="c" style="margin:1.5mm 0">${R.kw.join('  ')}</div>
+    ${R.age?`<div class="c s" style="margin-top:2mm">사진으로 본 나이</div>
+      <div class="big" style="font-size:20px">${R.age.lo} ~ ${R.age.hi} 세</div>
+      <div class="c s">실제 나이가 아니라 이 사진에서 보이는 나이입니다</div>`:''}
 
     <hr><h2>오행 五行</h2>
     <div class="sub">${R.topOh.n} 기운이 주도하는 구조</div>
@@ -2281,6 +2284,14 @@ function layout(x){
   T(`「 ${R.typeName} 」`,{f:`800 56px ${SANS}`,a:'center'});
   G(TIGHT);
   T(R.kw.join('   '),{f:`700 ${BD}px ${SANS}`,c:ACC,a:'center'});
+  if(R.age){                       // 사진으로 본 나이 — 범위는 이 사람 프레임이 실제로 튄 폭입니다
+    G(BLK);
+    T('사진으로 본 나이',{f:`400 ${LB}px ${MONO}`,c:DIM,a:'center'});
+    G(TIGHT);
+    T(`${R.age.lo} ~ ${R.age.hi} 세`,{f:`800 ${FT}px ${SANS}`,a:'center'});
+    G(TIGHT);
+    T('실제 나이가 아니라 이 사진에서 보이는 나이입니다',{f:`400 ${SM}px ${SANS}`,c:DIM,a:'center'});
+  }
 
   /* 오행 */
   SEP();
@@ -3309,7 +3320,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-775bc3';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-4efd27';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
