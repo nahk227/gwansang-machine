@@ -1,0 +1,86 @@
+/* AI 관상 판독기 — 오프라인 대응
+   전시장 와이파이가 끊겨도 돌아가게, 한 번 받은 파일을 기계에 저장해둡니다.
+   - index.html 은 "인터넷 먼저" (새 버전을 바로 받기 위해), 끊기면 저장본을 씁니다.
+   - 나머지(AI 모델·글꼴·음성·그림)는 "저장본 먼저" (빠르고, 끊겨도 동작).
+   이 파일은 브라우저 규칙상 index.html 안에 넣을 수 없어 따로 둡니다. */
+
+const V = 'gwansang-v1';
+const CORE = [
+  './', './index.html', './og.png',
+  './voice/attract-line.mp3', './voice/attract-laugh.mp3',
+];
+// 바깥에서 받아오는 것들 — 이 주소들은 저장해두고 다음부터 꺼내 씁니다
+const KEEP = [
+  'cdn.jsdelivr.net',        // 얼굴 인식 라이브러리, QR
+  'storage.googleapis.com',  // 얼굴 인식 AI 모델 (가장 큼)
+  'fonts.googleapis.com',    // 글꼴 목록
+  'fonts.gstatic.com',       // 글꼴 파일
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const c = await caches.open(V);
+    // 하나가 실패해도 나머지는 저장되도록 따로 받습니다
+    await Promise.allSettled(CORE.map(u => c.add(u)));
+    self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter(n => n !== V).map(n => caches.delete(n)));
+    await self.clients.claim();
+  })());
+});
+
+const savable = r => r && r.ok && (r.type === 'basic' || r.type === 'cors');
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  const sameSite = url.origin === self.location.origin;
+  const outside = KEEP.some(h => url.hostname.endsWith(h));
+  if (!sameSite && !outside) return;                 // 그 외 주소는 건드리지 않습니다
+
+  const isPage = sameSite && (url.pathname.endsWith('/') || url.pathname.endsWith('index.html'));
+
+  if (isPage) {
+    // 화면 코드: 인터넷 먼저 → 끊기면 저장본
+    e.respondWith((async () => {
+      try {
+        const net = await fetch(req, { cache: 'no-store' });
+        if (savable(net)) (await caches.open(V)).put(req, net.clone());
+        return net;
+      } catch (err) {
+        const hit = await caches.match(req) || await caches.match('./index.html');
+        if (hit) return hit;
+        throw err;
+      }
+    })());
+    return;
+  }
+
+  // 나머지: 저장본 먼저 → 없으면 받아서 저장
+  e.respondWith((async () => {
+    const hit = await caches.match(req);
+    if (hit) return hit;
+    try {
+      const net = await fetch(req);
+      if (savable(net)) (await caches.open(V)).put(req, net.clone());
+      return net;
+    } catch (err) {
+      const any = await caches.match(req, { ignoreSearch: true });
+      if (any) return any;
+      throw err;
+    }
+  })());
+});
+
+// 화면 쪽에서 "지금 저장해둬" 라고 알려줄 때
+self.addEventListener('message', e => {
+  if (e.data && e.data.warm) {
+    caches.open(V).then(c => Promise.allSettled(e.data.warm.map(u => c.add(u))));
+  }
+});
