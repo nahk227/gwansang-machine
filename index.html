@@ -1037,7 +1037,7 @@ const setHL=(h,sub,pct)=>{
 };
 
 function go(st){
-  S.state=st; S.t0=performance.now(); S.hold=0;
+  S.state=st; S.t0=performance.now(); S.hold=0; S.targetX=0; S.armed=false;
   S.sfxT=0; S.sfxOk=false; S.sfxN=0; S.shown=false; S.lastTouch=performance.now();
   $('guide').setAttribute('class','abs'); $('count').textContent=''; $('result').classList.remove('on');
   $('next').classList.remove('on'); $('prev').classList.remove('on');
@@ -1052,7 +1052,7 @@ function go(st){
   $('mode').textContent='CAPTURE MODE: '+({right:'ANGLE R',left:'ANGLE L'}[st]||'FRONTAL');
   // 사람이 바뀌면 추적 카운터를 초기화해, 정확도가 다시 낮은 데서 올라옵니다
   if(st==='idle'){setHL('AI야, 어찌<br>내가 왕이 될 상인가?','STAND IN FRONT OF THE CAMERA — 서면 바로 시작합니다',0);
-    S.samples=[]; S.frames=0; S.jitter=0; S.prev=null;
+    S.samples=[]; S.frames=0; S.jitter=0; S.prev=null; S.frontX=0; S.frontN=0;
     S.snap=null; S.photo='';   // 앞사람 사진을 여기서 버립니다 (기계에 남기지 않습니다)
     S.conf.fill(0); S.confN=0; S.confT=0;
     try{ if(voiceAudio){voiceAudio.pause(); voiceAudio=null;} if(window.speechSynthesis)speechSynthesis.cancel(); }catch(e){}
@@ -1484,10 +1484,10 @@ function showPage(n){
   const sb=el.querySelector('#sharebtn');
   if(sb) sb.onclick=ev=>{ ev.stopPropagation(); S.lastTouch=performance.now(); doShare(S.reading); };
   setHL(n===0?'판독 완료.':'판독서를 읽어주세요.',
-        n===0?'READING COMPLETE':`YOUR REPORT — ${n} / ${PAGE_N-1}`, 100);
+        n===0?'READING COMPLETE':`YOUR REPORT — ${n} / ${S.pages.length-1}`, 100);
 }
 function buildReceipt(R){
-  const bw=photoURL(S.snap,PAL_BW,1.6,0.05);   // 감열 프린터용 흑백 디더 사진
+  const bw=S.snap?photoURL(S.snap,PAL_BW,1.6,0.05):'';   // 감열 프린터용 흑백 디더 사진 (없으면 생략)
   const d=new Date();
   // 맨 아래 들어갈 홈페이지 QR (라이브러리를 못 불러오면 QR 없이 인쇄됩니다)
   let qrTag='';
@@ -1495,7 +1495,7 @@ function buildReceipt(R){
   catch(e){ console.error('QR 만들기 실패:',e); }
   $('receipt').innerHTML=`<div class="c s">조선혁신소 · AI 관상 판독기</div><h1>AI 관상 판독서</h1>
     <div class="c s">REPORT NO. ${S.rno}<br>${d.toLocaleString('ko-KR')}</div>
-    <img src="${bw}">
+    ${bw?`<img src="${bw}">`:''}
     <hr><div class="c s">판독 유형</div><div class="type">「 ${R.typeName} 」</div>
     <div class="c" style="margin:1.5mm 0">${R.kw.join('  ')}</div>
 
@@ -2036,16 +2036,26 @@ function update(now,dt,p,ps){
     case 'front': $('pct').textContent=Math.round(20+40*Math.min(1,el/CFG.frontMs))+'%';
       if(now-S.sfxT>CFG.blipMs){S.sfxT=now; SND.blip();}   // 측정 중 톡톡
       if(el>CFG.frontMs*0.6&&!S.hold){S.hold=1;setHL(HL('거의 다 쟀어','정면을 유지해 주세요'),'MEASUREMENT — NEARLY COMPLETE. FULL ANALYSIS NEXT.');}
+      if(p){S.frontX=(S.frontX||0)+p[1].x; S.frontN=(S.frontN||0)+1;}   // 정면일 때 코 위치를 기억해 둡니다
       if(el>CFG.frontMs)go('right'); break;
     case 'right': case 'left': {
+      // 제한 시간이 지나면 그냥 통과시킵니다 (줄이 밀리지 않게)
+      if(el>CFG.turnTimeoutMs){ return go(S.state==='right'?'left':'done'); }
       if(!p)break;
       const sgn=S.state==='right'?1:-1;
-      if(!S.targetX)S.targetX=p[1].x+sgn*ps.faceW*CFG.turnOffset;
+      /* 목표선은 '정면일 때 코 위치'에서 잽니다.
+         지금 위치에서 재면, 오른쪽으로 돌린 채 왼쪽 단계로 들어오기 때문에
+         목표선이 오른쪽에 붙어 버리고, 가운데로 돌아오는 것만으로 통과돼 버립니다. */
+      const baseX = S.frontN ? S.frontX/S.frontN : p[1].x;
+      if(!S.targetX)S.targetX=baseX+sgn*ps.faceW*CFG.turnOffset;
       const ok=sgn>0?(p[1].x>=S.targetX||ps.r>0.64):(p[1].x<=S.targetX||ps.r<0.36);
+      /* 들어오자마자 이미 넘어가 있으면 인정하지 않습니다.
+         한 번 정면 쪽으로 돌아왔다가 다시 넘어야 '돌렸다'고 봅니다. */
+      if(!S.armed){ if(!ok)S.armed=true; S.hold=0; S.sfxOk=ok; break; }
       if(ok&&!S.sfxOk)SND.cross();   // 점선을 처음 넘은 순간
       S.sfxOk=ok;
       S.hold=ok?S.hold+dt:0;
-      if(S.hold>CFG.turnHoldMs||el>CFG.turnTimeoutMs){S.targetX=0;go(S.state==='right'?'left':'done');}
+      if(S.hold>CFG.turnHoldMs){ go(S.state==='right'?'left':'done'); }
       break;}
     case 'done': if(el>CFG.doneMs)go('final'); break;
     case 'final': {
@@ -2704,7 +2714,7 @@ calLoad();
    ⑦ 새 버전을 알아서 받아 갈아끼웁니다 (캐시 비우기를 사람이 할 필요가 없습니다)
    원리: 30분마다 새 버전이 있는지 묻고, 있으면 아무도 안 쓰는 대기 화면에서 조용히 새로고침합니다.
    읽는 중인 사람 화면이 갑자기 바뀌지 않도록, idle 일 때만 바꿉니다. */
-const BUILD='261211-54174f';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
+const BUILD='261211-d54dcc';   // 올릴 때 deploy.py 가 날짜·해시로 바꿔 씁니다 (저장소 갈아끼우는 데 씁니다)
 const TAG='19900227';          // 화면 오른쪽 위에 보이는 꼬리표
 let swReg=null, swNew=false, swSwapping=false;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
@@ -2930,7 +2940,18 @@ $('start').onclick=async()=>{
    위에 있는 것들이 모두 만들어진 뒤에 불러야 해서 여기 둡니다. */
 try{
   const hashM = location.hash.startsWith('#r=') ? decodeR(location.hash.slice(3)) : null;
-  if(hashM){ $('boot').style.display='none'; renderShared(hashM); }
+  /* ?demo — 카메라 없이 판독서 화면만 띄웁니다.
+     현장에 나가기 전 결과 화면을 눌러보거나 디자인을 확인할 때 씁니다. */
+  if(new URLSearchParams(location.search).has('demo')){
+    const rnd=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();
+      return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+    const m={}; for(const k in BASE) m[k]=Math.round((B(k)[0]+rnd()*B(k)[1])*1000)/1000;
+    S.samples=[m]; S.snap=null; S.rno=nextReportNo();
+    $('boot').style.display='none';
+    S.state='result'; S.t0=performance.now(); S.lastTouch=performance.now(); S.shown=true;
+    showResult();
+  }
+  else if(hashM){ $('boot').style.display='none'; renderShared(hashM); }
   else bootLog();
 }catch(e){
   console.error('첫 화면 실패:',e);
